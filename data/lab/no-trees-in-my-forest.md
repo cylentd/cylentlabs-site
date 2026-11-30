@@ -67,7 +67,9 @@ A few thousand seeds give you a forest.
 
 Shape is only half the job. In a traditional game, an artist paints flat image textures to wrap around every surface. In Plush Valley, color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
 
-![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
+::compare The same spot in Plush Valley at two times of day. Drag the bar. Nothing was repainted.
+![Plush Valley's beach café by day: a red-roofed café on a dune above a wooden pier, blue sky and pine trees behind.](../../assets/lab/cafe-day.webp "Day")
+![The same café at night from the same spot: string lights glowing, a starry violet sky, the water dark.](../../assets/lab/cafe-night.webp "Night")
 
 If you want to see how far this goes, [The Book of Shaders](https://thebookofshaders.com/) teaches the same tricks with live examples you can edit in your browser.
 
@@ -122,11 +124,8 @@ Splats have their own limits:
 
 Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
-![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
-
-No trees in the files. A whole forest on your screen.
-
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
+![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
 
 ### Sources
 

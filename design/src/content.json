@@ -39,7 +39,8 @@
     "puffs_hint": "Seen from above. Each number is the i of that puff, and the odd ones sit closer to the trunk.",
     "bow_lift": "Lift",
     "bow_segments": "Segments",
-    "bow_hint": "Dashed is the straight line. Each tick is the lift at that point: zero at both ends, highest in the middle."
+    "bow_hint": "Dashed is the straight line. Each tick is the lift at that point: zero at both ends, highest in the middle.",
+    "compare_label": "Drag to compare the two pictures"
   },
   "card": {
     "use": "Use it",

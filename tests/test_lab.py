@@ -146,6 +146,35 @@ def test_markdown_drops_images_outside_the_lab_assets(src):
     assert "<img" not in lab.markdown(f"![x]({src})")
 
 
+# a drag compare: `::compare <caption>` then two image lines, before and after, each image's title its corner tag
+COMPARE_NOTE = ('::compare Same spot, two times of day.\n'
+                '![The cafe by day](../../assets/lab/cafe-day.webp "Day")\n'
+                '![The cafe by night](../../assets/lab/cafe-night.webp "Night")\n')
+
+
+def test_compare_line_stacks_the_two_pictures_in_one_figure():
+    out = lab.markdown(COMPARE_NOTE, copy=COPY["lab"])
+    assert out.count("<figure") == 1 and 'data-compare' in out
+    assert out.index('src="../../assets/lab/cafe-day.webp"') < out.index('src="../../assets/lab/cafe-night.webp"')
+    assert 'alt="The cafe by day"' in out and 'alt="The cafe by night"' in out
+    assert ">Day</span>" in out and ">Night</span>" in out
+    assert "<figcaption>Same spot, two times of day.</figcaption>" in out
+    assert "::compare" not in out
+
+
+def test_compare_carries_a_keyboard_range_hidden_until_scripts_run():
+    out = lab.markdown(COMPARE_NOTE, copy=COPY["lab"])
+    assert f'aria-label="{COPY["lab"]["compare_label"]}"' in out
+    assert re.search(r'<input class="compare__range" type="range" min="0" max="100" value="50"[^>]* hidden>', out)
+
+
+def test_compare_needs_two_pictures_after_it():
+    with pytest.raises(ValueError):
+        lab.markdown('::compare Caption.\n![One](../../assets/lab/cafe-day.webp "Day")\nJust prose.', copy=COPY["lab"])
+    with pytest.raises(ValueError):
+        lab.markdown('::compare Caption.\n![One](../../assets/lab/cafe-day.webp "Day")\n', copy=COPY["lab"])
+
+
 # a call to action: a `::cta [text](url)` line becomes one pill link in its own paragraph
 def test_cta_line_becomes_a_pill_link():
     out = lab.markdown("Before.\n::cta [Come <see>](https://x.dev/play/)\nAfter.")
@@ -206,13 +235,13 @@ def test_math_widgets_take_their_words_from_copy(key):
     assert COPY["lab"][key] in "".join(lab.widgets(COPY["lab"]).values())
 
 
-@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW"])
+@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_COMPARE"])
 def test_lab_pages_carry_the_widget_scripts(name):
     pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", TREE_NOTE), "a-note")])
     assert name in pages["lab/a-note/index.html"]
 
 
-NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"], lab.widgets(COPY["lab"])))]
+NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img [^>]*?src="([^"]+)"', lab.markdown(p["body"], lab.widgets(COPY["lab"]), COPY["lab"]))]
 
 
 # every image a real note names ships: src is relative to dist/lab/<slug>/, which maps onto design/src/

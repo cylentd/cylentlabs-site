@@ -67,6 +67,25 @@ WIDGET = re.compile(r"::widget ([\w-]+)\s*")
 CTA = re.compile(r"::cta \[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)\s*")
 
 
+# a line holding `::compare <caption>`: the next two lines must be images, before then after; compare.js lets the
+# reader drag the split between them. Each image's title is its corner tag. Without scripts the split sits halfway.
+COMPARE = re.compile(r"::compare (.+?)\s*")
+COMPARE_PICTURES = 2
+
+
+def compare_figure(caption, shots, copy):
+    (alt_a, src_a, tag_a), (alt_b, src_b, tag_b) = (m.groups() for m in shots)
+    return (
+        f'<figure class="note__fig compare" data-compare><div class="compare__frame">'
+        f'<img class="compare__img" src="{esc(src_a)}" alt="{esc(alt_a)}" loading="lazy">'
+        f'<img class="compare__img compare__img--after" src="{esc(src_b)}" alt="{esc(alt_b)}" loading="lazy">'
+        f'<span class="compare__tag">{esc(tag_a or "")}</span><span class="compare__tag compare__tag--after">{esc(tag_b or "")}</span>'
+        f'<span class="compare__bar" aria-hidden="true"></span>'
+        f'<input class="compare__range" type="range" min="0" max="100" value="50" aria-label="{esc(copy["compare_label"])}" hidden>'
+        f'</div><figcaption>{inline(caption)}</figcaption></figure>'
+    )
+
+
 def figure(m, widget=None, extra=""):
     alt, src, caption = m.groups()
     cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
@@ -142,10 +161,11 @@ def widgets(copy):
     return {"tree": tree_controls(copy), "puffs": puffs_controls(copy), "bow": bow_controls(copy)}
 
 
-def markdown(text, widget_html=None):
-    """`widget_html` maps a widget name to the HTML its figure carries (see WIDGET and widgets())."""
+def markdown(text, widget_html=None, copy=None):
+    """`widget_html` maps a widget name to the HTML its figure carries (see WIDGET and widgets()).
+    `copy` is content.json's lab group, needed by ::compare for its range's label."""
     widget_html = widget_html or {}
-    out, para, items, code, seen, widget = [], [], [], None, {}, None
+    out, para, items, code, seen, widget, compare = [], [], [], None, {}, None, None
 
     def flush():
         if para:
@@ -158,7 +178,14 @@ def markdown(text, widget_html=None):
     for line in text.splitlines():
         if widget and not IMAGE.fullmatch(line):
             raise ValueError(f"::widget {widget}: the next line must be an image")
-        if code is not None:
+        if compare is not None:
+            if not (m := IMAGE.fullmatch(line)):
+                raise ValueError("::compare: the next two lines must be images")
+            compare[1].append(m)
+            if len(compare[1]) == COMPARE_PICTURES:
+                out.append(compare_figure(*compare, copy))
+                compare = None
+        elif code is not None:
             if line.startswith("```"):
                 out.append(f"<pre><code>{esc(chr(10).join(code))}</code></pre>")
                 code = None
@@ -172,6 +199,9 @@ def markdown(text, widget_html=None):
             widget = m.group(1)
             if widget not in widget_html:
                 raise ValueError(f"::widget {widget}: no such widget")
+        elif m := COMPARE.fullmatch(line):
+            flush()
+            compare = (m.group(1), [])
         elif m := CTA.fullmatch(line):
             flush()
             out.append(f'<p class="note__cta"><a class="cta" href="{esc(m.group(2))}">{inline(m.group(1))}</a></p>')
@@ -196,6 +226,8 @@ def markdown(text, widget_html=None):
             para.append(line.strip())
     if widget:
         raise ValueError(f"::widget {widget}: the next line must be an image")
+    if compare:
+        raise ValueError("::compare: the next two lines must be images")
     flush()
     return "\n".join(out)
 
@@ -247,7 +279,7 @@ def post(p, copy):
         f'<h1 class="lab__h1">{esc(p["title"])}</h1>'
         f'<p class="note__meta">{when(p, copy)}{tag}</p>'
         f'{tags_list(p["tags"])}'
-        f'{markdown(p["body"], widgets(copy))}'
+        f'{markdown(p["body"], widgets(copy), copy)}'
         f'</article>'
     )
 
