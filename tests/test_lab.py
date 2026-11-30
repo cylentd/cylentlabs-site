@@ -201,18 +201,12 @@ def test_math_widgets_light_their_numbers_in_the_formula(name, keys):
     assert all(f'<b data-out="{k}">' in html for k in keys if k != "segments")
 
 
-def test_light_widget_has_a_time_slider_and_its_formula():
-    html = lab.widgets(COPY["lab"])["light"]
-    assert 'data-in="time"' in html and 'min="0" max="24"' in html
-    assert "smoothstep(−0.1, 0.9" in html and html.count('class="widget__formula"') == 3
-
-
-@pytest.mark.parametrize("key", ["puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint", "light_time", "light_hint"])
+@pytest.mark.parametrize("key", ["puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint"])
 def test_math_widgets_take_their_words_from_copy(key):
     assert COPY["lab"][key] in "".join(lab.widgets(COPY["lab"]).values())
 
 
-@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_DAY", "LAB_LIGHT"])
+@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW"])
 def test_lab_pages_carry_the_widget_scripts(name):
     pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", TREE_NOTE), "a-note")])
     assert name in pages["lab/a-note/index.html"]

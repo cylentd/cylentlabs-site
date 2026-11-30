@@ -11,8 +11,7 @@
     return Number(value).toFixed(decimals);
   }
 
-  /* format(key, value), optional: the text a slider's value shows as (the day widget's clock); default label(). */
-  function widget(name, render, setup, format) {
+  function widget(name, render, setup) {
     document.querySelectorAll('[data-widget="' + name + '"]').forEach(function (fig) {
       var box = fig.querySelector(".widget"), g = box.querySelector(".widget__g"), inputs = box.querySelectorAll("[data-in]");
       function show(key, text) {
@@ -23,7 +22,7 @@
         inputs.forEach(function (input) {
           var key = input.getAttribute("data-in");
           values[key] = +input.value;
-          show(key, format ? format(key, values[key]) : label(input.value, input.getAttribute("step")));
+          show(key, label(input.value, input.getAttribute("step")));
         });
         g.innerHTML = render(values, box);
       }

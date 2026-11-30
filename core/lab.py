@@ -85,16 +85,12 @@ TREE_SEED = 19
 PUFFS_SLIDERS = {"count": (3, 16, 1, "9"), "pull": (0, 0.6, 0.01, "0.30")}
 # bow: a branch lifts by a tenth of its length at the middle, drawn in 3 segments
 BOW_SLIDERS = {"lift": (0, 0.5, 0.01, "0.10"), "segments": (1, 12, 1, "3")}
-# light: the hour, midnight to midnight in quarter hours; it opens at 18:00 because the valley opens at dusk (day-data.mjs startT .75)
-LIGHT_SLIDERS = {"time": (0, 24, 0.25, "18:00")}
 
 
 def slider(copy, widget, key, spec):
-    """`start` is the text the output shows first; the slider's value is its leading number (18:00 starts at 18)."""
     lo, hi, step, start = spec
-    value = re.match(r"[\d.]+", start).group()
     return (f'<label class="widget__ctl"><span>{esc(copy[widget + "_" + key])} <output data-out="{key}">{start}</output></span>'
-            f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{value}" data-in="{key}"></label>')
+            f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{start}" data-in="{key}"></label>')
 
 
 def lit(key, spec):
@@ -134,13 +130,6 @@ def bow_controls(copy):
     return widget_box(copy, "bow", s, formula(f'lift = sin(π × f) × length × {lit("lift", s["lift"])}'))
 
 
-def light_controls(copy):
-    return widget_box(copy, "light", LIGHT_SLIDERS, formula(
-        'facing = n · sun',
-        'sun = sun color × smoothstep(−0.1, 0.9, facing)',
-        'light = sun + moon + sky'))
-
-
 def inline(s):
     s = esc(s)
     for pat, rep in INLINE:
@@ -150,7 +139,7 @@ def inline(s):
 
 def widgets(copy):
     """Every widget a note can name with `::widget <name>`, mapped to the HTML its figure carries."""
-    return {"tree": tree_controls(copy), "puffs": puffs_controls(copy), "bow": bow_controls(copy), "light": light_controls(copy)}
+    return {"tree": tree_controls(copy), "puffs": puffs_controls(copy), "bow": bow_controls(copy)}
 
 
 def markdown(text, widget_html=None):
