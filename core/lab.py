@@ -93,7 +93,11 @@ def portal(cta, shot):
 # a new tab; embed.js swaps it for the live page in a frame on the first tap, so nothing heavy loads until asked.
 # Only hosts on the list can be framed: each one was checked to allow it.
 EMBED = re.compile(r"::embed \[([^\]]+)\]\((https://(?P<host>[^/?#)\s]+)[^)\s]*)\)\s*")
-EMBED_HOSTS = {"wlt-ai-cdn.art"}  # World Labs' Spark demos: no X-Frame-Options or frame-ancestors (checked 2026-11-30)
+# each host sends no X-Frame-Options and no frame-ancestors (both checked 2026-11-30)
+EMBED_HOSTS = {
+    "wlt-ai-cdn.art",  # World Labs' Spark demos
+    "superspl.at",  # SuperSplat's viewer, /s?id=<scene>
+}
 
 
 def embed_figure(em, shot):
