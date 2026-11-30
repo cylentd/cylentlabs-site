@@ -16,8 +16,16 @@ A graphics card draws one thing: triangles. A traditional game asset is a shell 
 Code art reaches the same triangles a different way. Instead of a file full of points, the game ships the instructions for making them, and the player's device builds the object while the game loads.
 
 ```
-BUILT     artist makes tree -> file holds every point -> download -> screen
-WRITTEN   file holds the recipe -> download -> device builds tree -> screen
+BUILT
+  artist makes the tree
+  → file holds every point
+  → download → screen
+
+WRITTEN
+  file holds the recipe
+  → download
+  → device builds the tree
+  → screen
 ```
 
 A knitting pattern and a sweater describe the same object. The pattern fits on one page; the sweater is thousands of stitches. Code art mails the pattern.
@@ -52,9 +60,17 @@ Splats have limits. The lighting in the photos is permanent, so a splat ignores 
 ## Each method does a different job
 
 ```
-FAR    splat       mountains, skyline, a real place     looks real, never moves
-MID    code art    trees, grass, water, houses          sways, relights
-NEAR   characters  painted or code-built                animated, interactive
+FAR   splat
+      mountains, a real place
+      looks real, never moves
+
+MID   code art
+      trees, grass, water
+      sways, relights
+
+NEAR  characters
+      painted or code-built
+      animated, interactive
 ```
 
 Code art is small and alive but stylized. Splats look real but stay still. A world can use both: a captured horizon behind a written valley, with characters in front.
