@@ -1,7 +1,7 @@
 /* Shared wiring for the lab note's widgets. lab.py renders each widget's controls hidden beside a fallback picture;
    LAB_WIDGET(name, render, setup) finds every figure marked data-widget="<name>", redraws on any slider, writes each
-   slider's value wherever data-out names it, then swaps the controls in for the picture. Without scripts the reader
-   keeps the picture. */
+   slider's value wherever data-out names it, then swaps the controls in for the picture and its caption (the widget's
+   hint replaces the caption). Without scripts the reader keeps the picture and caption. */
 (function () {
   "use strict";
 
@@ -30,6 +30,8 @@
       if (setup) setup(box, redraw, show);
       redraw();
       fig.querySelector("img").hidden = true;
+      var cap = fig.querySelector("figcaption");
+      if (cap) cap.hidden = true;
       box.hidden = false;
     });
   }

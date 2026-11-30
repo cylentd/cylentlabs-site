@@ -511,7 +511,7 @@ html { scroll-behavior: smooth; }
   <span class="contact"><span class="contact__name">David Luu</span><a class="contact__icon" href="https://www.linkedin.com/in/david-luu-22b09067/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a><a class="contact__icon" href="https://github.com/cylentd" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></span>
 </header>
 <main class="labpage__body">
-<article class="note"><a class="note__back" href="/lab/">All notes</a><h1 class="lab__h1">There are no trees in my forest</h1><p class="note__meta"><span class="lab__when"><time datetime="2026-11-29">Nov 29, 2026</time> · 6 min read</span></p><ul class="lab__tags"><li>game-dev</li><li>3d-art</li><li>procedural-generation</li><li>gaussian-splatting</li></ul><p>Walk into <a href="https://loftio.cylentlabs.com/play/valley/?view=play">Plush Valley</a> and you&#x27;ll see a forest. The trees lean in the wind, each one a little different. Some crowd the riverbank, and a few stand alone on the hills, catching the evening light.</p>
+<article class="note"><a class="note__back" href="/lab/">All notes</a><h1 class="lab__h1">There are no trees in my forest</h1><p class="note__meta"><span class="lab__when"><time datetime="2026-11-29">Nov 29, 2026</time> · 7 min read</span></p><ul class="lab__tags"><li>game-dev</li><li>3d-art</li><li>procedural-generation</li><li>gaussian-splatting</li></ul><p>Walk into <a href="https://loftio.cylentlabs.com/play/valley/?view=play">Plush Valley</a> and you&#x27;ll see a forest. The trees lean in the wind, each one a little different. Some crowd the riverbank, and a few stand alone on the hills, catching the evening light.</p>
 <figure class="note__fig"><img src="../../assets/lab/valley.webp" alt="Plush Valley&#x27;s title screen: a valley of soft, cushion-shaped trees, a pond, tents and a path, under a dusk sky." loading="lazy"><figcaption>Plush Valley. Every tree in this picture was grown by code.</figcaption></figure>
 <p>You won&#x27;t find a single tree in the game&#x27;s files. There&#x27;s no model, no texture, nothing an artist sculpted. The game downloads a recipe instead, a few lines of math that describe what a tree is, and your phone grows the forest from it in the moment before you see it.</p>
 <p>The whole 3D world, valley and forest and sky and water, is about 1.5 MB of code, roughly the size of one photo from your phone.</p>
@@ -561,8 +561,9 @@ html { scroll-behavior: smooth; }
 <figure class="note__fig"><img src="../../assets/lab/tour-vs-splat.svg" alt="Left: a 360 tour, with fixed spots and dashed jumps between them. Right: a splat, with one smooth path winding through the same room." loading="lazy"><figcaption>A 360 tour jumps between spots. A splat lets you walk.</figcaption></figure>
 <p>You don&#x27;t even need the camera anymore. World Labs&#x27; <a href="https://marble.worldlabs.ai/">Marble</a> generates splat worlds from a single photo or a sentence of text, and their open-source renderer <a href="https://sparkjs.dev/">Spark</a> streams splat worlds of 100 million blobs in a browser.</p>
 <p>Splats have their own limits:</p>
-<ul><li><strong>Frozen lighting.</strong> The light is baked into the footage, so a splat won&#x27;t notice when my valley turns to night.</li><li><strong>Barely animate.</strong> A splat mostly sits still.</li><li><strong>No collisions.</strong> You can&#x27;t bump into one without adding invisible shapes in code.</li><li><strong>Big files.</strong></li><li><strong>They look real.</strong> Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.</li></ul>
+<ul><li><strong>Frozen lighting.</strong> The light is baked into the footage, so a splat won&#x27;t notice when my valley turns to night.</li><li><strong>Barely animate.</strong> A splat mostly sits still.</li><li><strong>No collisions.</strong> You can&#x27;t bump into one without adding invisible shapes in code.</li><li><strong>Heavy files.</strong> Millions of blobs take far more data to ship and stream than a few lines of math.</li><li><strong>Wrong mood.</strong> Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.</li></ul>
 <p>Plush Valley turns from day to night, sways in the wind and gets walked through, so it stays code. Splats are for places that only have to look real.</p>
+<p>So there are still no trees in my forest. There&#x27;s a recipe, waiting for a seed and a screen to grow them.</p>
 <figure class="note__fig"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"></figure>
 <p class="note__cta"><a class="cta" href="https://loftio.cylentlabs.com/play/valley/?view=play">Come see the rest of Plush Valley</a></p>
 <h3 id="sources"><a class="note__anchor" href="#sources">Sources</a></h3>
@@ -630,8 +631,8 @@ html { scroll-behavior: smooth; }
 
 /* Shared wiring for the lab note's widgets. lab.py renders each widget's controls hidden beside a fallback picture;
    LAB_WIDGET(name, render, setup) finds every figure marked data-widget="<name>", redraws on any slider, writes each
-   slider's value wherever data-out names it, then swaps the controls in for the picture. Without scripts the reader
-   keeps the picture. */
+   slider's value wherever data-out names it, then swaps the controls in for the picture and its caption (the widget's
+   hint replaces the caption). Without scripts the reader keeps the picture and caption. */
 (function () {
   "use strict";
 
@@ -660,6 +661,8 @@ html { scroll-behavior: smooth; }
       if (setup) setup(box, redraw, show);
       redraw();
       fig.querySelector("img").hidden = true;
+      var cap = fig.querySelector("figcaption");
+      if (cap) cap.hidden = true;
       box.hidden = false;
     });
   }
