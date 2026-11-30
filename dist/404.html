@@ -81,9 +81,9 @@
   /* the lab portal's zoom through the picture: slow start, fast finish, like stepping through (portal.js waits 900ms) */
   --t-enter: 600ms;
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-  /* the screen the portal fades to: Plush Valley's loading-screen green (--loading-surface in loftio's loading.css),
-     so the game's first frame is the colour the reader is already looking at */
-  --portal-out: #16251f;
+  /* the screen the portal fades to: the black Plush Valley's loading trailer plays on (--loader-black in loftio's
+     loading.css). The game nearly always opens on that trailer, so its first frame is what the reader already sees */
+  --portal-out: #000;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;
