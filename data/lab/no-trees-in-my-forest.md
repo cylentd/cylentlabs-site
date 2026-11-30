@@ -22,6 +22,8 @@ Normally an artist builds those shells by hand in a tool like [Blender](https://
 
 It works beautifully, but it's slow to make and heavy to ship. Every extra point of detail costs download size and memory.
 
+But you don't have to ship the finished shape. You can ship the instructions to build it instead.
+
 ## The knitting pattern
 
 Think about a knitted sweater. You could mail someone the sweater, bulky and thousands of stitches deep. Or you could mail the knitting pattern: one page that says knit two, purl two, repeat for 80 rows. Both describe the same sweater, and one of them fits in an envelope.
