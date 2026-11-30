@@ -442,6 +442,9 @@ html { scroll-behavior: smooth; }
 /* the call to action (::cta): a solid ember pill. Hover lifts it and slides the arrow toward where it goes; a press
    sinks it back. .note a sets link colour, so these carry .note too */
 .note .note__cta { margin: var(--space-3) 0 var(--space-4); }
+/* straight under a picture it sits where the caption would, centred and close */
+.note .note__fig:has(+ .note__cta) { margin-bottom: 0; }
+.note .note__fig + .note__cta { margin-top: var(--space-2); text-align: center; }
 .note .cta {
   display: inline-flex; align-items: center; gap: 0.5em; min-height: 48px; padding: 0 var(--space-3);
   border-radius: 999px; background: var(--ember); color: var(--bg); font-weight: 600; text-decoration: none;
@@ -566,8 +569,7 @@ html { scroll-behavior: smooth; }
 <p>If I try this in Plush Valley, night is the first problem I&#x27;ll hit. Look at the café picture above and imagine a splat mountain behind it, still lit like noon on the right-hand side.</p>
 <p>So here&#x27;s the split I&#x27;d bet on:</p>
 <ul><li><strong>Written:</strong> anything that has to move, change or follow the sun.</li><li><strong>Captured:</strong> anything that only sits on the horizon looking real.</li><li><strong>Painted by a person:</strong> the characters you care about.</li></ul>
-<p>My forest will stay a recipe.</p>
-<figure class="note__fig"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"><figcaption>The lantern grove at dusk. Also code.</figcaption></figure>
+<figure class="note__fig"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"></figure>
 <p class="note__cta"><a class="cta" href="https://loftio.cylentlabs.com/play/valley/?view=play">Come see the rest of Plush Valley</a></p>
 <h3 id="sources"><a class="note__anchor" href="#sources">Sources</a></h3>
 <ul><li>Plush Valley sizes measured from the prototype on 2026-11-29: about 1.5 MB of code, 1 MB of character images, 7.5 MB of music, no model files. The tree recipe is the game&#x27;s own code, drawn here in 2D.</li><li><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting for Real-Time Radiance Field Rendering</a>, Kerbl et al., Inria, SIGGRAPH 2023.</li><li><a href="https://www.worldlabs.ai/blog/marble-world-model">Marble launch</a>, World Labs, 2025-11-12.</li><li><a href="https://worldlabs.ai/blog/spark-2.0">Spark 2.0: streaming splat worlds on the web</a>, World Labs, 2026.</li></ul></article>

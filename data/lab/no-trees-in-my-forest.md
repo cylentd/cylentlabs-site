@@ -131,10 +131,7 @@ So here's the split I'd bet on:
 - **Captured:** anything that only sits on the horizon looking real.
 - **Painted by a person:** the characters you care about.
 
-My forest will stay a recipe.
-
-![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp "The lantern grove at dusk. Also code.")
-
+![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
 
 ### Sources
