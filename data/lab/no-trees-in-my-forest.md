@@ -71,7 +71,11 @@ On Plush Valley I describe what I want, the AI writes the code, and I look at a 
 
 Recipes are great at things that follow rules, like hills, trees, water and clouds. They're terrible at anything specific. Try writing a formula for your grandmother's face.
 
-So Plush Valley's two main characters, Chomper and Sprout, are still painted by hand. For realism, there's a newer technique.
+I tried anyway. Plush Valley's neighbours, Puff and Slime, started as paintings, and then I asked the AI to rebuild them in code.
+
+![Two rows. Top: a painted fluffy blue cloud creature beside its code-built version, lumpier, with bigger, wonkier eyes. Bottom: a glossy painted green slime beside its code-built version, flatter and paler.](../../assets/lab/puff-slime.webp "Left: painted. Right: written in code.")
+
+The code versions are terrible, and I kept them anyway, because they're terrible in a cute way. Nobody would mistake them for the paintings, though. So the two main characters, Chomper and Sprout, are still painted by hand. For realism, there's a newer technique.
 
 ## Gaussian splats: reality, rebuilt from fog
 
