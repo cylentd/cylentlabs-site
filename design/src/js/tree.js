@@ -4,17 +4,18 @@
    beside a fallback image; this swaps them in. Without this script the reader keeps the picture. */
 (function () {
   "use strict";
-  // the oak's recipe, in world units: tree-clay-data.mjs RECIPES.canopy, world.js (height 10.5, leaf 2.6, girth 0.8)
-  var HEIGHT = 10.5, LEAF = 2.6, GIRTH = 0.8;
-  var RING = 1.2, RING_Y = 0.7, PUFF_R = 0.72, SQUASH = 0.85, TOP_Y = 0.86, TOP_R = 0.85, STAGGER = 0.07, INSET = 0.3;
-  var TRUNK_TOP = 0.55, BEND = 0.07;
-  // shared tree constants: tree-facets-data.mjs FACET, tree-facets.mjs, tree-clay-data.mjs (CLAY_CLUMP, PUFF_SHRINK)
-  var SEGMENTS = 3, TIP_DEPTH = 0.3, BRANCH_START_RADIUS = 0.8, BRANCH_TAPER = 0.3, BRANCH_WOBBLE = 0.12, BRANCH_BOW = 0.1;
-  var TRUNK_FLARE = 1.5, TRUNK_TAPER = 0.55, BEND_REACH = 0.9, TURN = 6;
-  var AZ_WOBBLE = 0.35, Y_WOBBLE = 0.06, TOP_OFFSET = 0.3, SIZE_WOBBLE = 0.3, SIZE_VARIETY = 0.2, PUFF_SHRINK = 0.9;
-  var SWIRL_STEP = 2.1, SWIRL_PULL = 0.3;
+  // the oak's recipe (oak.js)
+  var O = window.LAB_OAK;
+  var HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
+  var RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
+  var STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
+  var SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
+  var BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
+  var TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
+  var AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
+  var SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
   // the drawing: lab.py's 600 x 400 box, ground line near the bottom; 34 px to a world unit fits the tallest crown
-  var CX = 300, GROUND = 388, SCALE = 34, TIP_DOT = 5;
+  var CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
   var MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
   var HALF = 0.5;
 
@@ -135,33 +136,23 @@
       var d = px(b.pts[last]);
       tips += '<circle class="tree__tip" cx="' + d[0] + '" cy="' + d[1] + '" r="' + TIP_DOT + '"/>';
     });
-    return crown + wood + tips;
+    var ground = '<line class="tree__ground" x1="' + GROUND_FROM + '" y1="' + GROUND + '" x2="' + (2 * CX - GROUND_FROM) + '" y2="' + GROUND + '"/>';
+    return ground + crown + wood + tips;
   }
 
-  function mount(fig) {
-    var box = fig.querySelector(".widget"), g = box.querySelector(".tree__g"), button = box.querySelector("[data-seed]");
-    var branches = box.querySelector('[data-in="branches"]'), crown = box.querySelector('[data-in="puffs"]');
-    var seed = +button.getAttribute("data-seed");
-    function show(key, text) {
-      box.querySelectorAll('[data-out="' + key + '"]').forEach(function (el) { el.textContent = text; });
-    }
-    function render() {
-      g.innerHTML = draw(grow(seed, +branches.value, +crown.value));
-      show("branches", branches.value);
-      show("puffs", crown.value);
-      show("seed", seed);
-    }
-    branches.addEventListener("input", render);
-    crown.addEventListener("input", render);
+  /* The seed lives on the button (data-seed), so a redraw reads it like any other control. */
+  function seedButton(box, redraw, show) {
+    var button = box.querySelector("[data-seed]");
     button.addEventListener("click", function () {
-      seed = 1 + Math.floor(Math.random() * MAX_SEED);
-      render();
+      var seed = 1 + Math.floor(Math.random() * MAX_SEED);
+      button.setAttribute("data-seed", seed);
+      show("seed", seed);
+      redraw();
     });
-    render();
-    fig.querySelector("img").hidden = true;
-    box.hidden = false;
   }
 
   window.LAB_TREE = { grow: grow, draw: draw };
-  document.querySelectorAll('[data-widget="tree"]').forEach(mount);
+  window.LAB_WIDGET("tree", function (v, box) {
+    return draw(grow(+box.querySelector("[data-seed]").getAttribute("data-seed"), v.branches, v.puffs));
+  }, seedButton);
 })();

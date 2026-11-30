@@ -33,7 +33,13 @@
     "tree_puffs": "Puffs",
     "tree_seed": "Seed",
     "tree_new": "New seed",
-    "tree_hint": "The puffs go down first. Then each branch grows from the trunk to one of them, ending at a dot."
+    "tree_hint": "The puffs go down first. Then each branch grows from the trunk to one of them, ending at a dot.",
+    "puffs_count": "Puffs",
+    "puffs_pull": "Pull-in",
+    "puffs_hint": "Seen from above. Each number is the i of that puff, and the odd ones sit closer to the trunk.",
+    "bow_lift": "Lift",
+    "bow_segments": "Segments",
+    "bow_hint": "Dashed is the straight line. Each tick is the lift at that point: zero at both ends, highest in the middle."
   },
   "card": {
     "use": "Use it",

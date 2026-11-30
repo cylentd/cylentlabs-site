@@ -440,7 +440,10 @@ html { scroll-behavior: smooth; }
 .widget { padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
 .widget__svg { display: block; width: 100%; height: auto; }
 .widget__seed { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
-.widget__seed output, .widget__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* .note p spaces paragraphs; a formula's lines sit tight, with the gap after the last one */
+.note .widget__formula { margin: 0; white-space: nowrap; overflow-x: auto; }
+.note .widget__formula:last-of-type { margin-bottom: var(--space-2); }
+.widget__formula b, .widget__seed output, .widget__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
 .widget__btn {
   min-height: 44px; margin-left: auto; padding: 0 var(--space-2); border: 1px solid var(--ember); border-radius: 999px;
   background: none; color: var(--ember-soft); font: inherit; cursor: pointer;
@@ -456,6 +459,20 @@ html { scroll-behavior: smooth; }
 .tree__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 2; }
 .tree__puff--fed { stroke: var(--ember-soft); }
 .tree__tip { fill: var(--ember-soft); }
+/* the puffs widget (puffs.js): the ring dashed, odd puffs lit, a spoke from the trunk to each puff */
+.puffs__ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
+.puffs__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 2; }
+.puffs__puff--odd { fill: color-mix(in srgb, var(--ember) 12%, transparent); stroke: var(--ember-soft); }
+.puffs__spoke { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1.5; }
+.puffs__trunk { fill: color-mix(in srgb, var(--ember) 40%, var(--bg)); }
+.puffs__i { fill: var(--ink); font: 600 20px var(--font-body); text-anchor: middle; dominant-baseline: central; }
+/* the bow widget (bow.js): the straight line dashed, the lift at each point as a tick, the bowed branch over it */
+.bow__trunk { fill: color-mix(in srgb, var(--ember) 40%, var(--bg)); }
+.bow__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 2; }
+.bow__straight { stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
+.bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
+.bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.bow__point { fill: var(--ember-soft); }
 
 </style>
 </head>
@@ -481,16 +498,18 @@ html { scroll-behavior: smooth; }
 <h2 id="how-the-math-grows-a-tree"><a class="note__anchor" href="#how-the-math-grows-a-tree">How the math grows a tree</a></h2>
 <p>Plush Valley grows every tree with the same four steps.</p>
 <figure class="note__fig"><img src="../../assets/lab/grow.svg" alt="An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind." loading="lazy"><figcaption>The game&#x27;s tree recipe, step by step.</figcaption></figure>
-<p>Each step is a small formula. The roots show it best: one line pushes the trunk&#x27;s round base outward in five places.</p>
-<figure class="note__fig"><img src="../../assets/lab/roots.svg" alt="A circle slowly bulging into a five-lobed shape and back." loading="lazy"><figcaption>Turn the 0.28 up from zero and a circle grows five roots.</figcaption></figure>
-<p>Here is that line, lightly trimmed from the game:</p>
-<pre><code>radius * (1 + 0.28 * Math.sin(angle * 5))</code></pre>
-<p>Change the 5 to a 3 and every tree in the valley stands on three roots.</p>
+<p>Each step is a small formula. The surprise is the order: the game grows the leaves before the branches.</p>
+<h3 id="puffs-first"><a class="note__anchor" href="#puffs-first">Puffs first</a></h3>
+<p>The crown starts as a ring of soft puffs. Each puff gets an angle around the trunk and a distance out from it. Every other puff moves 30% closer in, which turns a clean ring into a lumpy crown:</p>
+<figure class="note__fig" data-widget="puffs"><img src="../../assets/lab/puffs.svg" alt="Seen from above: nine puffs appear one by one around a ring, every odd one closer to the trunk." loading="lazy"><div class="widget" hidden><svg class="widget__svg" viewBox="0 0 600 400" aria-hidden="true"><g class="widget__g"></g></svg><p class="widget__formula"><code>angle = i / <b data-out="count">9</b> × 2π</code></p><p class="widget__formula"><code>distance = 1.2 × leaf</code></p><p class="widget__formula"><code>odd i: distance × (1 − <b data-out="pull">0.30</b>)</code></p><label class="widget__ctl"><span>Puffs <output data-out="count">9</output></span><input type="range" min="3" max="16" step="1" value="9" data-in="count"></label><label class="widget__ctl"><span>Pull-in <output data-out="pull">0.30</output></span><input type="range" min="0" max="0.6" step="0.01" value="0.30" data-in="pull"></label><p class="widget__hint">Seen from above. Each number is the i of that puff, and the odd ones sit closer to the trunk.</p></div><figcaption>The crown from above. The odd puffs are the ones pulled in.</figcaption></figure>
+<h3 id="then-the-branches"><a class="note__anchor" href="#then-the-branches">Then the branches</a></h3>
+<p>Each branch runs from the top of the trunk to one puff. A straight line would look like a coat rack, so the game lifts it with a sine curve. The sine is zero at both ends, so the branch stays attached to the trunk and the puff, and it peaks halfway, so the middle arches up:</p>
+<figure class="note__fig" data-widget="bow"><img src="../../assets/lab/bow.svg" alt="One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch." loading="lazy"><div class="widget" hidden><svg class="widget__svg" viewBox="0 0 600 400" aria-hidden="true"><g class="widget__g"></g></svg><p class="widget__formula"><code>lift = sin(π × f) × length × <b data-out="lift">0.10</b></code></p><label class="widget__ctl"><span>Lift <output data-out="lift">0.10</output></span><input type="range" min="0" max="0.5" step="0.01" value="0.10" data-in="lift"></label><label class="widget__ctl"><span>Segments <output data-out="segments">3</output></span><input type="range" min="1" max="12" step="1" value="3" data-in="segments"></label><p class="widget__hint">Dashed is the straight line. Each tick is the lift at that point: zero at both ends, highest in the middle.</p></div><figcaption>One branch. Dashed is straight; the curve is the formula.</figcaption></figure>
+<p>Put the two together and you have a tree. The game nudges every angle, distance and branch by a small random amount, and every one of those random choices comes from one seed number. Feed it a different seed and it grows a different tree:</p>
+<figure class="note__fig" data-widget="tree"><img src="../../assets/lab/seeds.svg" alt="Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat." loading="lazy"><div class="widget" hidden><svg class="widget__svg" viewBox="0 0 600 400" aria-hidden="true"><g class="widget__g"></g></svg><p class="widget__seed">Seed <output data-out="seed">19</output><button type="button" class="widget__btn" data-seed="19">New seed</button></p><label class="widget__ctl"><span>Branches <output data-out="branches">4</output></span><input type="range" min="1" max="8" step="1" value="4" data-in="branches"></label><label class="widget__ctl"><span>Puffs <output data-out="puffs">10</output></span><input type="range" min="3" max="16" step="1" value="10" data-in="puffs"></label><p class="widget__hint">The puffs go down first. Then each branch grows from the trunk to one of them, ending at a dot.</p></div><figcaption>One recipe, a different tree for every seed.</figcaption></figure>
+<p>A few thousand seeds give you a forest.</p>
 <p>The color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.</p>
 <figure class="note__fig"><img src="../../assets/lab/day-night.webp" alt="The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights." loading="lazy"><figcaption>The same spot in Plush Valley at two times of day. Nothing was repainted.</figcaption></figure>
-<p>The branches work backward from how a real tree grows. The recipe sets the leaf puffs down first, in a ring with one on top, then grows a branch from the trunk into a few of them. Every random choice along the way comes from one seed number. Feed it a different seed and it grows a different tree:</p>
-<figure class="note__fig" data-widget="tree"><img src="../../assets/lab/seeds.svg" alt="Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat." loading="lazy"><div class="widget" hidden><svg class="widget__svg" viewBox="0 0 600 400" aria-hidden="true"><line class="tree__ground" x1="40" y1="388" x2="560" y2="388"/><g class="tree__g"></g></svg><p class="widget__seed">Seed <output data-out="seed">19</output><button type="button" class="widget__btn" data-seed="19">New seed</button></p><label class="widget__ctl"><span>Branches <output data-out="branches">4</output></span><input type="range" min="1" max="8" step="1" value="4" data-in="branches"></label><label class="widget__ctl"><span>Puffs <output data-out="puffs">10</output></span><input type="range" min="3" max="16" step="1" value="10" data-in="puffs"></label><p class="widget__hint">The puffs go down first. Then each branch grows from the trunk to one of them, ending at a dot.</p></div><figcaption>One recipe, a different tree for every seed.</figcaption></figure>
-<p>A few thousand seeds give you a forest.</p>
 <p>If you want to see how far this goes, <a href="https://thebookofshaders.com/">The Book of Shaders</a> teaches the same tricks with live examples you can edit in your browser.</p>
 <h2 id="forty-years-old-and-suddenly-practical"><a class="note__anchor" href="#forty-years-old-and-suddenly-practical">Forty years old, and suddenly practical</a></h2>
 <p>I&#x27;d love to claim I invented this, but game developers have drawn with math since the early 1980s.</p>
@@ -531,23 +550,78 @@ html { scroll-behavior: smooth; }
   </div>
 </footer>
 <script>
+/* Plush Valley's oak recipe, shared by the lab note's tree, puffs and bow widgets. World units.
+   loftio tree-clay-data.mjs RECIPES.canopy, tree-facets-data.mjs FACET, tree-facets.mjs, world.js (height, leaf, girth). */
+(function () {
+  "use strict";
+  window.LAB_OAK = {
+    HEIGHT: 10.5, LEAF: 2.6, GIRTH: 0.8,
+    RING: 1.2, RING_Y: 0.7, PUFF_R: 0.72, SQUASH: 0.85, TOP_Y: 0.86, TOP_R: 0.85, STAGGER: 0.07, INSET: 0.3,
+    TRUNK_TOP: 0.55, BEND: 0.07, TRUNK_FLARE: 1.5, TRUNK_TAPER: 0.55, BEND_REACH: 0.9, TURN: 6,
+    SEGMENTS: 3, TIP_DEPTH: 0.3, BRANCH_START_RADIUS: 0.8, BRANCH_TAPER: 0.3, BRANCH_WOBBLE: 0.12, BRANCH_BOW: 0.1,
+    AZ_WOBBLE: 0.35, Y_WOBBLE: 0.06, TOP_OFFSET: 0.3, SIZE_WOBBLE: 0.3, SIZE_VARIETY: 0.2, PUFF_SHRINK: 0.9,
+    SWIRL_STEP: 2.1, SWIRL_PULL: 0.3
+  };
+})();
+
+/* Shared wiring for the lab note's widgets. lab.py renders each widget's controls hidden beside a fallback picture;
+   LAB_WIDGET(name, render, setup) finds every figure marked data-widget="<name>", redraws on any slider, writes each
+   slider's value wherever data-out names it, then swaps the controls in for the picture. Without scripts the reader
+   keeps the picture. */
+(function () {
+  "use strict";
+
+  /* A slider's value written to as many decimals as its step has: step 1 gives "4", step 0.01 gives "0.30". */
+  function label(value, step) {
+    var decimals = (String(step).split(".")[1] || "").length;
+    return Number(value).toFixed(decimals);
+  }
+
+  function widget(name, render, setup) {
+    document.querySelectorAll('[data-widget="' + name + '"]').forEach(function (fig) {
+      var box = fig.querySelector(".widget"), g = box.querySelector(".widget__g"), inputs = box.querySelectorAll("[data-in]");
+      function show(key, text) {
+        box.querySelectorAll('[data-out="' + key + '"]').forEach(function (el) { el.textContent = text; });
+      }
+      function redraw() {
+        var values = {};
+        inputs.forEach(function (input) {
+          var key = input.getAttribute("data-in");
+          values[key] = +input.value;
+          show(key, label(input.value, input.getAttribute("step")));
+        });
+        g.innerHTML = render(values, box);
+      }
+      inputs.forEach(function (input) { input.addEventListener("input", redraw); });
+      if (setup) setup(box, redraw, show);
+      redraw();
+      fig.querySelector("img").hidden = true;
+      box.hidden = false;
+    });
+  }
+
+  widget.label = label;
+  window.LAB_WIDGET = widget;
+})();
+
 /* The tree widget on a lab note: grows one Plush Valley oak, seen from the side, with the game's own rules. The game
    puts the leaf puffs down first, in a ring with one on top, then grows a bowed branch from the trunk top into some of
    them (loftio tree-facets.mjs: LAYOUTS.canopy, trunkPath, pickAnchors, branchPath). lab.py renders the controls hidden
    beside a fallback image; this swaps them in. Without this script the reader keeps the picture. */
 (function () {
   "use strict";
-  // the oak's recipe, in world units: tree-clay-data.mjs RECIPES.canopy, world.js (height 10.5, leaf 2.6, girth 0.8)
-  var HEIGHT = 10.5, LEAF = 2.6, GIRTH = 0.8;
-  var RING = 1.2, RING_Y = 0.7, PUFF_R = 0.72, SQUASH = 0.85, TOP_Y = 0.86, TOP_R = 0.85, STAGGER = 0.07, INSET = 0.3;
-  var TRUNK_TOP = 0.55, BEND = 0.07;
-  // shared tree constants: tree-facets-data.mjs FACET, tree-facets.mjs, tree-clay-data.mjs (CLAY_CLUMP, PUFF_SHRINK)
-  var SEGMENTS = 3, TIP_DEPTH = 0.3, BRANCH_START_RADIUS = 0.8, BRANCH_TAPER = 0.3, BRANCH_WOBBLE = 0.12, BRANCH_BOW = 0.1;
-  var TRUNK_FLARE = 1.5, TRUNK_TAPER = 0.55, BEND_REACH = 0.9, TURN = 6;
-  var AZ_WOBBLE = 0.35, Y_WOBBLE = 0.06, TOP_OFFSET = 0.3, SIZE_WOBBLE = 0.3, SIZE_VARIETY = 0.2, PUFF_SHRINK = 0.9;
-  var SWIRL_STEP = 2.1, SWIRL_PULL = 0.3;
+  // the oak's recipe (oak.js)
+  var O = window.LAB_OAK;
+  var HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
+  var RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
+  var STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
+  var SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
+  var BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
+  var TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
+  var AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
+  var SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
   // the drawing: lab.py's 600 x 400 box, ground line near the bottom; 34 px to a world unit fits the tallest crown
-  var CX = 300, GROUND = 388, SCALE = 34, TIP_DOT = 5;
+  var CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
   var MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
   var HALF = 0.5;
 
@@ -668,35 +742,115 @@ html { scroll-behavior: smooth; }
       var d = px(b.pts[last]);
       tips += '<circle class="tree__tip" cx="' + d[0] + '" cy="' + d[1] + '" r="' + TIP_DOT + '"/>';
     });
-    return crown + wood + tips;
+    var ground = '<line class="tree__ground" x1="' + GROUND_FROM + '" y1="' + GROUND + '" x2="' + (2 * CX - GROUND_FROM) + '" y2="' + GROUND + '"/>';
+    return ground + crown + wood + tips;
   }
 
-  function mount(fig) {
-    var box = fig.querySelector(".widget"), g = box.querySelector(".tree__g"), button = box.querySelector("[data-seed]");
-    var branches = box.querySelector('[data-in="branches"]'), crown = box.querySelector('[data-in="puffs"]');
-    var seed = +button.getAttribute("data-seed");
-    function show(key, text) {
-      box.querySelectorAll('[data-out="' + key + '"]').forEach(function (el) { el.textContent = text; });
-    }
-    function render() {
-      g.innerHTML = draw(grow(seed, +branches.value, +crown.value));
-      show("branches", branches.value);
-      show("puffs", crown.value);
-      show("seed", seed);
-    }
-    branches.addEventListener("input", render);
-    crown.addEventListener("input", render);
+  /* The seed lives on the button (data-seed), so a redraw reads it like any other control. */
+  function seedButton(box, redraw, show) {
+    var button = box.querySelector("[data-seed]");
     button.addEventListener("click", function () {
-      seed = 1 + Math.floor(Math.random() * MAX_SEED);
-      render();
+      var seed = 1 + Math.floor(Math.random() * MAX_SEED);
+      button.setAttribute("data-seed", seed);
+      show("seed", seed);
+      redraw();
     });
-    render();
-    fig.querySelector("img").hidden = true;
-    box.hidden = false;
   }
 
   window.LAB_TREE = { grow: grow, draw: draw };
-  document.querySelectorAll('[data-widget="tree"]').forEach(mount);
+  window.LAB_WIDGET("tree", function (v, box) {
+    return draw(grow(+box.querySelector("[data-seed]").getAttribute("data-seed"), v.branches, v.puffs));
+  }, seedButton);
+})();
+
+/* The puffs widget: the oak's crown seen from above. Each puff gets an angle around the trunk and a distance out:
+   angle = i / count x 2pi, distance = 1.2 x leaf, and every odd puff comes `pull` of the way closer in
+   (loftio tree-facets.mjs LAYOUTS.canopy). The game adds a seeded wobble to each; this shows the clean rule. */
+(function () {
+  "use strict";
+  var O = window.LAB_OAK;
+  // the drawing: centre of lab.py's 600 x 400 box; 34 px to a world unit fits the ring plus a full puff
+  var CX = 300, CY = 200, SCALE = 34;
+  var TRUNK_R = O.GIRTH * O.TRUNK_FLARE * O.TRUNK_TAPER; // the trunk's radius at its top, where it meets the crown
+
+  /* Puffs around the ring, in world units seen from above: x east, y south. */
+  function place(count, pull) {
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var angle = (i / count) * Math.PI * 2, odd = i % 2 === 1;
+      var distance = O.LEAF * O.RING * (odd ? 1 - pull : 1);
+      out.push({ x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, r: O.LEAF * O.PUFF_R, odd: odd });
+    }
+    return out;
+  }
+
+  function at(v) { return (v * SCALE).toFixed(1); }
+
+  /* SVG markup: the ring, the puffs, a spoke from the trunk to each, the trunk, and each puff's i. */
+  function draw(puffs) {
+    var ring = '<circle class="puffs__ring" cx="' + CX + '" cy="' + CY + '" r="' + at(O.LEAF * O.RING) + '"/>';
+    var shapes = "", spokes = "", labels = "";
+    puffs.forEach(function (p, i) {
+      var x = (CX + p.x * SCALE).toFixed(1), y = (CY + p.y * SCALE).toFixed(1);
+      shapes += '<circle class="puffs__puff' + (p.odd ? " puffs__puff--odd" : "") + '" cx="' + x + '" cy="' + y + '" r="' + at(p.r) + '"/>';
+      spokes += '<line class="puffs__spoke" x1="' + CX + '" y1="' + CY + '" x2="' + x + '" y2="' + y + '"/>';
+      labels += '<text class="puffs__i" x="' + x + '" y="' + y + '">' + i + "</text>";
+    });
+    var trunk = '<circle class="puffs__trunk" cx="' + CX + '" cy="' + CY + '" r="' + at(TRUNK_R) + '"/>';
+    return ring + shapes + spokes + trunk + labels;
+  }
+
+  window.LAB_PUFFS = { place: place, draw: draw };
+  window.LAB_WIDGET("puffs", function (v) { return draw(place(v.count, v.pull)); });
+})();
+
+/* The bow widget: one branch, from the trunk to a puff. A straight line would look like a coat rack, so each point
+   along it is lifted by lift = sin(pi x f) x length x 0.1, where f runs 0 at the trunk to 1 at the puff
+   (loftio tree-facets.mjs branchPath, BRANCH_BOW 0.1, BRANCH_SEGMENTS 3). The game adds a small seeded sideways kink. */
+(function () {
+  "use strict";
+  // the drawing: the trunk low left, the puff up right, in lab.py's 600 x 400 box
+  var FROM = [90, 330], TO = [500, 180], PUFF_R = 56, DOT = 6, BOX_BOTTOM = 400;
+  var TRUNK_W = 30, TRUNK_TOP_W = 18; // half-widths at the ground and at the branch, in px
+
+  /* Points along a straight branch `length` long: x along it, y the lift at that point. */
+  function points(lift, segments, length) {
+    var out = [];
+    for (var i = 0; i <= segments; i++) {
+      var f = i / segments;
+      out.push({ x: f * length, y: Math.sin(f * Math.PI) * length * lift, f: f });
+    }
+    return out;
+  }
+
+  function xy(a) { return a[0].toFixed(1) + " " + a[1].toFixed(1); }
+
+  /* The trunk: wide at the box's bottom edge, narrowing to the branch's start. */
+  function trunk() {
+    var x = FROM[0], top = FROM[1] - TRUNK_TOP_W;
+    return '<path class="bow__trunk" d="M' + (x - TRUNK_W) + " " + BOX_BOTTOM + " L " + (x - TRUNK_TOP_W) + " " + top +
+      " L " + (x + TRUNK_TOP_W) + " " + top + " L " + (x + TRUNK_W) + " " + BOX_BOTTOM + ' Z"/>';
+  }
+
+  /* SVG markup: trunk stub, puff, the straight line dashed, a tick from it up to each lifted point, the branch, dots. */
+  function draw(lift, segments) {
+    var dx = TO[0] - FROM[0], dy = TO[1] - FROM[1], length = Math.hypot(dx, dy);
+    var straight = [], bowed = [], ticks = "", dots = "";
+    points(lift, segments, length).forEach(function (p) {
+      var s = [FROM[0] + dx * p.f, FROM[1] + dy * p.f], b = [s[0], s[1] - p.y];
+      straight.push(s);
+      bowed.push(b);
+      if (p.y > 0) ticks += '<line class="bow__tick" x1="' + s[0].toFixed(1) + '" y1="' + s[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '"/>';
+      dots += '<circle class="bow__point" cx="' + b[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" r="' + DOT + '"/>';
+    });
+    return trunk() +
+      '<circle class="bow__puff" cx="' + TO[0] + '" cy="' + TO[1] + '" r="' + PUFF_R + '"/>' +
+      '<path class="bow__straight" d="M' + xy(straight[0]) + " L " + xy(straight[straight.length - 1]) + '"/>' + ticks +
+      '<path class="bow__branch" d="M' + bowed.map(xy).join(" L ") + '"/>' + dots;
+  }
+
+  window.LAB_BOW = { points: points, draw: draw };
+  window.LAB_WIDGET("bow", function (v) { return draw(v.lift, v.segments); });
 })();
 
 </script>

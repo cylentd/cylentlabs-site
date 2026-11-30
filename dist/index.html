@@ -497,7 +497,10 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 .widget { padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
 .widget__svg { display: block; width: 100%; height: auto; }
 .widget__seed { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
-.widget__seed output, .widget__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* .note p spaces paragraphs; a formula's lines sit tight, with the gap after the last one */
+.note .widget__formula { margin: 0; white-space: nowrap; overflow-x: auto; }
+.note .widget__formula:last-of-type { margin-bottom: var(--space-2); }
+.widget__formula b, .widget__seed output, .widget__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
 .widget__btn {
   min-height: 44px; margin-left: auto; padding: 0 var(--space-2); border: 1px solid var(--ember); border-radius: 999px;
   background: none; color: var(--ember-soft); font: inherit; cursor: pointer;
@@ -513,6 +516,20 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 .tree__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 2; }
 .tree__puff--fed { stroke: var(--ember-soft); }
 .tree__tip { fill: var(--ember-soft); }
+/* the puffs widget (puffs.js): the ring dashed, odd puffs lit, a spoke from the trunk to each puff */
+.puffs__ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
+.puffs__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 2; }
+.puffs__puff--odd { fill: color-mix(in srgb, var(--ember) 12%, transparent); stroke: var(--ember-soft); }
+.puffs__spoke { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1.5; }
+.puffs__trunk { fill: color-mix(in srgb, var(--ember) 40%, var(--bg)); }
+.puffs__i { fill: var(--ink); font: 600 20px var(--font-body); text-anchor: middle; dominant-baseline: central; }
+/* the bow widget (bow.js): the straight line dashed, the lift at each point as a tick, the bowed branch over it */
+.bow__trunk { fill: color-mix(in srgb, var(--ember) 40%, var(--bg)); }
+.bow__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 2; }
+.bow__straight { stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
+.bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
+.bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.bow__point { fill: var(--ember-soft); }
 
 </style>
 <noscript><style>.helix.js-wait .helix__names { visibility: visible; }</style></noscript>

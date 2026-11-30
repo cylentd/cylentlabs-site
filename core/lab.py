@@ -70,30 +70,60 @@ def figure(m, widget=None, extra=""):
     return f'<figure class="note__fig"{mark}><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{extra}{cap}</figure>'
 
 
-# the tree widget (tree.js draws into this box). The ground line matches tree.js's GROUND.
-TREE_VIEW = "0 0 600 400"
-TREE_GROUND = {"x1": 40, "y1": 388, "x2": 560, "y2": 388}
-# sliders as (min, max, step, start). Start values are Plush Valley's oak: 4 branches, 10 puffs, seed 19 (world.js).
-# The game rolls 3-4 branches and 9-11 puffs; the ranges go past that so the reader can see the rule bend.
+# widgets: each one's script (design/src/js/<name>.js) draws into the box, in the same frame as its fallback picture.
+WIDGET_VIEW = "0 0 600 400"
+# sliders as (min, max, step, start). Start values are Plush Valley's oak (loftio world.js, tree-clay-data.mjs);
+# the ranges go past the game's so the reader can see the rule bend.
+# tree: the game rolls 3-4 branches and 9-11 puffs; seed 19 is the oak's
 TREE_SLIDERS = {"branches": (1, 8, 1, "4"), "puffs": (3, 16, 1, "10")}
 TREE_SEED = 19
+# puffs: the ring holds 8-10 puffs (the 9-11 less the one on top); every other one comes 30% closer in
+PUFFS_SLIDERS = {"count": (3, 16, 1, "9"), "pull": (0, 0.6, 0.01, "0.30")}
+# bow: a branch lifts by a tenth of its length at the middle, drawn in 3 segments
+BOW_SLIDERS = {"lift": (0, 0.5, 0.01, "0.10"), "segments": (1, 12, 1, "3")}
+
+
+def slider(copy, widget, key, spec):
+    lo, hi, step, start = spec
+    return (f'<label class="widget__ctl"><span>{esc(copy[widget + "_" + key])} <output data-out="{key}">{start}</output></span>'
+            f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{start}" data-in="{key}"></label>')
+
+
+def lit(key, spec):
+    """A number in a formula that follows its slider."""
+    return f'<b data-out="{key}">{spec[-1]}</b>'
+
+
+def widget_box(copy, widget, sliders, top=""):
+    """A widget's frame, hidden until its script draws: the drawing, `top`, the sliders, the hint."""
+    return (
+        f'<div class="widget" hidden><svg class="widget__svg" viewBox="{WIDGET_VIEW}" aria-hidden="true"><g class="widget__g"></g></svg>'
+        + top + "".join(slider(copy, widget, k, s) for k, s in sliders.items())
+        + f'<p class="widget__hint">{esc(copy[widget + "_hint"])}</p></div>'
+    )
+
+
+def formula(*lines):
+    return "".join(f'<p class="widget__formula"><code>{line}</code></p>' for line in lines)
 
 
 def tree_controls(copy):
-    """The tree widget's controls, hidden until tree.js grows the live tree."""
-    def slider(key):
-        lo, hi, step, start = TREE_SLIDERS[key]
-        return (f'<label class="widget__ctl"><span>{esc(copy["tree_" + key])} <output data-out="{key}">{start}</output></span>'
-                f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{start}" data-in="{key}"></label>')
-    ground = " ".join(f'{k}="{v}"' for k, v in TREE_GROUND.items())
-    return (
-        f'<div class="widget" hidden><svg class="widget__svg" viewBox="{TREE_VIEW}" aria-hidden="true">'
-        f'<line class="tree__ground" {ground}/><g class="tree__g"></g></svg>'
-        f'<p class="widget__seed">{esc(copy["tree_seed"])} <output data-out="seed">{TREE_SEED}</output>'
-        f'<button type="button" class="widget__btn" data-seed="{TREE_SEED}">{esc(copy["tree_new"])}</button></p>'
-        + slider("branches") + slider("puffs")
-        + f'<p class="widget__hint">{esc(copy["tree_hint"])}</p></div>'
-    )
+    seed = (f'<p class="widget__seed">{esc(copy["tree_seed"])} <output data-out="seed">{TREE_SEED}</output>'
+            f'<button type="button" class="widget__btn" data-seed="{TREE_SEED}">{esc(copy["tree_new"])}</button></p>')
+    return widget_box(copy, "tree", TREE_SLIDERS, seed)
+
+
+def puffs_controls(copy):
+    s = PUFFS_SLIDERS
+    return widget_box(copy, "puffs", s, formula(
+        f'angle = i / {lit("count", s["count"])} × 2π',
+        'distance = 1.2 × leaf',
+        f'odd i: distance × (1 − {lit("pull", s["pull"])})'))
+
+
+def bow_controls(copy):
+    s = BOW_SLIDERS
+    return widget_box(copy, "bow", s, formula(f'lift = sin(π × f) × length × {lit("lift", s["lift"])}'))
 
 
 def inline(s):
@@ -105,7 +135,7 @@ def inline(s):
 
 def widgets(copy):
     """Every widget a note can name with `::widget <name>`, mapped to the HTML its figure carries."""
-    return {"tree": tree_controls(copy)}
+    return {"tree": tree_controls(copy), "puffs": puffs_controls(copy), "bow": bow_controls(copy)}
 
 
 def markdown(text, widget_html=None):

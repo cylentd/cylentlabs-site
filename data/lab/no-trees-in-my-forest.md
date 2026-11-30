@@ -38,28 +38,32 @@ Plush Valley grows every tree with the same four steps.
 
 ![An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
-Each step is a small formula. The roots show it best: one line pushes the trunk's round base outward in five places.
+Each step is a small formula. The surprise is the order: the game grows the leaves before the branches.
 
-![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Turn the 0.28 up from zero and a circle grows five roots.")
+### Puffs first
 
-Here is that line, lightly trimmed from the game:
+The crown starts as a ring of soft puffs. Each puff gets an angle around the trunk and a distance out from it. Every other puff moves 30% closer in, which turns a clean ring into a lumpy crown:
 
-```
-radius * (1 + 0.28 * Math.sin(angle * 5))
-```
+::widget puffs
+![Seen from above: nine puffs appear one by one around a ring, every odd one closer to the trunk.](../../assets/lab/puffs.svg "The crown from above. The odd puffs are the ones pulled in.")
 
-Change the 5 to a 3 and every tree in the valley stands on three roots.
+### Then the branches
 
-The color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
+Each branch runs from the top of the trunk to one puff. A straight line would look like a coat rack, so the game lifts it with a sine curve. The sine is zero at both ends, so the branch stays attached to the trunk and the puff, and it peaks halfway, so the middle arches up:
 
-![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
+::widget bow
+![One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch.](../../assets/lab/bow.svg "One branch. Dashed is straight; the curve is the formula.")
 
-The branches work backward from how a real tree grows. The recipe sets the leaf puffs down first, in a ring with one on top, then grows a branch from the trunk into a few of them. Every random choice along the way comes from one seed number. Feed it a different seed and it grows a different tree:
+Put the two together and you have a tree. The game nudges every angle, distance and branch by a small random amount, and every one of those random choices comes from one seed number. Feed it a different seed and it grows a different tree:
 
 ::widget tree
 ![Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, a different tree for every seed.")
 
 A few thousand seeds give you a forest.
+
+The color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
+
+![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
 If you want to see how far this goes, [The Book of Shaders](https://thebookofshaders.com/) teaches the same tricks with live examples you can edit in your browser.
 

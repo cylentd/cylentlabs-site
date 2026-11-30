@@ -182,9 +182,23 @@ def test_tree_controls_take_their_words_from_copy(key):
     assert COPY["lab"][key] in tree_post()
 
 
-def test_lab_pages_carry_the_widget_script():
+@pytest.mark.parametrize("name,keys", [("puffs", ("count", "pull")), ("bow", ("lift", "segments"))])
+def test_math_widgets_light_their_numbers_in_the_formula(name, keys):
+    html = lab.widgets(COPY["lab"])[name]
+    assert html.count('class="widget__formula"') >= 1
+    assert all(f'data-in="{k}"' in html for k in keys)
+    assert all(f'<b data-out="{k}">' in html for k in keys if k != "segments")
+
+
+@pytest.mark.parametrize("key", ["puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint"])
+def test_math_widgets_take_their_words_from_copy(key):
+    assert COPY["lab"][key] in "".join(lab.widgets(COPY["lab"]).values())
+
+
+@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW"])
+def test_lab_pages_carry_the_widget_scripts(name):
     pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", TREE_NOTE), "a-note")])
-    assert "LAB_TREE" in pages["lab/a-note/index.html"]
+    assert name in pages["lab/a-note/index.html"]
 
 
 NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"], lab.widgets(COPY["lab"])))]

@@ -9,12 +9,14 @@ import subprocess
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "design" / "src" / "js" / "tree.js"
+JS = ROOT / "design" / "src" / "js"
+SRC = JS / "tree.js"
 
 HARNESS = r"""
 const fs = require("fs");
 global.window = global;
 global.document = { querySelectorAll: () => [] };
+for (const f of process.argv.slice(2)) eval(fs.readFileSync(f, "utf8"));
 eval(fs.readFileSync(process.argv[1], "utf8"));
 const T = window.LAB_TREE, out = {};
 const inside = (p, c) => ((p[0] - c.c[0]) / c.r[0]) ** 2 + ((p[1] - c.c[1]) / c.r[1]) ** 2 + ((p[2] - c.c[2]) / c.r[2]) ** 2 <= 1;
@@ -35,7 +37,7 @@ console.log(JSON.stringify(out));
 
 @pytest.fixture(scope="module")
 def run():
-    res = subprocess.run([shutil.which("node") or "node", "-e", HARNESS, str(SRC)], capture_output=True, text=True, check=True)
+    res = subprocess.run([shutil.which("node") or "node", "-e", HARNESS, str(SRC), str(JS / "oak.js"), str(JS / "widget.js")], capture_output=True, text=True, check=True)
     return json.loads(res.stdout)
 
 
