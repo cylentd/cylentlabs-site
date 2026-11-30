@@ -51,8 +51,13 @@ def heading_id(text, seen):
 INLINE = [
     (re.compile(r"`([^`]+)`"), r"<code>\1</code>"),
     (re.compile(r"\*\*([^*]+)\*\*"), r"<strong>\1</strong>"),
-    (re.compile(r"\[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)"), r'<a href="\2">\1</a>'),
+    (re.compile(r"\[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)"), lambda m: f'<a href="{m.group(2)}"{away(m.group(2))}>{m.group(1)}</a>'),
 ]
+
+
+def away(href):
+    """Another site opens in a new tab, so the note stays open behind it; the site's own pages stay in this tab."""
+    return ' target="_blank" rel="noopener"' if href.startswith("https://") else ""
 
 
 # a line holding only ![alt](src "caption"): src must be a file under assets/lab/, reached by ../ from the note's page
@@ -71,7 +76,8 @@ PORTAL_FOCUS = "50%"  # zoom into the middle when a portal names no focus
 
 
 def pill(cta):
-    return f'<p class="note__cta"><a class="cta" href="{esc(cta.group(2))}">{inline(cta.group(1))}</a></p>'
+    href = cta.group(2)
+    return f'<p class="note__cta"><a class="cta" href="{esc(href)}"{away(href)}>{inline(cta.group(1))}</a></p>'
 
 
 def portal(cta, shot):
@@ -81,6 +87,22 @@ def portal(cta, shot):
     return (f'<figure class="note__fig"><a class="portal" href="{esc(href)}" data-portal '
             f'style="--focus: {fx or PORTAL_FOCUS} {fy or PORTAL_FOCUS}"><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
             f'<span class="portal__label">{inline(text)}</span></a>{cap}</figure>')
+
+
+# a line holding only `::embed [label](url)`: the next line must be an image, the poster. The poster links to the url in
+# a new tab; embed.js swaps it for the live page in a frame on the first tap, so nothing heavy loads until asked.
+# Only hosts on the list can be framed: each one was checked to allow it.
+EMBED = re.compile(r"::embed \[([^\]]+)\]\((https://([^/?#)\s]+)[^)\s]*)\)\s*")
+EMBED_HOSTS = {"wlt-ai-cdn.art"}  # World Labs' Spark demos: no X-Frame-Options or frame-ancestors (checked 2026-11-30)
+
+
+def embed_figure(em, shot):
+    label, href, _host = em.groups()
+    alt, src, caption = shot.groups()
+    cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
+    return (f'<figure class="note__fig embed" data-embed><a class="embed__start" href="{esc(href)}"{away(href)}>'
+            f'<img src="{esc(src)}" alt="{esc(alt)}" loading="lazy"><span class="embed__label">{inline(label)}</span></a>'
+            f'{cap}</figure>')
 
 
 # a line holding `::compare <caption>`: the next two lines must be images, before then after; compare.js lets the
@@ -181,7 +203,7 @@ def markdown(text, widget_html=None, copy=None):
     """`widget_html` maps a widget name to the HTML its figure carries (see WIDGET and widgets()).
     `copy` is content.json's lab group, needed by ::compare for its range's label."""
     widget_html = widget_html or {}
-    out, para, items, code, seen, widget, compare, cta = [], [], [], None, {}, None, None, None
+    out, para, items, code, seen, widget, compare, cta, embed = [], [], [], None, {}, None, None, None, None
 
     def flush():
         if para:
@@ -198,6 +220,12 @@ def markdown(text, widget_html=None, copy=None):
                 out.append(portal(pending, m))
                 continue
             out.append(pill(pending))
+        if embed:
+            if not (m := IMAGE.fullmatch(line)):
+                raise ValueError("::embed: the next line must be an image, its poster")
+            out.append(embed_figure(embed, m))
+            embed = None
+            continue
         if widget and not IMAGE.fullmatch(line):
             raise ValueError(f"::widget {widget}: the next line must be an image")
         if compare is not None:
@@ -227,6 +255,11 @@ def markdown(text, widget_html=None, copy=None):
         elif m := CTA.fullmatch(line):
             flush()
             cta = m
+        elif m := EMBED.fullmatch(line):
+            flush()
+            if m.group(3) not in EMBED_HOSTS:
+                raise ValueError(f"::embed: {m.group(3)} is not on EMBED_HOSTS")
+            embed = m
         elif m := IMAGE.fullmatch(line):
             flush()
             out.append(figure(m, widget, widget_html.get(widget, "")))
@@ -250,6 +283,8 @@ def markdown(text, widget_html=None, copy=None):
         raise ValueError(f"::widget {widget}: the next line must be an image")
     if compare:
         raise ValueError("::compare: the next two lines must be images")
+    if embed:
+        raise ValueError("::embed: the next line must be an image, its poster")
     if cta:
         out.append(pill(cta))
     flush()

@@ -95,6 +95,12 @@
   /* the screen the portal fades to: the black Plush Valley's loading trailer plays on (--loader-black in loftio's
      loading.css). The game nearly always opens on that trailer, so its first frame is what the reader already sees */
   --portal-out: #000;
+  /* a lab embed (a live page in a frame): its shape on a phone and wider, the play badge, and the nudge that centres
+     the triangle's visual weight inside the round badge */
+  --embed-ratio-phone: 4 / 5;
+  --embed-ratio: 16 / 10;
+  --embed-badge: 64px;
+  --embed-badge-nudge: 4px;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;
@@ -495,6 +501,40 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .note .cta, .note .cta::after, .note__fig .portal img, .portal__label::after { transition: none; }
   .note .cta:hover, .note .cta:hover::after, .note .cta:active, .portal:hover img, .portal:hover .portal__label::after { transform: none; }
+}
+/* the embed (a ::embed with a poster under it): the poster, a play badge in its middle and its words along the bottom,
+   until a tap (embed.js) swaps in the live page at the same size. Taller on a phone, where the frame is the whole view */
+.note .embed__start {
+  position: relative; display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); text-decoration: none; isolation: isolate;
+}
+.note__fig .embed__start img, .embed__frame {
+  display: block; width: 100%; height: auto; aspect-ratio: var(--embed-ratio-phone); object-fit: cover; border: 0; border-radius: 0;
+  transition: filter var(--t-slow) var(--ease-out);
+}
+.embed__frame { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
+@media (min-width: 600px) {
+  .note__fig .embed__start img, .embed__frame { aspect-ratio: var(--embed-ratio); }
+}
+.embed__start::before {
+  content: "\25B6" / ""; position: absolute; inset: 50% auto auto 50%; z-index: 1; display: grid; place-items: center;
+  width: var(--embed-badge); height: var(--embed-badge); translate: -50% -50%; border-radius: 50%;
+  padding-left: var(--embed-badge-nudge); background: var(--ember); color: var(--bg);
+  transition: scale var(--t-fast) var(--ease-out);
+}
+.embed__label {
+  position: absolute; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; align-items: center;
+  min-height: 48px; padding: var(--space-3) var(--space-2) var(--space-2); font-weight: 600; text-align: center;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 85%, transparent) 55%);
+}
+@media (hover: hover) {
+  .embed__start:hover img { filter: brightness(1.08); }
+  .embed__start:hover::before { scale: 1.1; }
+}
+.embed__start:focus-visible { outline: 2px solid var(--ember-soft); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .note__fig .embed__start img, .embed__start::before { transition: none; }
+  .embed__start:hover::before { scale: none; }
 }
 /* a diagram: full column width, its caption small and dim under it */
 .note__fig { margin: var(--space-3) 0; }
@@ -993,6 +1033,31 @@ body:has(.portal.is-entering)::after { opacity: 1; }
   });
 
   window.LAB_PORTAL = true;
+})();
+
+/* The embed (a ::embed with a poster under it): the poster is a link to the live page. A plain tap swaps it for that
+   page in a frame, so nothing heavy downloads until the reader asks. A click meant for a new tab (Cmd, Ctrl, Shift,
+   Alt, middle button) is left to the browser, and without scripts the link opens the page in a new tab. */
+(function () {
+  "use strict";
+
+  document.querySelectorAll("[data-embed]").forEach(function (fig) {
+    var link = fig.querySelector(".embed__start");
+    link.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var frame = document.createElement("iframe");
+      frame.className = "embed__frame";
+      frame.src = link.href;
+      frame.title = link.querySelector(".embed__label").textContent;
+      frame.setAttribute("allow", "fullscreen; xr-spatial-tracking");
+      frame.setAttribute("allowfullscreen", "");
+      link.replaceWith(frame);
+      fig.classList.add("is-live");
+    });
+  });
+
+  window.LAB_EMBED = true;
 })();
 
 </script>

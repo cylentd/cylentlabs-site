@@ -54,6 +54,12 @@
   /* the screen the portal fades to: the black Plush Valley's loading trailer plays on (--loader-black in loftio's
      loading.css). The game nearly always opens on that trailer, so its first frame is what the reader already sees */
   --portal-out: #000;
+  /* a lab embed (a live page in a frame): its shape on a phone and wider, the play badge, and the nudge that centres
+     the triangle's visual weight inside the round badge */
+  --embed-ratio-phone: 4 / 5;
+  --embed-ratio: 16 / 10;
+  --embed-badge: 64px;
+  --embed-badge-nudge: 4px;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;

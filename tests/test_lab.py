@@ -33,7 +33,8 @@ def test_parse_needs_front_matter():
 def test_markdown_subset_escapes_html():
     out = lab.markdown("## Head\n\nSay **this** with `code` and [a link](https://x.dev).\n\n- one\n- two\n\n```\n<raw>\n```")
     assert '<h2 id="head"><a class="note__anchor" href="#head">Head</a></h2>' in out
-    assert "<strong>this</strong>" in out and "<code>code</code>" in out and '<a href="https://x.dev">a link</a>' in out
+    assert "<strong>this</strong>" in out and "<code>code</code>" in out
+    assert '<a href="https://x.dev" target="_blank" rel="noopener">a link</a>' in out
     assert "<ul><li>one</li><li>two</li></ul>" in out
     assert "&lt;raw&gt;" in out and "<raw>" not in out
 
@@ -178,7 +179,8 @@ def test_compare_needs_two_pictures_after_it():
 # a call to action: a `::cta [text](url)` line becomes one pill link in its own paragraph
 def test_cta_line_becomes_a_pill_link():
     out = lab.markdown("Before.\n::cta [Come <see>](https://x.dev/play/)\nAfter.")
-    assert '<p class="note__cta"><a class="cta" href="https://x.dev/play/">Come &lt;see&gt;</a></p>' in out
+    assert ('<p class="note__cta"><a class="cta" href="https://x.dev/play/" target="_blank" rel="noopener">'
+            'Come &lt;see&gt;</a></p>') in out
     assert out.index("<p>Before.</p>") < out.index("note__cta") < out.index("<p>After.</p>")
 
 
@@ -201,12 +203,55 @@ def test_portal_without_a_focus_zooms_to_the_middle():
 
 def test_cta_without_a_picture_right_under_it_stays_a_pill():
     out = lab.markdown('::cta [Play](https://x.dev/play/)\n\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
-    assert '<a class="cta" href="https://x.dev/play/">Play</a>' in out and "portal" not in out
+    assert '<a class="cta" href="https://x.dev/play/" target="_blank" rel="noopener">Play</a>' in out and "portal" not in out
     assert '<a class="cta"' in lab.markdown("::cta [Play](https://x.dev/play/)")
 
 
 def test_cta_drops_unsafe_link_schemes():
     assert "<a " not in lab.markdown("::cta [x](javascript:alert(1))")
+
+
+# links: another site opens in a new tab so the note stays open; the site's own pages and the portal stay in this tab
+def test_links_to_other_sites_open_a_new_tab_and_own_pages_do_not():
+    out = lab.markdown("[away](https://x.dev/a) and [home](/lab/)")
+    assert '<a href="https://x.dev/a" target="_blank" rel="noopener">away</a>' in out
+    assert '<a href="/lab/">home</a>' in out
+
+
+def test_a_pill_to_another_site_opens_a_new_tab():
+    out = lab.markdown("::cta [Play](https://x.dev/play/)")
+    assert '<a class="cta" href="https://x.dev/play/" target="_blank" rel="noopener">Play</a>' in out
+
+
+def test_the_portal_stays_in_this_tab_so_its_zoom_leads_into_the_page():
+    assert "_blank" not in lab.markdown(PORTAL_NOTE)
+
+
+# an embed: `::embed [label](url)` with a picture under it. The picture is a link to the url (a new tab without
+# scripts); embed.js swaps it for the live page in a frame on the first tap, so nothing heavy loads until asked.
+EMBED_URL = "https://wlt-ai-cdn.art/spark/explore.html?url=a.rad&x=1"
+EMBED_NOTE = f'::embed [Walk <in>]({EMBED_URL})\n![Hobbit holes](../../assets/lab/hobbiton.webp "A splat.")\n'
+
+
+def test_embed_is_a_poster_link_until_tapped():
+    out = lab.markdown(EMBED_NOTE, copy=COPY["lab"])
+    url = EMBED_URL.replace("&", "&amp;")
+    assert '<figure class="note__fig embed" data-embed>' in out
+    assert f'<a class="embed__start" href="{url}" target="_blank" rel="noopener">' in out
+    assert '<img src="../../assets/lab/hobbiton.webp" alt="Hobbit holes" loading="lazy">' in out
+    assert '<span class="embed__label">Walk &lt;in&gt;</span>' in out
+    assert "<iframe" not in out
+    assert "<figcaption>A splat.</figcaption>" in out
+
+
+def test_embed_only_frames_hosts_on_the_list():
+    with pytest.raises(ValueError):
+        lab.markdown(EMBED_NOTE.replace("wlt-ai-cdn.art", "evil.example"), copy=COPY["lab"])
+
+
+def test_embed_needs_a_picture_right_under_it():
+    with pytest.raises(ValueError):
+        lab.markdown(f"::embed [Walk]({EMBED_URL})\n\nText.", copy=COPY["lab"])
 
 
 # widgets: a `::widget <name>` line marks the next image's figure; the image stays as the no-script fallback
@@ -258,7 +303,7 @@ def test_math_widgets_take_their_words_from_copy(key):
     assert COPY["lab"][key] in "".join(lab.widgets(COPY["lab"]).values())
 
 
-@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_COMPARE", "LAB_PORTAL"])
+@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_COMPARE", "LAB_PORTAL", "LAB_EMBED"])
 def test_lab_pages_carry_the_widget_scripts(name):
     pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", TREE_NOTE), "a-note")])
     assert name in pages["lab/a-note/index.html"]
