@@ -249,6 +249,12 @@ def test_embed_only_frames_hosts_on_the_list():
         lab.markdown(EMBED_NOTE.replace("wlt-ai-cdn.art", "evil.example"), copy=COPY["lab"])
 
 
+def test_embed_frames_a_supersplat_viewer():
+    viewer = "https://superspl.at/s?id=eff9c25d"  # SuperSplat's bare viewer, the page its own scene pages frame
+    out = lab.markdown(EMBED_NOTE.replace(EMBED_URL, viewer), copy=COPY["lab"])
+    assert f'<a class="embed__start" href="{viewer}" target="_blank" rel="noopener">' in out
+
+
 def test_embed_needs_a_picture_right_under_it():
     with pytest.raises(ValueError):
         lab.markdown(f"::embed [Walk]({EMBED_URL})\n\nText.", copy=COPY["lab"])
