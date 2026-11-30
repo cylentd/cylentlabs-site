@@ -116,9 +116,7 @@ Splats have their own limits:
 - **Heavy files.** Millions of blobs take far more data to ship and stream than a few lines of math.
 - **Wrong mood.** Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.
 
-Plush Valley turns from day to night, sways in the wind and gets walked through, so it stays code. Splats are for places that only have to look real.
-
-So there are still no trees in my forest. There's a recipe, waiting for a seed and a screen to grow them.
+Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
