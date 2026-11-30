@@ -182,6 +182,18 @@ def test_cta_line_becomes_a_pill_link():
     assert out.index("<p>Before.</p>") < out.index("note__cta") < out.index("<p>After.</p>")
 
 
+def test_picture_right_after_a_cta_links_where_it_goes():
+    out = lab.markdown('::cta [Play](https://x.dev/play/)\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
+    # the button stays the keyboard's way in, so the picture's link is skipped by Tab
+    assert ('<a class="note__figlink" href="https://x.dev/play/" tabindex="-1">'
+            '<img src="../../assets/lab/lantern-grove.webp" alt="Lanterns" loading="lazy"></a>') in out
+
+
+def test_picture_after_other_text_is_not_linked():
+    out = lab.markdown('::cta [Play](https://x.dev/play/)\n\nA line.\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
+    assert "note__figlink" not in out
+
+
 def test_cta_drops_unsafe_link_schemes():
     assert "<a " not in lab.markdown("::cta [x](javascript:alert(1))")
 

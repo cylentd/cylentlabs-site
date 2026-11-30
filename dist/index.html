@@ -496,26 +496,34 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 .note code { font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--bg-lift); }
 .note pre { margin: 0 0 var(--space-2); padding: var(--space-2); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
 .note pre code { padding: 0; background: none; }
-/* the call to action (::cta): a solid ember pill. Hover lifts it and slides the arrow toward where it goes; a press
-   sinks it back. .note a sets link colour, so these carry .note too */
+/* the call to action (::cta): an ember outline pill, quiet beside the prose. Hover fills it, lifts it and slides the
+   arrow toward where it goes; a press sinks it back. .note a sets link colour, so these carry .note too */
 .note .note__cta { margin: var(--space-3) 0 var(--space-4); }
 /* straight over a picture it reads as the way in: centred, close above it */
 .note .note__cta:has(+ .note__fig) { margin-bottom: var(--space-2); text-align: center; }
 .note .note__cta + .note__fig { margin-top: 0; }
 .note .cta {
-  display: inline-flex; align-items: center; gap: 0.5em; min-height: 48px; padding: 0 var(--space-3);
-  border-radius: 999px; background: var(--ember); color: var(--bg); font-weight: 600; text-decoration: none;
-  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+  display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; padding: 0 var(--space-3);
+  border: 1.5px solid var(--ember); border-radius: 999px; background: transparent; color: var(--ember-soft);
+  font-weight: 600; text-decoration: none;
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
 .note .cta::after { content: "\2192" / ""; transition: transform var(--t-fast) var(--ease-out); }
+/* the picture under a button links there too (lab.py figure); hovering it lights the button, so the two read as one */
+.note__figlink { display: block; }
+.note__figlink img { transition: border-color var(--t-fast) var(--ease-out); }
 @media (hover: hover) {
-  .note .cta:hover { transform: translateY(-2px); background: var(--ember-soft); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--ember) 60%, transparent); }
-  .note .cta:hover::after { transform: translateX(4px); }
+  .note .cta:hover, .note .note__cta:has(+ .note__fig .note__figlink:hover) .cta {
+    transform: translateY(-2px); background: var(--ember); color: var(--bg);
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--ember) 60%, transparent);
+  }
+  .note .cta:hover::after, .note .note__cta:has(+ .note__fig .note__figlink:hover) .cta::after { transform: translateX(4px); }
+  .note__figlink:hover img { border-color: var(--ember); }
 }
 .note .cta:active { transform: translateY(1px) scale(0.98); box-shadow: none; }
 .note .cta:focus-visible { outline: 2px solid var(--ember-soft); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .note .cta, .note .cta::after { transition: none; }
+  .note .cta, .note .cta::after, .note__figlink img { transition: none; }
   .note .cta:hover, .note .cta:hover::after, .note .cta:active { transform: none; }
 }
 /* a diagram: full column width, its caption small and dim under it */

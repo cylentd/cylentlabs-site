@@ -86,11 +86,16 @@ def compare_figure(caption, shots, copy):
     )
 
 
-def figure(m, widget=None, extra=""):
+def figure(m, widget=None, extra="", link=None):
+    """`link`: the href of a ::cta line right above, so the picture leads where the button does. The button stays the
+    keyboard's way in, so Tab skips the picture's link."""
     alt, src, caption = m.groups()
     cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
     mark = f' data-widget="{esc(widget)}"' if widget else ""
-    return f'<figure class="note__fig"{mark}><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{extra}{cap}</figure>'
+    img = f'<img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
+    if link:
+        img = f'<a class="note__figlink" href="{esc(link)}" tabindex="-1">{img}</a>'
+    return f'<figure class="note__fig"{mark}>{img}{extra}{cap}</figure>'
 
 
 # widgets: each one's script (design/src/js/<name>.js) draws into the box, in the same frame as its fallback picture.
@@ -165,7 +170,7 @@ def markdown(text, widget_html=None, copy=None):
     """`widget_html` maps a widget name to the HTML its figure carries (see WIDGET and widgets()).
     `copy` is content.json's lab group, needed by ::compare for its range's label."""
     widget_html = widget_html or {}
-    out, para, items, code, seen, widget, compare = [], [], [], None, {}, None, None
+    out, para, items, code, seen, widget, compare, cta = [], [], [], None, {}, None, None, None
 
     def flush():
         if para:
@@ -176,6 +181,7 @@ def markdown(text, widget_html=None, copy=None):
             items.clear()
 
     for line in text.splitlines():
+        link, cta = cta, None  # a ::cta's href reaches only the very next line
         if widget and not IMAGE.fullmatch(line):
             raise ValueError(f"::widget {widget}: the next line must be an image")
         if compare is not None:
@@ -205,9 +211,10 @@ def markdown(text, widget_html=None, copy=None):
         elif m := CTA.fullmatch(line):
             flush()
             out.append(f'<p class="note__cta"><a class="cta" href="{esc(m.group(2))}">{inline(m.group(1))}</a></p>')
+            cta = m.group(2)
         elif m := IMAGE.fullmatch(line):
             flush()
-            out.append(figure(m, widget, widget_html.get(widget, "")))
+            out.append(figure(m, widget, widget_html.get(widget, ""), link))
             widget = None
         elif m := re.match(r"(#{2,3}) (.+)", line):
             flush()
