@@ -92,7 +92,7 @@ def portal(cta, shot):
 # a line holding only `::embed [label](url)`: the next line must be an image, the poster. The poster links to the url in
 # a new tab; embed.js swaps it for the live page in a frame on the first tap, so nothing heavy loads until asked.
 # Only hosts on the list can be framed: each one was checked to allow it.
-EMBED = re.compile(r"::embed \[([^\]]+)\]\((https://([^/?#)\s]+)[^)\s]*)\)\s*")
+EMBED = re.compile(r"::embed \[([^\]]+)\]\((https://(?P<host>[^/?#)\s]+)[^)\s]*)\)\s*")
 EMBED_HOSTS = {"wlt-ai-cdn.art"}  # World Labs' Spark demos: no X-Frame-Options or frame-ancestors (checked 2026-11-30)
 
 
@@ -257,8 +257,8 @@ def markdown(text, widget_html=None, copy=None):
             cta = m
         elif m := EMBED.fullmatch(line):
             flush()
-            if m.group(3) not in EMBED_HOSTS:
-                raise ValueError(f"::embed: {m.group(3)} is not on EMBED_HOSTS")
+            if m["host"] not in EMBED_HOSTS:
+                raise ValueError(f"::embed: {m['host']} is not on EMBED_HOSTS")
             embed = m
         elif m := IMAGE.fullmatch(line):
             flush()
