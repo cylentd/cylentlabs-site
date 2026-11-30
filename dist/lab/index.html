@@ -969,7 +969,7 @@ html { scroll-behavior: smooth; }
   // where `warm` drifts with passing clouds; these are those factors at warm = 0.5, the drift's middle
   const SUN_DRIFT = 0.875, MOON_DRIFT = 0.875, RIM_DRIFT = 0.75; // magic-ok: shade() drift factors at warm = .5
   // ACES fit (Narkowicz 2015): x (a x + b) / (x (c x + d) + e)
-  const ACES = [2.51, 0.03, 2.43, 0.59, 0.14]; // magic-ok: Narkowicz 2015 ACES fit
+  const ACES_A = 2.51, ACES_B = 0.03, ACES_C = 2.43, ACES_D = 0.59, ACES_E = 0.14; // magic-ok: Narkowicz 2015 ACES fit
   // sRGB transfer (IEC 61966-2-1): linear below the knee, else 1.055 x^(1/2.4) - 0.055
   const SRGB_KNEE = 0.0031308, SRGB_LIN = 12.92, SRGB_A = 0.055, SRGB_GAMMA = 2.4; // magic-ok: IEC 61966-2-1
   const SRGB_IN_KNEE = 0.04045; // magic-ok: IEC 61966-2-1, the decode side's knee
@@ -1010,7 +1010,7 @@ html { scroll-behavior: smooth; }
   /* One linear channel to a 0-255 screen value: exposure, the ACES fit, then sRGB. */
   function tone(v, exposure) {
     var x = v * exposure;
-    x = Math.min(Math.max((x * (ACES[0] * x + ACES[1])) / (x * (ACES[2] * x + ACES[3]) + ACES[4]), 0), 1);
+    x = Math.min(Math.max((x * (ACES_A * x + ACES_B)) / (x * (ACES_C * x + ACES_D) + ACES_E), 0), 1);
     x = x <= SRGB_KNEE ? x * SRGB_LIN : (1 + SRGB_A) * Math.pow(x, 1 / SRGB_GAMMA) - SRGB_A;
     return Math.round(x * BYTE);
   }
