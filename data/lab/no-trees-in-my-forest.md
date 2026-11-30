@@ -124,7 +124,7 @@ Splats have their own limits:
 
 Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
-::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
+::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) @ 33% 55%
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
 
 ### Sources

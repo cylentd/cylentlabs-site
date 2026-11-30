@@ -182,16 +182,27 @@ def test_cta_line_becomes_a_pill_link():
     assert out.index("<p>Before.</p>") < out.index("note__cta") < out.index("<p>After.</p>")
 
 
-def test_picture_right_after_a_cta_links_where_it_goes():
-    out = lab.markdown('::cta [Play](https://x.dev/play/)\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
-    # the button stays the keyboard's way in, so the picture's link is skipped by Tab
-    assert ('<a class="note__figlink" href="https://x.dev/play/" tabindex="-1">'
-            '<img src="../../assets/lab/lantern-grove.webp" alt="Lanterns" loading="lazy"></a>') in out
+# a portal: a ::cta line with a picture on the very next line becomes one link, the picture with the words on it
+PORTAL_NOTE = '::cta [Play <now>](https://x.dev/play/) @ 44% 50%\n![Lanterns](../../assets/lab/lantern-grove.webp)\n'
 
 
-def test_picture_after_other_text_is_not_linked():
-    out = lab.markdown('::cta [Play](https://x.dev/play/)\n\nA line.\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
-    assert "note__figlink" not in out
+def test_cta_with_a_picture_under_it_becomes_one_portal_link():
+    out = lab.markdown(PORTAL_NOTE)
+    assert out.count("<a ") == 1 and 'class="cta"' not in out
+    assert ('<a class="portal" href="https://x.dev/play/" data-portal style="--focus: 44% 50%">'
+            '<img src="../../assets/lab/lantern-grove.webp" alt="Lanterns" loading="lazy">'
+            '<span class="portal__label">Play &lt;now&gt;</span></a>') in out
+
+
+def test_portal_without_a_focus_zooms_to_the_middle():
+    out = lab.markdown(PORTAL_NOTE.replace(" @ 44% 50%", ""))
+    assert 'data-portal style="--focus: 50% 50%"' in out
+
+
+def test_cta_without_a_picture_right_under_it_stays_a_pill():
+    out = lab.markdown('::cta [Play](https://x.dev/play/)\n\n![Lanterns](../../assets/lab/lantern-grove.webp)\n')
+    assert '<a class="cta" href="https://x.dev/play/">Play</a>' in out and "portal" not in out
+    assert '<a class="cta"' in lab.markdown("::cta [Play](https://x.dev/play/)")
 
 
 def test_cta_drops_unsafe_link_schemes():
@@ -247,7 +258,7 @@ def test_math_widgets_take_their_words_from_copy(key):
     assert COPY["lab"][key] in "".join(lab.widgets(COPY["lab"]).values())
 
 
-@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_COMPARE"])
+@pytest.mark.parametrize("name", ["LAB_OAK", "LAB_TREE", "LAB_PUFFS", "LAB_BOW", "LAB_COMPARE", "LAB_PORTAL"])
 def test_lab_pages_carry_the_widget_scripts(name):
     pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", TREE_NOTE), "a-note")])
     assert name in pages["lab/a-note/index.html"]

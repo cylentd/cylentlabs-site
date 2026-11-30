@@ -48,6 +48,9 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 160ms;
   --t-slow: 700ms;
+  /* the lab portal's zoom through the picture: slow start, fast finish, like stepping through (portal.js waits 900ms) */
+  --t-enter: 600ms;
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;

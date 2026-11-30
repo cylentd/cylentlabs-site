@@ -63,8 +63,24 @@ IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)*assets/lab/[\w-]+\.(?:svg|webp|pn
 WIDGET = re.compile(r"::widget ([\w-]+)\s*")
 
 
-# a line holding only `::cta [text](url)`: one pill link in its own paragraph, the note's call to action
-CTA = re.compile(r"::cta \[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)\s*")
+# a line holding only `::cta [text](url)`, optionally ending `@ x% y%`: the note's call to action. On its own it is a
+# pill link. With a picture on the very next line it becomes a portal: the picture is the link, the words sit on it,
+# and portal.js zooms into the picture at x% y% (the middle when left out) before going.
+CTA = re.compile(r"::cta \[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)(?: @ (\d+%) (\d+%))?\s*")
+PORTAL_FOCUS = "50%"  # zoom into the middle when a portal names no focus
+
+
+def pill(cta):
+    return f'<p class="note__cta"><a class="cta" href="{esc(cta.group(2))}">{inline(cta.group(1))}</a></p>'
+
+
+def portal(cta, shot):
+    text, href, fx, fy = cta.groups()
+    alt, src, caption = shot.groups()
+    cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
+    return (f'<figure class="note__fig"><a class="portal" href="{esc(href)}" data-portal '
+            f'style="--focus: {fx or PORTAL_FOCUS} {fy or PORTAL_FOCUS}"><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
+            f'<span class="portal__label">{inline(text)}</span></a>{cap}</figure>')
 
 
 # a line holding `::compare <caption>`: the next two lines must be images, before then after; compare.js lets the
@@ -86,16 +102,11 @@ def compare_figure(caption, shots, copy):
     )
 
 
-def figure(m, widget=None, extra="", link=None):
-    """`link`: the href of a ::cta line right above, so the picture leads where the button does. The button stays the
-    keyboard's way in, so Tab skips the picture's link."""
+def figure(m, widget=None, extra=""):
     alt, src, caption = m.groups()
     cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
     mark = f' data-widget="{esc(widget)}"' if widget else ""
-    img = f'<img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">'
-    if link:
-        img = f'<a class="note__figlink" href="{esc(link)}" tabindex="-1">{img}</a>'
-    return f'<figure class="note__fig"{mark}>{img}{extra}{cap}</figure>'
+    return f'<figure class="note__fig"{mark}><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{extra}{cap}</figure>'
 
 
 # widgets: each one's script (design/src/js/<name>.js) draws into the box, in the same frame as its fallback picture.
@@ -181,7 +192,12 @@ def markdown(text, widget_html=None, copy=None):
             items.clear()
 
     for line in text.splitlines():
-        link, cta = cta, None  # a ::cta's href reaches only the very next line
+        pending, cta = cta, None  # a ::cta waits one line: a picture there makes it a portal
+        if pending:
+            if (m := IMAGE.fullmatch(line)) and not widget:
+                out.append(portal(pending, m))
+                continue
+            out.append(pill(pending))
         if widget and not IMAGE.fullmatch(line):
             raise ValueError(f"::widget {widget}: the next line must be an image")
         if compare is not None:
@@ -210,11 +226,10 @@ def markdown(text, widget_html=None, copy=None):
             compare = (m.group(1), [])
         elif m := CTA.fullmatch(line):
             flush()
-            out.append(f'<p class="note__cta"><a class="cta" href="{esc(m.group(2))}">{inline(m.group(1))}</a></p>')
-            cta = m.group(2)
+            cta = m
         elif m := IMAGE.fullmatch(line):
             flush()
-            out.append(figure(m, widget, widget_html.get(widget, ""), link))
+            out.append(figure(m, widget, widget_html.get(widget, "")))
             widget = None
         elif m := re.match(r"(#{2,3}) (.+)", line):
             flush()
@@ -235,6 +250,8 @@ def markdown(text, widget_html=None, copy=None):
         raise ValueError(f"::widget {widget}: the next line must be an image")
     if compare:
         raise ValueError("::compare: the next two lines must be images")
+    if cta:
+        out.append(pill(cta))
     flush()
     return "\n".join(out)
 

@@ -89,6 +89,9 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 160ms;
   --t-slow: 700ms;
+  /* the lab portal's zoom through the picture: slow start, fast finish, like stepping through (portal.js waits 900ms) */
+  --t-enter: 600ms;
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;
@@ -442,9 +445,6 @@ html { scroll-behavior: smooth; }
 /* the call to action (::cta): an ember outline pill, quiet beside the prose. Hover fills it, lifts it and slides the
    arrow toward where it goes; a press sinks it back. .note a sets link colour, so these carry .note too */
 .note .note__cta { margin: var(--space-3) 0 var(--space-4); }
-/* straight over a picture it reads as the way in: centred, close above it */
-.note .note__cta:has(+ .note__fig) { margin-bottom: var(--space-2); text-align: center; }
-.note .note__cta + .note__fig { margin-top: 0; }
 .note .cta {
   display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; padding: 0 var(--space-3);
   border: 1.5px solid var(--ember); border-radius: 999px; background: transparent; color: var(--ember-soft);
@@ -452,22 +452,41 @@ html { scroll-behavior: smooth; }
   transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
 .note .cta::after { content: "\2192" / ""; transition: transform var(--t-fast) var(--ease-out); }
-/* the picture under a button links there too (lab.py figure); hovering it lights the button, so the two read as one */
-.note__figlink { display: block; }
-.note__figlink img { transition: border-color var(--t-fast) var(--ease-out); }
 @media (hover: hover) {
-  .note .cta:hover, .note .note__cta:has(+ .note__fig .note__figlink:hover) .cta {
-    transform: translateY(-2px); background: var(--ember); color: var(--bg);
-    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--ember) 60%, transparent);
-  }
-  .note .cta:hover::after, .note .note__cta:has(+ .note__fig .note__figlink:hover) .cta::after { transform: translateX(4px); }
-  .note__figlink:hover img { border-color: var(--ember); }
+  .note .cta:hover { transform: translateY(-2px); background: var(--ember); color: var(--bg); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--ember) 60%, transparent); }
+  .note .cta:hover::after { transform: translateX(4px); }
 }
 .note .cta:active { transform: translateY(1px) scale(0.98); box-shadow: none; }
 .note .cta:focus-visible { outline: 2px solid var(--ember-soft); outline-offset: 3px; }
+/* the portal (a ::cta with a picture under it): the picture is the link, its words on a dark strip along the bottom.
+   Hover leans in toward --focus; a click (portal.js adds .is-entering) zooms through it there and fades to the page */
+.note .portal {
+  position: relative; display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); text-decoration: none; isolation: isolate;
+}
+.note__fig .portal img {
+  border: 0; border-radius: 0; transform-origin: var(--focus);
+  transition: transform var(--t-slow) var(--ease-out), filter var(--t-slow) var(--ease-out);
+}
+.portal::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity var(--t-enter) var(--ease-in); }
+.portal__label {
+  position: absolute; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 0.5em;
+  min-height: 48px; padding: var(--space-3) var(--space-2) var(--space-2); font-weight: 600; text-align: center;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 85%, transparent) 55%);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.portal__label::after { content: "\2192" / ""; color: var(--ember-soft); transition: transform var(--t-fast) var(--ease-out); }
+@media (hover: hover) {
+  .portal:hover img { transform: scale(1.06); filter: brightness(1.08); }
+  .portal:hover .portal__label::after { transform: translateX(4px); }
+}
+.portal:focus-visible { outline: 2px solid var(--ember-soft); outline-offset: 3px; }
+.note__fig .portal.is-entering img { transform: scale(4); transition: transform var(--t-enter) var(--ease-in); }
+.portal.is-entering::after { opacity: 1; }
+.portal.is-entering .portal__label { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .note .cta, .note .cta::after, .note__figlink img { transition: none; }
-  .note .cta:hover, .note .cta:hover::after, .note .cta:active { transform: none; }
+  .note .cta, .note .cta::after, .note__fig .portal img, .portal__label::after { transition: none; }
+  .note .cta:hover, .note .cta:hover::after, .note .cta:active, .portal:hover img, .portal:hover .portal__label::after { transform: none; }
 }
 /* a diagram: full column width, its caption small and dim under it */
 .note__fig { margin: var(--space-3) 0; }
@@ -597,8 +616,7 @@ html { scroll-behavior: smooth; }
 <p>Splats have their own limits:</p>
 <ul><li><strong>Frozen lighting.</strong> The light is baked into the footage, so a splat won&#x27;t notice when my valley turns to night.</li><li><strong>Barely animate.</strong> A splat mostly sits still.</li><li><strong>No collisions.</strong> You can&#x27;t bump into one without adding invisible shapes in code.</li><li><strong>Heavy files.</strong> Millions of blobs take far more data to ship and stream than a few lines of math.</li><li><strong>Wrong mood.</strong> Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.</li></ul>
 <p>Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.</p>
-<p class="note__cta"><a class="cta" href="https://loftio.cylentlabs.com/play/valley/?view=play">Come see the rest of Plush Valley</a></p>
-<figure class="note__fig"><a class="note__figlink" href="https://loftio.cylentlabs.com/play/valley/?view=play" tabindex="-1"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"></a></figure>
+<figure class="note__fig"><a class="portal" href="https://loftio.cylentlabs.com/play/valley/?view=play" data-portal style="--focus: 33% 55%"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"><span class="portal__label">Come see the rest of Plush Valley</span></a></figure>
 <h3 id="sources"><a class="note__anchor" href="#sources">Sources</a></h3>
 <ul><li><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting for Real-Time Radiance Field Rendering</a>, Kerbl et al., Inria, SIGGRAPH 2023.</li><li><a href="https://www.worldlabs.ai/blog/marble-world-model">Marble launch</a>, World Labs, 2025-11-12.</li><li><a href="https://worldlabs.ai/blog/spark-2.0">Spark 2.0: streaming splat worlds on the web</a>, World Labs, 2026.</li></ul></article>
 </main>
@@ -994,6 +1012,35 @@ html { scroll-behavior: smooth; }
   });
 
   window.LAB_COMPARE = { pos: pos };
+})();
+
+/* The portal (a ::cta with a picture under it): a plain click zooms into the picture at its --focus, as if walking
+   through, then goes. A click meant for a new tab (Cmd, Ctrl, Shift, Alt, middle button) is left to the browser, and
+   reduced motion is a plain link. Coming back with the back button shows the picture unzoomed again. */
+(function () {
+  "use strict";
+  const GO_AFTER_MS = 900; // goes even if transitionend never fires; longer than lab.css's --t-enter zoom (600ms)
+
+  document.querySelectorAll("[data-portal]").forEach(function (link) {
+    var img = link.querySelector("img"), going = false;
+    function go() {
+      if (going) return;
+      going = true;
+      location.assign(link.href);
+    }
+    link.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      going = false;
+      link.classList.add("is-entering");
+      img.addEventListener("transitionend", go, { once: true });
+      setTimeout(go, GO_AFTER_MS);
+    });
+    window.addEventListener("pageshow", function () { link.classList.remove("is-entering"); });
+  });
+
+  window.LAB_PORTAL = true;
 })();
 
 </script>
