@@ -79,7 +79,7 @@ Game developers have drawn with math since the early 1980s.
 
 In 1984, [Elite](https://en.wikipedia.org/wiki/Elite_%28video_game%29) generated eight galaxies of star systems on a computer with about 32 KB of memory, because there was no room to store them. Twenty years later a German demo group fit a whole 3D shooter, [.kkrieger](https://en.wikipedia.org/wiki/.kkrieger), into 96 KB. Minecraft still grows its endless worlds from a single seed number.
 
-Big studios grow trees from rules too, with tools like SpeedTree. But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Shipping the rules and letting the player's device run them is the part that stayed rare.
+Big studios grow trees from rules too, with tools like [SpeedTree](https://unity.com/products/speedtree). But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Shipping the rules and letting the player's device run them is the part that stayed rare.
 
 So why isn't every game made this way? Writing it is brutally hard. You need someone who can picture a tree and also translate it into trigonometry, and that person is rare. An artist with Blender gets there faster, so for decades code art wasn't worth the cost.
 
@@ -90,7 +90,7 @@ Two things changed:
 
 On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say "again," or "yes." The trigonometry is the AI's job now.
 
-AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that. But that still mails the sweater. Only the pattern stays small.
+AI can also skip the code and build the finished model from a single picture. Tools like [Tripo](https://www.tripo3d.ai/) do exactly that. But that still mails the sweater. Only the pattern stays small.
 
 ## What code can't draw
 
