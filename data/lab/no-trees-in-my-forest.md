@@ -116,13 +116,9 @@ If I try this in Plush Valley, night is the first problem I'll hit. Look at the 
 
 So here's the split I'd bet on. Anything that has to move, change or follow the sun gets written, anything that only sits on the horizon looking real gets captured, and the characters you care about get painted by a person. My forest will stay a recipe.
 
-## Come see the rest of the valley
+![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp "The lantern grove at dusk. Also code.")
 
-The forest is one corner of Plush Valley. There's a waterfall pouring off a floating island, a lantern grove that glows at dusk, and monsters that dig their way up out of the meadow. They're all written the same way as the trees.
-
-![A slow camera flight over Plush Valley at dusk: a camp on a hill, a red treehouse among pink cherry trees, a pond, and a floating island with a waterfall.](../../assets/lab/flyover.webp "The game's opening flyover, recorded in a browser.")
-
-[Walk around Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play). It runs in the browser on a phone or a computer.
+[Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play).
 
 ### Sources
 
