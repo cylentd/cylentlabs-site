@@ -31,7 +31,7 @@ def read_minutes(body):
     for line in body.splitlines():
         if line.startswith("```"):
             in_code = not in_code
-        elif not in_code and not IMAGE.fullmatch(line):
+        elif not in_code and not IMAGE.fullmatch(line) and not WIDGET.fullmatch(line):
             prose.append(line)
     return max(1, math.ceil(len(" ".join(prose).split()) / WORDS_PER_MINUTE))
 
@@ -59,10 +59,40 @@ INLINE = [
 IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)*assets/lab/[\w-]+\.(?:svg|webp|png))(?: "([^"]*)")?\)\s*')
 
 
-def figure(m):
+# a line holding only `::widget <name>`: the next line must be an image, whose figure the widget's script takes over
+WIDGET = re.compile(r"::widget ([\w-]+)\s*")
+
+
+def figure(m, widget=None, extra=""):
     alt, src, caption = m.groups()
     cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
-    return f'<figure class="note__fig"><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{cap}</figure>'
+    mark = f' data-widget="{esc(widget)}"' if widget else ""
+    return f'<figure class="note__fig"{mark}><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{extra}{cap}</figure>'
+
+
+# the roots widget. Drawing box and ring match roots.svg's, so the live shape sits where the fallback's did.
+ROOTS_VIEW = "0 0 600 400"
+ROOTS_RING = {"cx": 300, "cy": 200, "r": 105}
+# sliders as (min, max, step, start). Start values are the game's own: 5 roots, bulge 0.28 (Plush Valley flora.js).
+# 9 roots and 0.5 bulge are where the shape stops reading as a trunk base and turns into a star.
+ROOTS_SLIDERS = {"lobes": (0, 9, 1, "5"), "bulge": (0, 0.5, 0.01, "0.28")}
+
+
+def roots_controls(copy):
+    """The roots widget's controls, hidden until roots.js draws the live shape."""
+    def slider(key):
+        lo, hi, step, start = ROOTS_SLIDERS[key]
+        return (f'<label class="roots__ctl"><span>{esc(copy["roots_" + key])} <output data-out="{key}">{start}</output></span>'
+                f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{start}" data-in="{key}"></label>')
+    ring = " ".join(f'{k}="{v}"' for k, v in ROOTS_RING.items())
+    return (
+        f'<div class="roots" hidden><svg class="roots__svg" viewBox="{ROOTS_VIEW}" aria-hidden="true">'
+        f'<circle class="roots__ring" {ring}/><path class="roots__shape"/></svg>'
+        f'<p class="roots__formula"><code>r * (1 + <b data-out="bulge">{ROOTS_SLIDERS["bulge"][-1]}</b>'
+        f' * sin(angle * <b data-out="lobes">{ROOTS_SLIDERS["lobes"][-1]}</b>))</code></p>'
+        + slider("lobes") + slider("bulge")
+        + f'<p class="roots__hint">{esc(copy["roots_hint"])}</p></div>'
+    )
 
 
 def inline(s):
@@ -72,8 +102,15 @@ def inline(s):
     return s
 
 
-def markdown(text):
-    out, para, items, code, seen = [], [], [], None, {}
+def widgets(copy):
+    """Every widget a note can name with `::widget <name>`, mapped to the HTML its figure carries."""
+    return {"roots": roots_controls(copy)}
+
+
+def markdown(text, widget_html=None):
+    """`widget_html` maps a widget name to the HTML its figure carries (see WIDGET and widgets())."""
+    widget_html = widget_html or {}
+    out, para, items, code, seen, widget = [], [], [], None, {}, None
 
     def flush():
         if para:
@@ -84,6 +121,8 @@ def markdown(text):
             items.clear()
 
     for line in text.splitlines():
+        if widget and not IMAGE.fullmatch(line):
+            raise ValueError(f"::widget {widget}: the next line must be an image")
         if code is not None:
             if line.startswith("```"):
                 out.append(f"<pre><code>{esc(chr(10).join(code))}</code></pre>")
@@ -93,9 +132,15 @@ def markdown(text):
         elif line.startswith("```"):
             flush()
             code = []
+        elif m := WIDGET.fullmatch(line):
+            flush()
+            widget = m.group(1)
+            if widget not in widget_html:
+                raise ValueError(f"::widget {widget}: no such widget")
         elif m := IMAGE.fullmatch(line):
             flush()
-            out.append(figure(m))
+            out.append(figure(m, widget, widget_html.get(widget, "")))
+            widget = None
         elif m := re.match(r"(#{2,3}) (.+)", line):
             flush()
             n = len(m.group(1))
@@ -111,6 +156,8 @@ def markdown(text):
             if items:
                 flush()
             para.append(line.strip())
+    if widget:
+        raise ValueError(f"::widget {widget}: the next line must be an image")
     flush()
     return "\n".join(out)
 
@@ -162,7 +209,7 @@ def post(p, copy):
         f'<h1 class="lab__h1">{esc(p["title"])}</h1>'
         f'<p class="note__meta">{when(p, copy)}{tag}</p>'
         f'{tags_list(p["tags"])}'
-        f'{markdown(p["body"])}'
+        f'{markdown(p["body"], widgets(copy))}'
         f'</article>'
     )
 

@@ -493,6 +493,16 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 .note__fig { margin: var(--space-3) 0; }
 .note__fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
 .note__fig figcaption { margin-top: var(--space-1); font-size: var(--step--1); color: var(--ink-dim); text-align: center; }
+/* the roots widget (roots.js): the live shape in the diagram's frame, the formula with its numbers lit, two sliders */
+.roots { padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
+.roots__svg { display: block; width: 100%; height: auto; }
+.roots__ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
+.roots__shape { fill: color-mix(in srgb, var(--ember) 18%, var(--bg)); stroke: var(--ember-soft); stroke-width: 3; stroke-linejoin: round; }
+.roots__formula { margin: 0 0 var(--space-2); text-align: center; white-space: nowrap; overflow-x: auto; }
+.roots__formula b, .roots__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.roots__ctl { display: grid; gap: var(--space-1); margin-bottom: var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
+.roots__ctl input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ember); }
+.roots__hint { margin: 0; font-size: var(--step--1); color: var(--ink-dim); }
 
 </style>
 <noscript><style>.helix.js-wait .helix__names { visibility: visible; }</style></noscript>

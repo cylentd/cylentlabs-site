@@ -38,15 +38,10 @@ Plush Valley grows every tree with the same four steps.
 
 ![An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
-Each step is a small formula. The roots show it best: one line pushes the trunk's round base outward in five places.
+Each step is a small formula. The roots show it best: one line from the game, lightly trimmed, pushes the trunk's round base outward in five places.
 
-![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Turn the 0.28 up from zero and a circle grows five roots.")
-
-Here is that line, lightly trimmed from the game:
-
-```
-radius * (1 + 0.28 * Math.sin(angle * 5))
-```
+::widget roots
+![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Seen from above: the base of one trunk.")
 
 Change the 5 to a 3 and every tree in the valley stands on three roots.
 

@@ -28,7 +28,10 @@
     "draft": "Draft",
     "read": "min read",
     "feed": "RSS feed",
-    "feed_title": "cylent labs: lab notes"
+    "feed_title": "cylent labs: lab notes",
+    "roots_lobes": "Roots",
+    "roots_bulge": "Bulge",
+    "roots_hint": "Drag either slider. Orange is the formula, dashed is the plain trunk."
   },
   "card": {
     "use": "Use it",

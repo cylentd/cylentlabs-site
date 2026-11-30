@@ -15,6 +15,7 @@ from core import lab, render  # noqa: E402
 SRC = REPO / "design" / "src"
 CSS = ["fonts", "tokens", "base", "hero", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
+LAB_JS = ["roots"]  # the notes' widgets; each one does nothing on a page without its figure
 JS = ["shapes", "helix", "field", "demos", "built", "totop", "rail", "chapters"]  # order matters: shapes -> helix -> field -> ... -> chapters
 
 
@@ -38,9 +39,10 @@ def theme_color():
 def reading_page(copy, data, head, body):
     """A page in the lab shell (the notes and the not-found page): wordmark home, one column, the footer."""
     css = "\n".join(read(SRC / "css" / f"{n}.css") for n in LAB_CSS)
-    values = dict(copy, meta=head, css=css, body=body, theme_color=theme_color(),
+    js = "\n".join(read(SRC / "js" / f"{n}.js") for n in LAB_JS)
+    values = dict(copy, meta=head, css=css, js=js, body=body, theme_color=theme_color(),
                   contact_links=render.contact_links(data["contact"], copy["hero"], icons()))
-    return render.fill(read(SRC / "lab.html"), values, raw={"meta", "css", "body", "contact_links"})
+    return render.fill(read(SRC / "lab.html"), values, raw={"meta", "css", "js", "body", "contact_links"})
 
 
 def build_missing(copy, data):

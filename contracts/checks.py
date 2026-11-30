@@ -6,7 +6,7 @@ COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},
     "hero": {"wordmark", "name", "email_label", "github_label", "linkedin_label", "names_label", "quote"},
     "rail": {"label"},
-    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "feed", "feed_title"},
+    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "feed", "feed_title", "roots_lobes", "roots_bulge", "roots_hint"},
     "card": {"use", "how", "in_design", "pause"},
     "missing": {"title", "line", "home"},
     "foot": {"to_top"},

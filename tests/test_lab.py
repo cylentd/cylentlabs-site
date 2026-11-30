@@ -146,7 +146,40 @@ def test_markdown_drops_images_outside_the_lab_assets(src):
     assert "<img" not in lab.markdown(f"![x]({src})")
 
 
-NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"]))]
+# widgets: a `::widget <name>` line marks the next image's figure; the image stays as the no-script fallback
+ROOTS_NOTE = '::widget roots\n![Roots](../../assets/lab/roots.svg "Grow roots")\n'
+
+
+def test_widget_line_marks_the_next_figure():
+    out = lab.markdown(ROOTS_NOTE, {"roots": "<div class=\"roots\" hidden></div>"})
+    assert '<figure class="note__fig" data-widget="roots"><img src="../../assets/lab/roots.svg"' in out
+    assert '<div class="roots" hidden></div><figcaption>Grow roots</figcaption></figure>' in out
+    assert "::widget" not in out
+
+
+def test_widget_line_without_an_image_after_it_is_an_error():
+    with pytest.raises(ValueError):
+        lab.markdown("::widget roots\nJust prose.", {"roots": ""})
+
+
+def test_unknown_widget_is_an_error():
+    with pytest.raises(ValueError):
+        lab.markdown(ROOTS_NOTE, {})
+
+
+def test_post_renders_the_roots_controls_from_copy():
+    html = lab.post(lab.parse(POST.replace("One <b>line</b>.\n", ROOTS_NOTE), "a-note"), COPY["lab"])
+    assert 'data-in="lobes"' in html and 'data-in="bulge"' in html
+    assert COPY["lab"]["roots_lobes"] in html and COPY["lab"]["roots_bulge"] in html and COPY["lab"]["roots_hint"] in html
+    assert '<div class="roots" hidden>' in html
+
+
+def test_lab_pages_carry_the_widget_script():
+    pages = build.build_lab(COPY, DATA, [lab.parse(POST.replace("One <b>line</b>.\n", ROOTS_NOTE), "a-note")])
+    assert "LAB_ROOTS" in pages["lab/a-note/index.html"]
+
+
+NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"], lab.widgets(COPY["lab"])))]
 
 
 # every image a real note names ships: src is relative to dist/lab/<slug>/, which maps onto design/src/
