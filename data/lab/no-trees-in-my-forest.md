@@ -7,7 +7,7 @@ draft: true
 
 Walk into [Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) and you'll see a forest. The trees lean in the wind, each one a little different. Some crowd the riverbank, and a few stand alone on the hills, catching the evening light.
 
-![Plush Valley's title screen: a valley of soft, cushion-shaped trees, a pond, tents and a path, under a dusk sky.](../../assets/lab/valley.webp "Plush Valley. Every tree in this picture was grown by code. [Walk through it](https://loftio.cylentlabs.com/play/valley/?view=play).")
+![Plush Valley's title screen: a valley of soft, cushion-shaped trees, a pond, tents and a path, under a dusk sky.](../../assets/lab/valley.webp "Plush Valley. Every tree in this picture was grown by code.")
 
 You won't find a single tree in the game's files. There's no model, no texture, nothing an artist sculpted. The game downloads a recipe instead, a few lines of math that describe what a tree is, and your phone grows the forest from it in the moment before you see it.
 
@@ -33,25 +33,21 @@ The graphics card can't tell the difference. By the time it draws, it gets the s
 
 ## How the math grows a tree
 
-Plush Valley's tree recipe has four steps, and the animation below runs them in order.
+Plush Valley grows every tree with the same four steps.
 
 ![An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
-The trunk grows upward in seven short steps. At each step the code turns it a few degrees at random, so no two trunks are straight in the same way. At the base, one formula pushes the trunk's round edge outward in five places:
+Each step is a small formula. The roots show it best: one line pushes the trunk's round base outward in five places.
 
 ![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Turn the 0.28 up from zero and a circle grows five roots.")
 
-The 5 in the formula makes five roots. Change it to 3 and every tree in the valley stands on three.
+Change the 5 to a 3 and every tree in the valley stands on three roots.
 
-Past 42% of its height, the trunk splits into two branches, and those branches split again as they grow. At every branch tip the code places a soft, squashed ball with two smaller balls on its surface and one or two more beside it. Those clusters are the cushion-shaped crowns in the screenshot above.
-
-Then it paints. A shader, a tiny program that runs on the graphics card, colours every pixel by asking how that surface faces the sun, and shades each crown as one mass: darker underneath and inside, brighter on top. Because no painted image is involved, the valley relights itself as day turns to night.
+The colour is a formula too. A shader, a tiny program on the graphics card, colours each pixel by how it faces the sun, so the valley relights itself as day turns to night.
 
 ![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
-Last comes the wind. Every frame, the shader shifts each point a little sideways along `sin(time)`, a wave that swings back and forth forever. Points near the roots barely move and points near the top move most, which is how a tree bends in the wind. Each tree's position offsets its swing, so the forest ripples instead of marching in step.
-
-Every "at random" above comes from one seed number. Feed the same recipe a different seed and it grows a different tree:
+Every random choice in the recipe comes from one seed number. Feed it a different seed and it grows a different tree:
 
 ![Three different trees side by side, labelled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, three seeds, three trees.")
 

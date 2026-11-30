@@ -432,7 +432,7 @@ html { scroll-behavior: smooth; }
 </header>
 <main class="labpage__body">
 <article class="note"><a class="note__back" href="/lab/">All notes</a><h1 class="lab__h1">There are no trees in my forest</h1><p class="note__meta"><time datetime="2026-11-29">Nov 29, 2026</time><span class="lab__tag">Draft</span></p><p>Walk into <a href="https://loftio.cylentlabs.com/play/valley/?view=play">Plush Valley</a> and you&#x27;ll see a forest. The trees lean in the wind, each one a little different. Some crowd the riverbank, and a few stand alone on the hills, catching the evening light.</p>
-<figure class="note__fig"><img src="../../assets/lab/valley.webp" alt="Plush Valley&#x27;s title screen: a valley of soft, cushion-shaped trees, a pond, tents and a path, under a dusk sky." loading="lazy"><figcaption>Plush Valley. Every tree in this picture was grown by code. <a href="https://loftio.cylentlabs.com/play/valley/?view=play">Walk through it</a>.</figcaption></figure>
+<figure class="note__fig"><img src="../../assets/lab/valley.webp" alt="Plush Valley&#x27;s title screen: a valley of soft, cushion-shaped trees, a pond, tents and a path, under a dusk sky." loading="lazy"><figcaption>Plush Valley. Every tree in this picture was grown by code.</figcaption></figure>
 <p>You won&#x27;t find a single tree in the game&#x27;s files. There&#x27;s no model, no texture, nothing an artist sculpted. The game downloads a recipe instead, a few lines of math that describe what a tree is, and your phone grows the forest from it in the moment before you see it.</p>
 <p>The whole game, valley and sky and water included, is about 1.5 MB of code, roughly the size of one photo from your phone.</p>
 <h2>How 3D art usually gets made</h2>
@@ -445,16 +445,14 @@ html { scroll-behavior: smooth; }
 <figure class="note__fig"><img src="../../assets/lab/pattern.svg" alt="Built: a file listing every point of the tree. Written: a few lines of code, which the phone turns into the same tree." loading="lazy"><figcaption>Same tree, two very different downloads.</figcaption></figure>
 <p>The graphics card can&#x27;t tell the difference. By the time it draws, it gets the same list of triangles either way. All that changes is who wrote the list: an artist months ago, or a formula on your phone a second ago.</p>
 <h2>How the math grows a tree</h2>
-<p>Plush Valley&#x27;s tree recipe has four steps, and the animation below runs them in order.</p>
+<p>Plush Valley grows every tree with the same four steps.</p>
 <figure class="note__fig"><img src="../../assets/lab/grow.svg" alt="An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind." loading="lazy"><figcaption>The game&#x27;s tree recipe, step by step.</figcaption></figure>
-<p>The trunk grows upward in seven short steps. At each step the code turns it a few degrees at random, so no two trunks are straight in the same way. At the base, one formula pushes the trunk&#x27;s round edge outward in five places:</p>
+<p>Each step is a small formula. The roots show it best: one line pushes the trunk&#x27;s round base outward in five places.</p>
 <figure class="note__fig"><img src="../../assets/lab/roots.svg" alt="A circle slowly bulging into a five-lobed shape and back." loading="lazy"><figcaption>Turn the 0.28 up from zero and a circle grows five roots.</figcaption></figure>
-<p>The 5 in the formula makes five roots. Change it to 3 and every tree in the valley stands on three.</p>
-<p>Past 42% of its height, the trunk splits into two branches, and those branches split again as they grow. At every branch tip the code places a soft, squashed ball with two smaller balls on its surface and one or two more beside it. Those clusters are the cushion-shaped crowns in the screenshot above.</p>
-<p>Then it paints. A shader, a tiny program that runs on the graphics card, colours every pixel by asking how that surface faces the sun, and shades each crown as one mass: darker underneath and inside, brighter on top. Because no painted image is involved, the valley relights itself as day turns to night.</p>
+<p>Change the 5 to a 3 and every tree in the valley stands on three roots.</p>
+<p>The colour is a formula too. A shader, a tiny program on the graphics card, colours each pixel by how it faces the sun, so the valley relights itself as day turns to night.</p>
 <figure class="note__fig"><img src="../../assets/lab/day-night.webp" alt="The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights." loading="lazy"><figcaption>The same spot in Plush Valley at two times of day. Nothing was repainted.</figcaption></figure>
-<p>Last comes the wind. Every frame, the shader shifts each point a little sideways along <code>sin(time)</code>, a wave that swings back and forth forever. Points near the roots barely move and points near the top move most, which is how a tree bends in the wind. Each tree&#x27;s position offsets its swing, so the forest ripples instead of marching in step.</p>
-<p>Every &quot;at random&quot; above comes from one seed number. Feed the same recipe a different seed and it grows a different tree:</p>
+<p>Every random choice in the recipe comes from one seed number. Feed it a different seed and it grows a different tree:</p>
 <figure class="note__fig"><img src="../../assets/lab/seeds.svg" alt="Three different trees side by side, labelled seed 3, seed 11 and seed 27, each swaying on its own beat." loading="lazy"><figcaption>One recipe, three seeds, three trees.</figcaption></figure>
 <p>A few thousand seeds give you a forest.</p>
 <p>If you want to see how far this goes, <a href="https://thebookofshaders.com/">The Book of Shaders</a> teaches the same tricks with live examples you can edit in your browser.</p>
