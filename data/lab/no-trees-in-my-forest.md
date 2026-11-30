@@ -67,6 +67,9 @@ A few thousand seeds give you a forest.
 
 Shape is only half the job. In a traditional game, an artist paints flat image textures to wrap around every surface. In Plush Valley, color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
 
+::widget light
+![One of the oak's puffs resting on the ground at dusk, teal in the fading light, under a sky going from deep blue to mauve, with the sun and moon low on the right.](../../assets/lab/light.svg "One puff at dusk, lit by the game's own sun and sky.")
+
 ![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
 If you want to see how far this goes, [The Book of Shaders](https://thebookofshaders.com/) teaches the same tricks with live examples you can edit in your browser.

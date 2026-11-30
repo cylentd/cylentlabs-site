@@ -502,6 +502,8 @@ html { scroll-behavior: smooth; }
 .bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
 .bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .bow__point { fill: var(--ember-soft); }
+/* light: the puff is drawn in small square cells, coloured by light.js; crisp edges keep hairline seams out */
+.light__cell, .light__sky, .light__ground { shape-rendering: crispEdges; }
 
 </style>
 </head>
@@ -540,6 +542,7 @@ html { scroll-behavior: smooth; }
 <p>A few thousand seeds give you a forest.</p>
 <h2 id="painting-with-math-instead-of-brushes"><a class="note__anchor" href="#painting-with-math-instead-of-brushes">Painting with math instead of brushes</a></h2>
 <p>Shape is only half the job. In a traditional game, an artist paints flat image textures to wrap around every surface. In Plush Valley, color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.</p>
+<figure class="note__fig" data-widget="light"><img src="../../assets/lab/light.svg" alt="One of the oak&#x27;s puffs resting on the ground at dusk, teal in the fading light, under a sky going from deep blue to mauve, with the sun and moon low on the right." loading="lazy"><div class="widget" hidden><svg class="widget__svg" viewBox="0 0 600 400" aria-hidden="true"><g class="widget__g"></g></svg><p class="widget__formula"><code>facing = n · sun</code></p><p class="widget__formula"><code>sun = sun color × smoothstep(−0.1, 0.9, facing)</code></p><p class="widget__formula"><code>light = sun + moon + sky</code></p><label class="widget__ctl"><span>Time <output data-out="time">18:00</output></span><input type="range" min="0" max="24" step="0.25" value="18" data-in="time"></label><p class="widget__hint">One puff, lit by the sun, moon and sky colors the game uses at that hour. Nothing is repainted.</p></div><figcaption>One puff at dusk, lit by the game&#x27;s own sun and sky.</figcaption></figure>
 <figure class="note__fig"><img src="../../assets/lab/day-night.webp" alt="The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights." loading="lazy"><figcaption>The same spot in Plush Valley at two times of day. Nothing was repainted.</figcaption></figure>
 <p>If you want to see how far this goes, <a href="https://thebookofshaders.com/">The Book of Shaders</a> teaches the same tricks with live examples you can edit in your browser.</p>
 <h2 id="forty-years-old-and-suddenly-practical"><a class="note__anchor" href="#forty-years-old-and-suddenly-practical">Forty years old, and suddenly practical</a></h2>
@@ -643,7 +646,8 @@ html { scroll-behavior: smooth; }
     return Number(value).toFixed(decimals);
   }
 
-  function widget(name, render, setup) {
+  /* format(key, value), optional: the text a slider's value shows as (the day widget's clock); default label(). */
+  function widget(name, render, setup, format) {
     document.querySelectorAll('[data-widget="' + name + '"]').forEach(function (fig) {
       var box = fig.querySelector(".widget"), g = box.querySelector(".widget__g"), inputs = box.querySelectorAll("[data-in]");
       function show(key, text) {
@@ -654,7 +658,7 @@ html { scroll-behavior: smooth; }
         inputs.forEach(function (input) {
           var key = input.getAttribute("data-in");
           values[key] = +input.value;
-          show(key, label(input.value, input.getAttribute("step")));
+          show(key, format ? format(key, values[key]) : label(input.value, input.getAttribute("step")));
         });
         g.innerHTML = render(values, box);
       }
@@ -924,6 +928,204 @@ html { scroll-behavior: smooth; }
 
   window.LAB_BOW = { points: points, draw: draw };
   window.LAB_WIDGET("bow", function (v) { return draw(v.lift, v.segments); });
+})();
+
+/* Plush Valley's day, for the lab note's light widget. Source: loftio game/prototypes/loft-world/src
+   day-data.mjs (DAY_KEYS, KEY_ORDER; exposure LOOK.exposure 1.12 from terrain-look-data.mjs) and day-model.mjs
+   (dayState: an eased blend between neighbouring keyframes, wrapping at midnight; directions re-normalised).
+   Only the keys the widget draws are copied. Colours are linear, before the game's exposure and tone curve. */
+(function () {
+  "use strict";
+  const HOURS = 24;
+  const KEYS = {
+    night: {
+      sunDir: [0, -0.6, 0.2], moonDir: [0.3, 0.8, 0.5], moonSpotDir: [-0.3, 0.42, -0.85], // magic-ok: day-data.mjs night
+      sunCol: [0, 0, 0], moonCol: [0.3, 0.42, 0.8], ambLo: [0.05, 0.04, 0.1], ambHi: [0.06, 0.1, 0.3], // magic-ok: day-data.mjs night
+      rimCol: [0.65, 0.6, 0.7], sunWash: [0, 0, 0], // magic-ok: day-data.mjs night
+      skyZen: [0.003, 0.006, 0.025], skyMid: [0.012, 0.025, 0.075], skyLow: [0.03, 0.05, 0.11], skyHor: [0.06, 0.08, 0.16], // magic-ok: day-data.mjs night
+      moonDisc: 1, sunDisc: 0, exposure: 1.12 // magic-ok: day-data.mjs night
+    },
+    dawn: {
+      sunDir: [0.38, 0.13, 1], moonDir: [-0.3, 0.3, -0.6], moonSpotDir: [0.75, 0.2, 0.3], // magic-ok: day-data.mjs dawn
+      sunCol: [1.1, 0.64, 0.44], moonCol: [0.36, 0.42, 0.74], ambLo: [0.1, 0.11, 0.2], ambHi: [0.17, 0.24, 0.46], // magic-ok: day-data.mjs dawn
+      rimCol: [1.3, 0.75, 0.55], sunWash: [0.5, 0.22, 0.12], // magic-ok: day-data.mjs dawn
+      skyZen: [0.035, 0.09, 0.27], skyMid: [0.13, 0.2, 0.43], skyLow: [0.82, 0.48, 0.52], skyHor: [1.0, 0.62, 0.44], // magic-ok: day-data.mjs dawn
+      moonDisc: 0.3, sunDisc: 1, exposure: 1.05 // magic-ok: day-data.mjs dawn
+    },
+    noon: {
+      sunDir: [0.25, 0.9, 0.3], moonDir: [-0.3, -0.6, 0.5], moonSpotDir: [0.3, -0.6, 0.1], // magic-ok: day-data.mjs noon
+      sunCol: [0.82, 0.74, 0.58], moonCol: [0, 0, 0], ambLo: [0.16, 0.15, 0.14], ambHi: [0.2, 0.3, 0.48], // magic-ok: day-data.mjs noon
+      rimCol: [0.65, 0.6, 0.7], sunWash: [0, 0, 0], // magic-ok: day-data.mjs noon
+      skyZen: [0.05, 0.17, 0.5], skyMid: [0.11, 0.28, 0.62], skyLow: [0.25, 0.43, 0.72], skyHor: [0.48, 0.62, 0.8], // magic-ok: day-data.mjs noon
+      moonDisc: 0, sunDisc: 1, exposure: 0.85 // magic-ok: day-data.mjs noon
+    },
+    gold: {
+      sunDir: [-0.3, 0.3, -0.8], moonDir: [0.3, 0.2, 0.6], moonSpotDir: [-0.6, 0.3, -0.7], // magic-ok: day-data.mjs gold
+      sunCol: [1.25, 0.78, 0.36], moonCol: [0.05, 0.07, 0.12], ambLo: [0.12, 0.1, 0.13], ambHi: [0.13, 0.2, 0.44], // magic-ok: day-data.mjs gold
+      rimCol: [1.5, 0.9, 0.4], sunWash: [0.55, 0.26, 0.03], // magic-ok: day-data.mjs gold
+      skyZen: [0.04, 0.12, 0.42], skyMid: [0.12, 0.25, 0.56], skyLow: [0.9, 0.6, 0.34], skyHor: [1.1, 0.7, 0.3], // magic-ok: day-data.mjs gold
+      moonDisc: 0, sunDisc: 1, exposure: 0.95 // magic-ok: day-data.mjs gold
+    },
+    dusk: {
+      sunDir: [-0.38, 0.13, -1], moonDir: [0.45, 0.75, 0.55], moonSpotDir: [-0.52, 0.46, -0.72], // magic-ok: day-data.mjs dusk
+      sunCol: [0.65, 0.46, 0.32], moonCol: [0.38, 0.5, 0.76], ambLo: [0.085, 0.05, 0.11], ambHi: [0.085, 0.12, 0.32], // magic-ok: day-data.mjs dusk
+      rimCol: [0.65, 0.6, 0.7], sunWash: [0, 0, 0], // magic-ok: day-data.mjs dusk
+      skyZen: [0.004, 0.009, 0.032], skyMid: [0.018, 0.035, 0.09], skyLow: [0.065, 0.085, 0.14], skyHor: [0.24, 0.19, 0.19], // magic-ok: day-data.mjs dusk
+      moonDisc: 1, sunDisc: 1, exposure: 1.12 // magic-ok: day-data.mjs dusk
+    }
+  };
+  // KEY_ORDER, as hours: t x 24 (night 0, dawn .25, noon .5, gold .6, dusk .75)
+  const ORDER = [["night", 0], ["dawn", 6], ["noon", 12], ["gold", 14.4], ["dusk", 18]]; // magic-ok: day-data.mjs KEY_ORDER x 24
+
+  function ease(f) { return f * f * (3 - 2 * f); } // magic-ok: smoothstep's 3 - 2f, as day-model.mjs ease
+  function lerp(a, b, f) { return a * (1 - f) + b * f; }
+  function unit(v) { var k = 1 / Math.hypot(v[0], v[1], v[2]); return v.map(function (x) { return x * k; }); }
+
+  /* Everything the widget draws at `hour` (any number; wraps at midnight). */
+  function state(hour) {
+    var h = ((hour % HOURS) + HOURS) % HOURS, i = ORDER.length - 1;
+    while (ORDER[i][1] > h) i--;
+    var a = ORDER[i], b = ORDER[(i + 1) % ORDER.length];
+    var span = (b[1] > a[1] ? b[1] : b[1] + HOURS) - a[1], f = ease((h - a[1]) / span);
+    var A = KEYS[a[0]], B = KEYS[b[0]], s = {};
+    Object.keys(A).forEach(function (key) {
+      var v = Array.isArray(A[key]) ? A[key].map(function (x, j) { return lerp(x, B[key][j], f); }) : lerp(A[key], B[key], f);
+      s[key] = /Dir$/.test(key) ? unit(v) : v;
+    });
+    return s;
+  }
+
+  window.LAB_DAY = { KEYS: KEYS, ORDER: ORDER, state: state };
+})();
+
+/* The light widget: one of the oak's puffs on the ground, lit by Plush Valley's sun, moon and sky at the slider's
+   hour. The lighting is the core of loftio glsl.js shade(): sky fill blended by how far the surface faces up, the moon
+   as a soft wrap light, and sun = sunCol x smoothstep(-0.1, 0.9, n . sun), plus the low-sun wash and the rim glow.
+   The game also adds shadows, drifting cloud light and lamps; those are left out. The tone curve is the common fit
+   of the ACES curve three.js uses (Narkowicz 2015), so colours are close to the game's, not exact. */
+(function () {
+  "use strict";
+  // the drawing, in lab.py's 600 x 400 box: a puff resting on the horizon, the sun and moon on an arc around it
+  const CX = 300, CY = 220, PUFF_R = 110, HORIZON = 330, BOX_W = 600, BOX_H = 400; // magic-ok: px in the 600 x 400 box
+  const CELL = 6; // px per shaded cell: about 1,200 cells with the rim's, small enough to hide steps, cheap to redraw
+  const ORBIT = 170; // px from the puff's centre to the sun and moon
+  const DISC_R = 22; // px, the sun's and moon's radius
+  const DISC_PEAK = 1.2; // a disc is its light's colour scaled so the brightest channel is this: bright, but still tinted
+  const CLIP_ID = "lab-light-clip", SKY_ID = "lab-light-sky"; // one light widget per page, so fixed ids are unique
+  const SHOW_MIN = 0.05; // a disc fainter than this is not drawn (sunDisc, moonDisc fade it in and out)
+  // tree-clay-data.mjs GREEN_PALETTES.canopy, as sRGB bytes: the oak's mid green (74c873) for the puff, its dark green
+  // (2a7a4e) for the ground. Game data, not site colours, so they live here and not in tokens.css
+  const LEAF = [116, 200, 115]; // magic-ok: tree-clay-data.mjs canopy mid green
+  const GROUND = [42, 122, 78]; // magic-ok: tree-clay-data.mjs canopy dark green
+  // glsl.js shade(): the moon's wrap (dot x .6 + .4, to the power 1.3), the sun's smoothstep edges, the rim's
+  // power and edges, the rim's albedo share and floor, and the luminance weights of the low-sun wash
+  const MOON_WRAP = 0.6, MOON_FLOOR = 0.4, MOON_POW = 1.3; // magic-ok: glsl.js shade() moon term
+  const SUN_EDGE = [-0.1, 0.9]; // magic-ok: glsl.js shade() smoothstep(-.1,.9,sd)
+  const RIM_POW = 2.5, RIM_EDGE = [-0.6, 0.4], RIM_ALB = 0.7, RIM_FLOOR = 0.06; // magic-ok: glsl.js shade() rim term
+  const WASH_LUMA = [0.3, 0.55, 0.15]; // magic-ok: glsl.js shade() dot(alb, vec3(.3,.55,.15))
+  // shade() multiplies the sun by (.45 + .85 x warm) and the moon by (.75 + .25 x warm), the rim by (.5 + .5 x warm),
+  // where `warm` drifts with passing clouds; these are those factors at warm = 0.5, the drift's middle
+  const SUN_DRIFT = 0.875, MOON_DRIFT = 0.875, RIM_DRIFT = 0.75; // magic-ok: shade() drift factors at warm = .5
+  // ACES fit (Narkowicz 2015): x (a x + b) / (x (c x + d) + e)
+  const ACES = [2.51, 0.03, 2.43, 0.59, 0.14]; // magic-ok: Narkowicz 2015 ACES fit
+  // sRGB transfer (IEC 61966-2-1): linear below the knee, else 1.055 x^(1/2.4) - 0.055
+  const SRGB_KNEE = 0.0031308, SRGB_LIN = 12.92, SRGB_A = 0.055, SRGB_GAMMA = 2.4; // magic-ok: IEC 61966-2-1
+  const SRGB_IN_KNEE = 0.04045; // magic-ok: IEC 61966-2-1, the decode side's knee
+  const BYTE = 255;
+  const MINUTES = 60, HOURS = 24;
+  // the viewer looks along the world's -x: screen right is the world's -z, screen up is +y, toward the viewer is +x,
+  // so the sun rises on the left (dawn's sunDir z +1) and sets on the right (dusk's z -1)
+  const VIEW = [1, 0, 0];
+
+  function linear(bytes) {
+    return bytes.map(function (b) {
+      var c = b / BYTE;
+      return c <= SRGB_IN_KNEE ? c / SRGB_LIN : Math.pow((c + SRGB_A) / (1 + SRGB_A), SRGB_GAMMA);
+    });
+  }
+  const LEAF_LIN = linear(LEAF), GROUND_LIN = linear(GROUND);
+
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function smooth(e0, e1, x) { var t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); } // magic-ok: smoothstep's 3 - 2t
+
+  /* How much sun a surface facing `n` gets, 0 to 1: shade()'s smoothstep(-.1, .9, n . sun). */
+  function sunTerm(n, s) { return smooth(SUN_EDGE[0], SUN_EDGE[1], dot(n, s.sunDir)); }
+
+  /* Linear colour of a surface facing `n` (unit, world axes) with albedo `alb`, lit by day state `s`. */
+  function shade(n, s, alb) {
+    alb = alb || LEAF_LIN;
+    var up = n[1] / 2 + 1 / 2, sun = sunTerm(n, s);
+    var moon = Math.pow(Math.max(dot(n, s.moonDir) * MOON_WRAP + MOON_FLOOR, 0), MOON_POW);
+    var rim = Math.pow(Math.min(Math.max(1 - dot(n, VIEW), 0), 1), RIM_POW) * smooth(RIM_EDGE[0], RIM_EDGE[1], dot(n, s.sunDir));
+    var luma = dot(alb, WASH_LUMA);
+    return alb.map(function (a, i) {
+      var amb = s.ambLo[i] + (s.ambHi[i] - s.ambLo[i]) * up;
+      return a * (amb + s.moonCol[i] * moon * MOON_DRIFT + s.sunCol[i] * sun * SUN_DRIFT) +
+        s.sunWash[i] * luma * sun * SUN_DRIFT + (a * RIM_ALB + RIM_FLOOR) * s.rimCol[i] * rim * RIM_DRIFT;
+    });
+  }
+
+  /* One linear channel to a 0-255 screen value: exposure, the ACES fit, then sRGB. */
+  function tone(v, exposure) {
+    var x = v * exposure;
+    x = Math.min(Math.max((x * (ACES[0] * x + ACES[1])) / (x * (ACES[2] * x + ACES[3]) + ACES[4]), 0), 1);
+    x = x <= SRGB_KNEE ? x * SRGB_LIN : (1 + SRGB_A) * Math.pow(x, 1 / SRGB_GAMMA) - SRGB_A;
+    return Math.round(x * BYTE);
+  }
+
+  function rgb(c, exposure) { return "rgb(" + c.map(function (v) { return tone(v, exposure); }).join(",") + ")"; }
+
+  /* "18:00" for 18, "06:30" for 6.5; 24 is midnight again. */
+  function clock(hour) {
+    var m = Math.round(hour * MINUTES) % (HOURS * MINUTES);
+    function pad(n) { return (n < 10 ? "0" : "") + n; } // magic-ok: two-digit padding
+    return pad(Math.floor(m / MINUTES)) + ":" + pad(m % MINUTES);
+  }
+
+  /* The sky: the game's four sky colours, top to horizon, as one gradient. */
+  function sky(s) {
+    var stops = [s.skyZen, s.skyMid, s.skyLow, s.skyHor];
+    return '<linearGradient id="' + SKY_ID + '" x1="0" y1="0" x2="0" y2="1">' + stops.map(function (c, i) {
+      return '<stop offset="' + (i / (stops.length - 1)).toFixed(3) + '" stop-color="' + rgb(c, s.exposure) + '"/>';
+    }).join("") + "</linearGradient>";
+  }
+
+  function disc(cls, dir, show, colour, s) {
+    if (show < SHOW_MIN || dir[1] <= 0) return "";
+    var sx = -dir[2], sy = dir[1], k = 1 / Math.hypot(sx, sy), peak = Math.max.apply(null, colour);
+    if (peak <= 0) return "";
+    var fill = colour.map(function (v) { return v / peak * DISC_PEAK / s.exposure; });
+    return '<circle class="' + cls + '" cx="' + (CX + sx * k * ORBIT).toFixed(1) + '" cy="' + (CY - sy * k * ORBIT).toFixed(1) +
+      '" r="' + DISC_R + '" fill="' + rgb(fill, s.exposure) + '" opacity="' + show.toFixed(2) + '"/>';
+  }
+
+  /* SVG markup for day state `s`: the sky, the sun and moon, the ground, then the puff in shaded cells clipped round. */
+  function draw(s) {
+    var out = "<defs>" + sky(s) + '<clipPath id="' + CLIP_ID + '"><circle cx="' + CX + '" cy="' + CY + '" r="' + PUFF_R + '"/></clipPath></defs>';
+    out += '<rect class="light__sky" x="0" y="0" width="' + BOX_W + '" height="' + HORIZON + '" fill="url(#' + SKY_ID + ')"/>';
+    out += disc("light__sun", s.sunDir, s.sunDisc, s.sunCol, s) + disc("light__moon", s.moonSpotDir, s.moonDisc, s.moonCol, s);
+    out += '<rect class="light__ground" x="0" y="' + HORIZON + '" width="' + BOX_W + '" height="' + (BOX_H - HORIZON) +
+      '" fill="' + rgb(shade([0, 1, 0], s, GROUND_LIN), s.exposure) + '"/>';
+    out += '<g clip-path="url(#' + CLIP_ID + ')">';
+    // a cell is drawn when any part of it can show inside the clip circle; its normal is taken at its centre, held
+    // just inside the rim so an edge cell still gets a real one
+    var reach = 1 + CELL / PUFF_R;
+    for (var y = CY - PUFF_R; y < CY + PUFF_R; y += CELL) {
+      for (var x = CX - PUFF_R; x < CX + PUFF_R; x += CELL) {
+        var px = (x + CELL / 2 - CX) / PUFF_R, py = (CY - y - CELL / 2) / PUFF_R, r2 = px * px + py * py;
+        if (r2 > reach * reach) continue;
+        if (r2 > 1) { var k = 1 / Math.sqrt(r2); px *= k; py *= k; r2 = 1; }
+        var pz = Math.sqrt(1 - r2), n = [pz, py, -px]; // screen (right, up, toward) to world (x, y, z)
+        out += '<rect class="light__cell" x="' + x + '" y="' + y + '" width="' + (CELL + 1) + '" height="' + (CELL + 1) +
+          '" fill="' + rgb(shade(n, s), s.exposure) + '"/>';
+      }
+    }
+    return out + "</g>";
+  }
+
+  window.LAB_LIGHT = { sunTerm: sunTerm, shade: shade, tone: tone, clock: clock, draw: draw };
+  window.LAB_WIDGET("light", function (v) { return draw(window.LAB_DAY.state(v.time)); }, null,
+    function (key, value) { return clock(value); });
 })();
 
 </script>

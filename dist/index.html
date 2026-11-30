@@ -559,6 +559,8 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 .bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
 .bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .bow__point { fill: var(--ember-soft); }
+/* light: the puff is drawn in small square cells, coloured by light.js; crisp edges keep hairline seams out */
+.light__cell, .light__sky, .light__ground { shape-rendering: crispEdges; }
 
 </style>
 <noscript><style>.helix.js-wait .helix__names { visibility: visible; }</style></noscript>
