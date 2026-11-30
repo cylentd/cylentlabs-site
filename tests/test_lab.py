@@ -56,17 +56,18 @@ def test_markdown_image_caption_is_optional():
     assert "<figcaption>" not in out
 
 
-def test_markdown_drops_images_outside_the_lab_assets():
-    for src in ("https://x.dev/a.svg", "javascript:alert(1)", "../../assets/fonts/a.svg", "../../assets/lab/a.svg.exe"):
-        assert "<img" not in lab.markdown(f"![x]({src})"), src
+@pytest.mark.parametrize("src", ["https://x.dev/a.svg", "javascript:alert(1)", "../../assets/fonts/a.svg", "../../assets/lab/a.svg.exe"])
+def test_markdown_drops_images_outside_the_lab_assets(src):
+    assert "<img" not in lab.markdown(f"![x]({src})")
+
+
+NOTE_IMAGES = [(p["slug"], src) for p in build.load_posts() for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"]))]
 
 
 # every image a real note names ships: src is relative to dist/lab/<slug>/, which maps onto design/src/
-def test_note_images_exist():
-    for p in build.load_posts():
-        for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"])):
-            path = REPO / "design" / "src" / src.replace("../../", "", 1)
-            assert path.is_file(), f'{p["slug"]}: {src}'
+@pytest.mark.parametrize("slug,src", NOTE_IMAGES)
+def test_note_images_exist(slug, src):
+    assert (REPO / "design" / "src" / src.replace("../../", "", 1)).is_file()
 
 
 # contract

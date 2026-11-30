@@ -2,7 +2,7 @@
 title: There are no trees in my forest
 date: 2026-11-29
 summary: My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit next.
-draft: true
+draft: false
 ---
 
 Walk into [Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) and you'll see a forest. The trees lean in the wind, each one a little different. Some crowd the riverbank, and a few stand alone on the hills, catching the evening light.
