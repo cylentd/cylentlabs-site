@@ -6,7 +6,7 @@ COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},
     "hero": {"wordmark", "name", "email_label", "github_label", "linkedin_label", "names_label", "quote"},
     "rail": {"label"},
-    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft"},
+    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "feed", "feed_title"},
     "card": {"use", "how", "in_design", "pause"},
     "missing": {"title", "line", "home"},
     "foot": {"to_top"},
@@ -68,6 +68,8 @@ def check_posts(posts):
             need(isinstance(p.get(k), str) and p[k], f"data/lab/{slug}.md: missing {k!r}")
         need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p["date"]), f"data/lab/{slug}.md: date must be YYYY-MM-DD")
         need(isinstance(p.get("draft"), bool), f"data/lab/{slug}.md: draft must be true or false")
+        bad = [t for t in p.get("tags", []) if not SLUG.fullmatch(t)]
+        need(not bad, f"data/lab/{slug}.md: tags must be lowercase words joined by hyphens, got {bad}")
 
 
 def drafts(data):

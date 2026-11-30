@@ -25,7 +25,10 @@
     "description": "Lab notes from cylent labs: building and running live tools with coding agents.",
     "back": "All notes",
     "home": "cylent labs",
-    "draft": "Draft"
+    "draft": "Draft",
+    "read": "min read",
+    "feed": "RSS feed",
+    "feed_title": "cylent labs: lab notes"
   },
   "card": {
     "use": "Use it",

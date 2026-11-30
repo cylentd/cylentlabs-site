@@ -2,6 +2,7 @@
 title: There are no trees in my forest
 date: 2026-11-29
 summary: My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit next.
+tags: game-dev, 3d-art, procedural-generation, gaussian-splatting
 draft: false
 ---
 

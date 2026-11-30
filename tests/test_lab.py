@@ -32,10 +32,95 @@ def test_parse_needs_front_matter():
 
 def test_markdown_subset_escapes_html():
     out = lab.markdown("## Head\n\nSay **this** with `code` and [a link](https://x.dev).\n\n- one\n- two\n\n```\n<raw>\n```")
-    assert "<h2>Head</h2>" in out
+    assert '<h2 id="head"><a class="note__anchor" href="#head">Head</a></h2>' in out
     assert "<strong>this</strong>" in out and "<code>code</code>" in out and '<a href="https://x.dev">a link</a>' in out
     assert "<ul><li>one</li><li>two</li></ul>" in out
     assert "&lt;raw&gt;" in out and "<raw>" not in out
+
+
+# tags: a comma list in the front matter; none is fine
+def test_parse_splits_tags():
+    p = lab.parse(POST.replace("draft:", "tags: game-dev, 3d-art\ndraft:"), "a-note")
+    assert p["tags"] == ["game-dev", "3d-art"]
+
+
+def test_parse_without_tags_gives_none():
+    assert lab.parse(POST, "a-note")["tags"] == []
+
+
+def test_contract_rejects_a_tag_that_is_not_a_slug():
+    with pytest.raises(ValueError):
+        checks.check_posts([dict(lab.parse(POST, "a-note"), tags=["Game Dev"])])
+
+
+def test_post_and_index_show_tags():
+    p = lab.parse(POST.replace("draft:", "tags: game-dev, 3d-art\ndraft:"), "a-note")
+    want = '<ul class="lab__tags"><li>game-dev</li><li>3d-art</li></ul>'
+    assert want in lab.post(p, COPY["lab"]) and want in lab.index([p], COPY["lab"])
+
+
+def test_no_tags_no_list():
+    assert "lab__tags" not in lab.post(lab.parse(POST, "a-note"), COPY["lab"])
+
+
+# reading time: words over a reading speed, rounded up; code and image lines are not prose
+@pytest.mark.parametrize("words,minutes", [(1, 1), (lab.WORDS_PER_MINUTE, 1), (lab.WORDS_PER_MINUTE + 1, 2)])
+def test_read_minutes_rounds_up(words, minutes):
+    assert lab.read_minutes("word " * words) == minutes
+
+
+def test_read_minutes_skips_code_and_images():
+    body = "word " * lab.WORDS_PER_MINUTE + "\n```\n" + "code " * 500 + "\n```\n" + '![alt ' + "x " * 500 + '](../../assets/lab/a.svg)\n'
+    assert lab.read_minutes(body) == 1
+
+
+def test_post_and_index_show_reading_time():
+    p = lab.parse(POST, "a-note")
+    want = f'1 {COPY["lab"]["read"]}'
+    assert want in lab.post(p, COPY["lab"]) and want in lab.index([p], COPY["lab"])
+
+
+# heading anchors: each heading links to itself, ids are unique on the page
+def test_heading_ids_strip_markup_and_punctuation():
+    assert '<h2 id="what-code-cant-draw">' in lab.markdown("## What code can't draw")
+    assert '<h3 id="the-code-step">' in lab.markdown("### The `code` step")
+
+
+def test_repeated_headings_get_unique_ids():
+    out = lab.markdown("## Sources\n\n## Sources")
+    assert 'id="sources"' in out and 'id="sources-2"' in out
+
+
+# feed: RSS 2.0 of published notes, newest first, absolute links
+FEED_SITE = "https://example.dev"
+
+
+def test_feed_lists_published_notes_newest_first():
+    older = dict(lab.parse(POST, "older"), date="2026-09-01", title="Older")
+    newer = dict(lab.parse(POST, "newer"), tags=["game-dev"])
+    xml = lab.feed([older, newer], FEED_SITE, COPY["lab"])
+    assert xml.startswith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')
+    assert xml.index("https://example.dev/lab/newer/") < xml.index("https://example.dev/lab/older/")
+    assert "<pubDate>Sat, 03 Oct 2026 00:00:00 +0000</pubDate>" in xml
+    assert "<category>game-dev</category>" in xml
+
+
+def test_feed_leaves_out_drafts():
+    draft = dict(lab.parse(POST, "draft-note"), draft=True)
+    assert "draft-note" not in lab.feed([draft], FEED_SITE, COPY["lab"])
+
+
+def test_feed_escapes_text():
+    p = dict(lab.parse(POST, "a-note"), title="A & B <c>")
+    assert "<title>A &amp; B &lt;c&gt;</title>" in lab.feed([p], FEED_SITE, COPY["lab"])
+
+
+def test_build_writes_the_feed_and_pages_point_to_it():
+    posts = [lab.parse(POST, "a-note")]
+    assert f'{DATA["siteUrl"]}/lab/a-note/' in build.build_feed(COPY, DATA, posts)
+    pages = build.build_lab(COPY, DATA, posts)
+    assert 'type="application/rss+xml"' in pages["lab/a-note/index.html"]
+    assert 'href="/lab/feed.xml"' in pages["lab/index.html"]
 
 
 def test_markdown_drops_unsafe_link_schemes():
@@ -90,7 +175,7 @@ def test_lab_pages_build():
         assert "{{" not in html and 'href="/"' in html
     idx = pages["lab/index.html"]
     assert idx.index("/lab/a-note/") < idx.index("/lab/older/")  # newest first
-    assert "<h2>What broke</h2>" in pages["lab/a-note/index.html"]
+    assert '<h2 id="what-broke">' in pages["lab/a-note/index.html"]
 
 
 def test_not_found_page_builds():

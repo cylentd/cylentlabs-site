@@ -64,6 +64,11 @@ def build_lab(copy, data, posts):
     return pages
 
 
+def build_feed(copy, data, posts):
+    """dist/lab/feed.xml: RSS of the published notes. Kept apart from build_lab, which returns HTML pages only."""
+    return lab.feed(posts, data["siteUrl"], copy["lab"])
+
+
 def icons():
     return {k: read(SRC / "icons" / f"{k}.svg").strip() for k in ("linkedin", "github")}
 
@@ -109,6 +114,7 @@ def main():
     for rel, html in build_lab(copy, json.loads(read(REPO / "data" / "projects.json")), load_posts()).items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         (out / rel).write_text(html, encoding="utf-8")
+    (out / "lab" / "feed.xml").write_text(build_feed(copy, json.loads(read(REPO / "data" / "projects.json")), load_posts()), encoding="utf-8")
     (out / "404.html").write_text(build_missing(copy, json.loads(read(REPO / "data" / "projects.json"))), encoding="utf-8")
     assets = SRC / "assets"
     if assets.is_dir():
