@@ -123,7 +123,6 @@ Plush Valley turns from day to night, sways in the wind, and can be walked throu
 
 ### Sources
 
-- Plush Valley sizes measured from the prototype on 2026-11-29: about 1.5 MB of code, 1 MB of character images, 7.5 MB of music, no model files. The tree recipe is the game's own code, drawn here in 2D.
 - [3D Gaussian Splatting for Real-Time Radiance Field Rendering](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), Kerbl et al., Inria, SIGGRAPH 2023.
 - [Marble launch](https://www.worldlabs.ai/blog/marble-world-model), World Labs, 2025-11-12.
 - [Spark 2.0: streaming splat worlds on the web](https://worldlabs.ai/blog/spark-2.0), World Labs, 2026.
