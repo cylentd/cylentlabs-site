@@ -57,13 +57,23 @@
 .note__fig { margin: var(--space-3) 0; }
 .note__fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
 .note__fig figcaption { margin-top: var(--space-1); font-size: var(--step--1); color: var(--ink-dim); text-align: center; }
-/* the roots widget (roots.js): the live shape in the diagram's frame, the formula with its numbers lit, two sliders */
-.roots { padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
-.roots__svg { display: block; width: 100%; height: auto; }
-.roots__ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
-.roots__shape { fill: color-mix(in srgb, var(--ember) 18%, var(--bg)); stroke: var(--ember-soft); stroke-width: 3; stroke-linejoin: round; }
-.roots__formula { margin: 0 0 var(--space-2); text-align: center; white-space: nowrap; overflow-x: auto; }
-.roots__formula b, .roots__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
-.roots__ctl { display: grid; gap: var(--space-1); margin-bottom: var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
-.roots__ctl input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ember); }
-.roots__hint { margin: 0; font-size: var(--step--1); color: var(--ink-dim); }
+/* a widget (its script swaps it in for the figure's image): the live drawing in the diagram's frame, then its controls */
+.widget { padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-lift); }
+.widget__svg { display: block; width: 100%; height: auto; }
+.widget__seed { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
+.widget__seed output, .widget__ctl output { color: var(--ember-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.widget__btn {
+  min-height: 44px; margin-left: auto; padding: 0 var(--space-2); border: 1px solid var(--ember); border-radius: 999px;
+  background: none; color: var(--ember-soft); font: inherit; cursor: pointer;
+}
+.widget__btn:hover { background: color-mix(in srgb, var(--ember) 15%, transparent); }
+.widget__btn:active { transform: translateY(1px); }
+.widget__ctl { display: grid; gap: var(--space-1); margin-bottom: var(--space-2); font-size: var(--step--1); color: var(--ink-dim); }
+.widget__ctl input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ember); }
+.widget__hint { margin: 0; font-size: var(--step--1); color: var(--ink-dim); }
+/* the tree widget (tree.js): faint puffs, bark-brown wood drawn over them, a lit dot where each branch ends */
+.tree__ground { stroke: var(--line); stroke-width: 2; }
+.tree__wood { fill: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke: var(--bg-lift); stroke-width: 1.5; stroke-linejoin: round; }
+.tree__puff { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 2; }
+.tree__puff--fed { stroke: var(--ember-soft); }
+.tree__tip { fill: var(--ember-soft); }

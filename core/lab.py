@@ -70,28 +70,29 @@ def figure(m, widget=None, extra=""):
     return f'<figure class="note__fig"{mark}><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{extra}{cap}</figure>'
 
 
-# the roots widget. Drawing box and ring match roots.svg's, so the live shape sits where the fallback's did.
-ROOTS_VIEW = "0 0 600 400"
-ROOTS_RING = {"cx": 300, "cy": 200, "r": 105}
-# sliders as (min, max, step, start). Start values are the game's own: 5 roots, bulge 0.28 (Plush Valley flora.js).
-# 9 roots and 0.5 bulge are where the shape stops reading as a trunk base and turns into a star.
-ROOTS_SLIDERS = {"lobes": (0, 9, 1, "5"), "bulge": (0, 0.5, 0.01, "0.28")}
+# the tree widget (tree.js draws into this box). The ground line matches tree.js's GROUND.
+TREE_VIEW = "0 0 600 400"
+TREE_GROUND = {"x1": 40, "y1": 388, "x2": 560, "y2": 388}
+# sliders as (min, max, step, start). Start values are Plush Valley's oak: 4 branches, 10 puffs, seed 19 (world.js).
+# The game rolls 3-4 branches and 9-11 puffs; the ranges go past that so the reader can see the rule bend.
+TREE_SLIDERS = {"branches": (1, 8, 1, "4"), "puffs": (3, 16, 1, "10")}
+TREE_SEED = 19
 
 
-def roots_controls(copy):
-    """The roots widget's controls, hidden until roots.js draws the live shape."""
+def tree_controls(copy):
+    """The tree widget's controls, hidden until tree.js grows the live tree."""
     def slider(key):
-        lo, hi, step, start = ROOTS_SLIDERS[key]
-        return (f'<label class="roots__ctl"><span>{esc(copy["roots_" + key])} <output data-out="{key}">{start}</output></span>'
+        lo, hi, step, start = TREE_SLIDERS[key]
+        return (f'<label class="widget__ctl"><span>{esc(copy["tree_" + key])} <output data-out="{key}">{start}</output></span>'
                 f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{start}" data-in="{key}"></label>')
-    ring = " ".join(f'{k}="{v}"' for k, v in ROOTS_RING.items())
+    ground = " ".join(f'{k}="{v}"' for k, v in TREE_GROUND.items())
     return (
-        f'<div class="roots" hidden><svg class="roots__svg" viewBox="{ROOTS_VIEW}" aria-hidden="true">'
-        f'<circle class="roots__ring" {ring}/><path class="roots__shape"/></svg>'
-        f'<p class="roots__formula"><code>r * (1 + <b data-out="bulge">{ROOTS_SLIDERS["bulge"][-1]}</b>'
-        f' * sin(angle * <b data-out="lobes">{ROOTS_SLIDERS["lobes"][-1]}</b>))</code></p>'
-        + slider("lobes") + slider("bulge")
-        + f'<p class="roots__hint">{esc(copy["roots_hint"])}</p></div>'
+        f'<div class="widget" hidden><svg class="widget__svg" viewBox="{TREE_VIEW}" aria-hidden="true">'
+        f'<line class="tree__ground" {ground}/><g class="tree__g"></g></svg>'
+        f'<p class="widget__seed">{esc(copy["tree_seed"])} <output data-out="seed">{TREE_SEED}</output>'
+        f'<button type="button" class="widget__btn" data-seed="{TREE_SEED}">{esc(copy["tree_new"])}</button></p>'
+        + slider("branches") + slider("puffs")
+        + f'<p class="widget__hint">{esc(copy["tree_hint"])}</p></div>'
     )
 
 
@@ -104,7 +105,7 @@ def inline(s):
 
 def widgets(copy):
     """Every widget a note can name with `::widget <name>`, mapped to the HTML its figure carries."""
-    return {"roots": roots_controls(copy)}
+    return {"tree": tree_controls(copy)}
 
 
 def markdown(text, widget_html=None):

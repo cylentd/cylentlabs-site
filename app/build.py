@@ -15,7 +15,7 @@ from core import lab, render  # noqa: E402
 SRC = REPO / "design" / "src"
 CSS = ["fonts", "tokens", "base", "hero", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
-LAB_JS = ["roots"]  # the notes' widgets; each one does nothing on a page without its figure
+LAB_JS = ["tree"]  # the notes' widgets; each one does nothing on a page without its figure
 JS = ["shapes", "helix", "field", "demos", "built", "totop", "rail", "chapters"]  # order matters: shapes -> helix -> field -> ... -> chapters
 
 

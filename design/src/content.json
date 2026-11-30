@@ -29,9 +29,11 @@
     "read": "min read",
     "feed": "RSS feed",
     "feed_title": "cylent labs: lab notes",
-    "roots_lobes": "Roots",
-    "roots_bulge": "Bulge",
-    "roots_hint": "Drag either slider. Orange is the formula, dashed is the plain trunk."
+    "tree_branches": "Branches",
+    "tree_puffs": "Puffs",
+    "tree_seed": "Seed",
+    "tree_new": "New seed",
+    "tree_hint": "The puffs go down first. Then each branch grows from the trunk to one of them, ending at a dot."
   },
   "card": {
     "use": "Use it",

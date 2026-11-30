@@ -38,10 +38,15 @@ Plush Valley grows every tree with the same four steps.
 
 ![An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
-Each step is a small formula. The roots show it best: one line from the game, lightly trimmed, pushes the trunk's round base outward in five places.
+Each step is a small formula. The roots show it best: one line pushes the trunk's round base outward in five places.
 
-::widget roots
-![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Seen from above: the base of one trunk.")
+![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Turn the 0.28 up from zero and a circle grows five roots.")
+
+Here is that line, lightly trimmed from the game:
+
+```
+radius * (1 + 0.28 * Math.sin(angle * 5))
+```
 
 Change the 5 to a 3 and every tree in the valley stands on three roots.
 
@@ -49,9 +54,10 @@ The color is a formula too. A shader, a tiny program on the graphics card, color
 
 ![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
-Every random choice in the recipe comes from one seed number. Feed it a different seed and it grows a different tree:
+The branches work backward from how a real tree grows. The recipe sets the leaf puffs down first, in a ring with one on top, then grows a branch from the trunk into a few of them. Every random choice along the way comes from one seed number. Feed it a different seed and it grows a different tree:
 
-![Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, three seeds, three trees.")
+::widget tree
+![Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, a different tree for every seed.")
 
 A few thousand seeds give you a forest.
 
