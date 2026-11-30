@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   // points around the outline: at 9 roots and 0.5 bulge, 180 still draws each lobe as a smooth curve
-  var POINTS = 180;
+  var POINTS = 180; // magic-ok: outline resolution, named here; the comment above says where it came from
   var BULGE_DIGITS = 2; // the slider steps by 0.01
 
   function path(lobes, bulge, ring) {

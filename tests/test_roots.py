@@ -1,4 +1,4 @@
-"""The roots widget's shape, run in Node against a stub DOM. Needs Node; skipped without it.
+"""The roots widget's shape, run in Node against a stub DOM. Needs Node.
 radius = base * (1 + bulge * sin(lobes * angle)), the line Plush Valley grows its tree roots with (flora.js)."""
 import json
 import pathlib
@@ -30,9 +30,7 @@ console.log(JSON.stringify(out));
 
 @pytest.fixture(scope="module")
 def run():
-    if not shutil.which("node"):
-        pytest.skip("node not installed")
-    res = subprocess.run(["node", "-e", HARNESS, str(SRC)], capture_output=True, text=True, check=True)
+    res = subprocess.run([shutil.which("node") or "node", "-e", HARNESS, str(SRC)], capture_output=True, text=True, check=True)
     return json.loads(res.stdout)
 
 
