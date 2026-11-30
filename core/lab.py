@@ -20,12 +20,22 @@ def parse(text, slug):
     return dict(meta, slug=slug, body=text[m.end():])
 
 
-# a small markdown subset: ## and ### headings, paragraphs, - lists, ``` code blocks; inline `code`, **bold**, [text](url)
+# a small markdown subset: ## and ### headings, paragraphs, - lists, ``` code blocks, image lines; inline `code`, **bold**, [text](url)
 INLINE = [
     (re.compile(r"`([^`]+)`"), r"<code>\1</code>"),
     (re.compile(r"\*\*([^*]+)\*\*"), r"<strong>\1</strong>"),
     (re.compile(r"\[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)"), r'<a href="\2">\1</a>'),
 ]
+
+
+# a line holding only ![alt](src "caption"): src must be a file under assets/lab/, reached by ../ from the note's page
+IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)*assets/lab/[\w-]+\.(?:svg|webp|png))(?: "([^"]*)")?\)\s*')
+
+
+def figure(m):
+    alt, src, caption = m.groups()
+    cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
+    return f'<figure class="note__fig"><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{cap}</figure>'
 
 
 def inline(s):
@@ -56,6 +66,9 @@ def markdown(text):
         elif line.startswith("```"):
             flush()
             code = []
+        elif m := IMAGE.fullmatch(line):
+            flush()
+            out.append(figure(m))
         elif m := re.match(r"(#{2,3}) (.+)", line):
             flush()
             n = len(m.group(1))

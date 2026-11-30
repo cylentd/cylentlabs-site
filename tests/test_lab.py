@@ -42,6 +42,33 @@ def test_markdown_drops_unsafe_link_schemes():
     assert "<a " not in lab.markdown("[x](javascript:alert(1))")
 
 
+# images: a line holding only ![alt](src "caption") becomes a figure; relative src so a preview under a mount still loads
+def test_markdown_image_line_becomes_figure():
+    out = lab.markdown('Before.\n![A tree in <three> steps](../../assets/lab/tree.svg "Build, shade, sway")\nAfter.')
+    assert '<figure class="note__fig"><img src="../../assets/lab/tree.svg" alt="A tree in &lt;three&gt; steps" loading="lazy">' in out
+    assert "<figcaption>Build, shade, sway</figcaption></figure>" in out
+    assert out.index("<p>Before.</p>") < out.index("<figure") < out.index("<p>After.</p>")
+
+
+def test_markdown_image_caption_is_optional():
+    out = lab.markdown("![Layers](../../assets/lab/layers.svg)")
+    assert '<img src="../../assets/lab/layers.svg" alt="Layers" loading="lazy"></figure>' in out
+    assert "<figcaption>" not in out
+
+
+def test_markdown_drops_images_outside_the_lab_assets():
+    for src in ("https://x.dev/a.svg", "javascript:alert(1)", "../../assets/fonts/a.svg", "../../assets/lab/a.svg.exe"):
+        assert "<img" not in lab.markdown(f"![x]({src})"), src
+
+
+# every image a real note names ships: src is relative to dist/lab/<slug>/, which maps onto design/src/
+def test_note_images_exist():
+    for p in build.load_posts():
+        for src in re.findall(r'<img src="([^"]+)"', lab.markdown(p["body"])):
+            path = REPO / "design" / "src" / src.replace("../../", "", 1)
+            assert path.is_file(), f'{p["slug"]}: {src}'
+
+
 # contract
 def test_contract_rejects_bad_posts():
     good = lab.parse(POST, "a-note")
