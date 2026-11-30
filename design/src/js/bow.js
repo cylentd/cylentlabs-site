@@ -4,8 +4,13 @@
 (function () {
   "use strict";
   // the drawing: the trunk low left, the puff up right, in lab.py's 600 x 400 box
-  var FROM = [90, 330], TO = [500, 180], PUFF_R = 56, DOT = 6, BOX_BOTTOM = 400;
-  var TRUNK_W = 30, TRUNK_TOP_W = 18; // half-widths at the ground and at the branch, in px
+  var FROM = [90, 330]; // magic-ok: px in lab.py's 600 x 400 box, the branch's start low left
+  var TO = [500, 180]; // magic-ok: px, the branch's end up right, room above for a lift of 0.5
+  var PUFF_R = 56;
+  var DOT = 6;
+  var BOX_BOTTOM = 400;
+  var TRUNK_W = 30; // half-width at the ground, px
+  var TRUNK_TOP_W = 18; // half-width where the branch leaves, px
 
   /* Points along a straight branch `length` long: x along it, y the lift at that point. */
   function points(lift, segments, length) {
