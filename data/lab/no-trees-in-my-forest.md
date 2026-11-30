@@ -1,7 +1,7 @@
 ---
 title: There are no trees in my forest
 date: 2026-11-29
-summary: My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.
+summary: A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.
 tags: game-dev, 3d-art, procedural-generation, gaussian-splatting
 draft: false
 ---
@@ -90,7 +90,7 @@ Two things changed:
 
 On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say "again," or "yes." The trigonometry is the AI's job now.
 
-AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that, and I use one for the players in another game. That still mails the sweater. For Plush Valley I wanted the pattern.
+AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that. But that still mails the sweater. Only the pattern stays small.
 
 ## What code can't draw
 
@@ -122,7 +122,7 @@ Splats have their own limits:
 - **Heavy files.** Millions of blobs take far more data to ship and stream than a few lines of math.
 - **Wrong mood.** Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.
 
-Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
+That makes three ways to put a world on a screen: ship a finished model, ship a captured cloud of color, or ship the recipe. Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) @ 33% 55%
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)

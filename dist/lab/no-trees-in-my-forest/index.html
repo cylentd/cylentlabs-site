@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>There are no trees in my forest · cylent labs</title>
-<meta name="description" content="My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
+<meta name="description" content="A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
 <link rel="canonical" href="https://www.cylentlabs.com/lab/no-trees-in-my-forest/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="cylent labs">
 <meta property="og:title" content="There are no trees in my forest · cylent labs">
-<meta property="og:description" content="My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
+<meta property="og:description" content="A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
 <meta property="og:url" content="https://www.cylentlabs.com/lab/no-trees-in-my-forest/">
 <meta property="og:image" content="https://www.cylentlabs.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -649,7 +649,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <p>Two things changed:</p>
 <ul><li><strong>Phones got powerful enough</strong> to run this math smoothly, soft light and wind included, inside a web browser. Plush Valley runs on <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>, a free 3D library for the web.</li><li><strong>AI learned to write the math.</strong></li></ul>
 <p>On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say &quot;again,&quot; or &quot;yes.&quot; The trigonometry is the AI&#x27;s job now.</p>
-<p>AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that, and I use one for the players in another game. That still mails the sweater. For Plush Valley I wanted the pattern.</p>
+<p>AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that. But that still mails the sweater. Only the pattern stays small.</p>
 <h2 id="what-code-cant-draw"><a class="note__anchor" href="#what-code-cant-draw">What code can&#x27;t draw</a></h2>
 <p>Recipes are great at things that follow rules, like hills, trees, water and clouds. They&#x27;re terrible at anything specific. Try writing a formula for your grandmother&#x27;s face.</p>
 <p>I tried anyway. Plush Valley&#x27;s neighbors, Puff and Slime, started as paintings, and then I asked the AI to rebuild them in code.</p>
@@ -663,7 +663,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <p>You don&#x27;t even need the camera anymore. World Labs&#x27; <a href="https://marble.worldlabs.ai/" target="_blank" rel="noopener">Marble</a> generates splat worlds from a single photo or a sentence of text, and their open-source renderer <a href="https://sparkjs.dev/" target="_blank" rel="noopener">Spark</a> streams splat worlds of 100 million blobs in a browser.</p>
 <p>Splats have their own limits:</p>
 <ul><li><strong>Frozen lighting.</strong> The light is baked into the footage, so a splat won&#x27;t notice when my valley turns to night.</li><li><strong>Barely animate.</strong> A splat mostly sits still.</li><li><strong>No collisions.</strong> You can&#x27;t bump into one without adding invisible shapes in code.</li><li><strong>Heavy files.</strong> Millions of blobs take far more data to ship and stream than a few lines of math.</li><li><strong>Wrong mood.</strong> Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.</li></ul>
-<p>Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.</p>
+<p>That makes three ways to put a world on a screen: ship a finished model, ship a captured cloud of color, or ship the recipe. Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.</p>
 <figure class="note__fig"><a class="portal" href="https://loftio.cylentlabs.com/play/valley/?view=play" data-portal style="--focus: 33% 55%"><img src="../../assets/lab/lantern-grove.webp" alt="Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond." loading="lazy"><span class="portal__label">Come see the rest of Plush Valley</span></a></figure>
 <h3 id="sources"><a class="note__anchor" href="#sources">Sources</a></h3>
 <ul><li><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">3D Gaussian Splatting for Real-Time Radiance Field Rendering</a>, Kerbl et al., Inria, SIGGRAPH 2023.</li><li><a href="https://www.worldlabs.ai/blog/marble-world-model" target="_blank" rel="noopener">Marble launch</a>, World Labs, 2025-11-12.</li><li><a href="https://worldlabs.ai/blog/spark-2.0" target="_blank" rel="noopener">Spark 2.0: streaming splat worlds on the web</a>, World Labs, 2026.</li></ul></article>
