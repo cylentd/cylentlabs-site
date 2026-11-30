@@ -63,7 +63,9 @@ Put the two together and you have a tree. The game nudges every angle, distance 
 
 A few thousand seeds give you a forest.
 
-The color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
+## Painting with math instead of brushes
+
+Shape is only half the job. In a traditional game, an artist paints flat image textures to wrap around every surface. In Plush Valley, color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
 
 ![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
