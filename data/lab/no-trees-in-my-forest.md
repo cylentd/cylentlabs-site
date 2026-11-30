@@ -1,7 +1,7 @@
 ---
 title: There are no trees in my forest
 date: 2026-11-29
-summary: My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit next.
+summary: My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit.
 tags: game-dev, 3d-art, procedural-generation, gaussian-splatting
 draft: false
 ---
@@ -108,28 +108,15 @@ You've probably seen 360° apartment tours and wondered if this is the same thin
 
 You don't even need the camera anymore. World Labs' [Marble](https://marble.worldlabs.ai/) generates splat worlds from a single photo or a sentence of text, and their open-source renderer [Spark](https://sparkjs.dev/) streams splat worlds of 100 million blobs in a browser.
 
-## The best worlds will use both
-
 Splats have their own limits:
 
 - **Frozen lighting.** The light is baked into the footage, so a splat won't notice when my valley turns to night.
 - **Barely animate.** A splat mostly sits still.
 - **No collisions.** You can't bump into one without adding invisible shapes in code.
 - **Big files.**
+- **They look real.** Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.
 
-Code art has the opposite trade: it's tiny and alive and easy to change, but it looks stylized.
-
-A world can layer the two, with a captured mountain range on the horizon, a written valley in front of it, and characters up close.
-
-![A scene in three layers: a foggy splat mountain range far away, code-art trees in the middle, a round plush character up close.](../../assets/lab/layers.svg "Far: captured. Middle: written. Near: painted or code-built.")
-
-If I try this in Plush Valley, night is the first problem I'll hit. Look at the café picture above and imagine a splat mountain behind it, still lit like noon on the right-hand side.
-
-So here's the split I'd bet on:
-
-- **Written:** anything that has to move, change or follow the sun.
-- **Captured:** anything that only sits on the horizon looking real.
-- **Painted by a person:** the characters you care about.
+Plush Valley turns from day to night, sways in the wind and gets walked through, so it stays code. Splats are for places that only have to look real.
 
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
