@@ -135,7 +135,7 @@ My forest will stay a recipe.
 
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp "The lantern grove at dusk. Also code.")
 
-[Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play).
+::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
 
 ### Sources
 

@@ -63,6 +63,10 @@ IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)*assets/lab/[\w-]+\.(?:svg|webp|pn
 WIDGET = re.compile(r"::widget ([\w-]+)\s*")
 
 
+# a line holding only `::cta [text](url)`: one pill link in its own paragraph, the note's call to action
+CTA = re.compile(r"::cta \[([^\]]+)\]\(((?:https://|/)[^)\s]*)\)\s*")
+
+
 def figure(m, widget=None, extra=""):
     alt, src, caption = m.groups()
     cap = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
@@ -168,6 +172,9 @@ def markdown(text, widget_html=None):
             widget = m.group(1)
             if widget not in widget_html:
                 raise ValueError(f"::widget {widget}: no such widget")
+        elif m := CTA.fullmatch(line):
+            flush()
+            out.append(f'<p class="note__cta"><a class="cta" href="{esc(m.group(2))}">{inline(m.group(1))}</a></p>')
         elif m := IMAGE.fullmatch(line):
             flush()
             out.append(figure(m, widget, widget_html.get(widget, "")))

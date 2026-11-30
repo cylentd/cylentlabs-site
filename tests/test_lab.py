@@ -146,6 +146,17 @@ def test_markdown_drops_images_outside_the_lab_assets(src):
     assert "<img" not in lab.markdown(f"![x]({src})")
 
 
+# a call to action: a `::cta [text](url)` line becomes one pill link in its own paragraph
+def test_cta_line_becomes_a_pill_link():
+    out = lab.markdown("Before.\n::cta [Come <see>](https://x.dev/play/)\nAfter.")
+    assert '<p class="note__cta"><a class="cta" href="https://x.dev/play/">Come &lt;see&gt;</a></p>' in out
+    assert out.index("<p>Before.</p>") < out.index("note__cta") < out.index("<p>After.</p>")
+
+
+def test_cta_drops_unsafe_link_schemes():
+    assert "<a " not in lab.markdown("::cta [x](javascript:alert(1))")
+
+
 # widgets: a `::widget <name>` line marks the next image's figure; the image stays as the no-script fallback
 TREE_NOTE = '::widget tree\n![Trees](../../assets/lab/seeds.svg "Grow trees")\n'
 
