@@ -50,13 +50,13 @@ radius * (1 + 0.28 * Math.sin(angle * 5))
 
 Change the 5 to a 3 and every tree in the valley stands on three roots.
 
-The colour is a formula too. A shader, a tiny program on the graphics card, colours each pixel by how it faces the sun, so the valley relights itself as day turns to night.
+The color is a formula too. A shader, a tiny program on the graphics card, colors each pixel by how it faces the sun, so the valley relights itself as day turns to night.
 
 ![The same café scene split down the middle: the left half in warm daylight, the right half at night with glowing lights.](../../assets/lab/day-night.webp "The same spot in Plush Valley at two times of day. Nothing was repainted.")
 
 Every random choice in the recipe comes from one seed number. Feed it a different seed and it grows a different tree:
 
-![Three different trees side by side, labelled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, three seeds, three trees.")
+![Three different trees side by side, labeled seed 3, seed 11 and seed 27, each swaying on its own beat.](../../assets/lab/seeds.svg "One recipe, three seeds, three trees.")
 
 A few thousand seeds give you a forest.
 
@@ -80,7 +80,7 @@ It isn't always quick. The first close-up cherry trees, in my notes from that da
 
 Recipes are great at things that follow rules, like hills, trees, water and clouds. They're terrible at anything specific. Try writing a formula for your grandmother's face.
 
-I tried anyway. Plush Valley's neighbours, Puff and Slime, started as paintings, and then I asked the AI to rebuild them in code.
+I tried anyway. Plush Valley's neighbors, Puff and Slime, started as paintings, and then I asked the AI to rebuild them in code.
 
 ![Two rows. Top: a painted fluffy blue cloud creature beside its code-built version, lumpier, with bigger, wonkier eyes. Bottom: a glossy painted green slime beside its code-built version, flatter and paler.](../../assets/lab/puff-slime.webp "Left: painted. Right: written in code.")
 
@@ -92,7 +92,7 @@ So for rich surfaces there are two old answers: paint them by hand, or describe 
 
 ## Gaussian splats: reality, rebuilt from fog
 
-[Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle; a phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of colour, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
+[Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle; a phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
 
 Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: [SuperSplat](https://superspl.at/) has a gallery of captured scenes you can orbit in your browser.
 
@@ -115,6 +115,14 @@ A world can layer the two, with a captured mountain range on the horizon, a writ
 If I try this in Plush Valley, night is the first problem I'll hit. Look at the café picture above and imagine a splat mountain behind it, still lit like noon on the right-hand side.
 
 So here's the split I'd bet on. Anything that has to move, change or follow the sun gets written, anything that only sits on the horizon looking real gets captured, and the characters you care about get painted by a person. My forest will stay a recipe.
+
+## Come see the rest of the valley
+
+The forest is one corner of Plush Valley. There's a waterfall pouring off a floating island, a lantern grove that glows at dusk, and monsters that dig their way up out of the meadow. They're all written the same way as the trees.
+
+![A slow camera flight over Plush Valley at dusk: a camp on a hill, a red treehouse among pink cherry trees, a pond, and a floating island with a waterfall.](../../assets/lab/flyover.webp "The game's opening flyover, recorded in a browser.")
+
+[Walk around Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play). It runs in the browser on a phone or a computer.
 
 ### Sources
 
