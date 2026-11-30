@@ -110,7 +110,10 @@ So for rich surfaces there are two old answers: paint them by hand, or describe 
 
 [Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle. A phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
 
-Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: [SuperSplat](https://superspl.at/) has a gallery of captured scenes you can orbit in your browser.
+Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one. This cottage at Versailles is a splat: tap it, then drag to walk around.
+
+::embed [Tap to walk around](https://superspl.at/s?id=eff9c25d)
+![A thatched stone cottage with red doors and a rustic wooden pergola, in the gardens at Versailles.](../../assets/lab/versailles-splat.webp "The Queen's Hamlet at Versailles, captured by Stéphane Agullo. More scenes on [SuperSplat](https://superspl.at/).")
 
 You don't even need the camera anymore. World Labs' [Marble](https://marble.worldlabs.ai/) generates splat worlds from a single photo or a sentence of text, and their open-source renderer [Spark](https://sparkjs.dev/) streams splat worlds of 100 million blobs in a browser.
 
@@ -122,7 +125,15 @@ Splats have their own limits:
 - **Heavy files.** Millions of blobs take far more data to ship and stream than a few lines of math.
 - **Wrong mood.** Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.
 
-That makes three ways to put a world on a screen: ship a finished model, ship a captured cloud of color, or ship the recipe. Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
+## Built, captured, written
+
+Every 3D world reaches your screen one of three ways:
+
+- **Built.** An artist, a tool like SpeedTree or an AI like Tripo makes the model, and you download the finished file. Full control, heavy download.
+- **Captured.** A camera records a real place as a splat. It looks like a photo, but the light is frozen and the file is heavy.
+- **Written.** Code grows the shape on your device. It stays tiny, and it changes with the wind, the time of day and the player.
+
+Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) @ 33% 55%
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
