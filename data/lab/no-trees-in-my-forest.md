@@ -1,7 +1,7 @@
 ---
 title: There are no trees in my forest
 date: 2026-11-29
-summary: My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit.
+summary: My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.
 tags: game-dev, 3d-art, procedural-generation, gaussian-splatting
 draft: false
 ---
@@ -79,6 +79,8 @@ Game developers have drawn with math since the early 1980s.
 
 In 1984, [Elite](https://en.wikipedia.org/wiki/Elite_%28video_game%29) generated eight galaxies of star systems on a computer with about 32 KB of memory, because there was no room to store them. Twenty years later a German demo group fit a whole 3D shooter, [.kkrieger](https://en.wikipedia.org/wiki/.kkrieger), into 96 KB. Minecraft still grows its endless worlds from a single seed number.
 
+Big studios grow trees from rules too, with tools like SpeedTree. But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Shipping the rules and letting the player's device run them is the part that stayed rare.
+
 So why isn't every game made this way? Writing it is brutally hard. You need someone who can picture a tree and also translate it into trigonometry, and that person is rare. An artist with Blender gets there faster, so for decades code art wasn't worth the cost.
 
 Two things changed:
@@ -87,6 +89,8 @@ Two things changed:
 - **AI learned to write the math.**
 
 On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say "again," or "yes." The trigonometry is the AI's job now.
+
+AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that, and I use one for the players in another game. That still mails the sweater. For Plush Valley I wanted the pattern.
 
 ## What code can't draw
 
@@ -107,10 +111,6 @@ So for rich surfaces there are two old answers: paint them by hand, or describe 
 [Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle. A phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
 
 Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: [SuperSplat](https://superspl.at/) has a gallery of captured scenes you can orbit in your browser.
-
-You've probably seen 360° apartment tours and wondered if this is the same thing. A 360° tour is a photo wrapped around you like the inside of a snow globe. You can spin, but to move you have to jump to the next globe. A splat rebuilds the room's depth, so you can walk anywhere, crouch, and lean around the couch. Sway your head, and the couch slides in front of the window, the way it does in real life.
-
-![Left: a 360 tour, with fixed spots and dashed jumps between them. Right: a splat, with one smooth path winding through the same room.](../../assets/lab/tour-vs-splat.svg "A 360 tour jumps between spots. A splat lets you walk.")
 
 You don't even need the camera anymore. World Labs' [Marble](https://marble.worldlabs.ai/) generates splat worlds from a single photo or a sentence of text, and their open-source renderer [Spark](https://sparkjs.dev/) streams splat worlds of 100 million blobs in a browser.
 

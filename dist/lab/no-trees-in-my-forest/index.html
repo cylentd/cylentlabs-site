@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>There are no trees in my forest · cylent labs</title>
-<meta name="description" content="My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit.">
+<meta name="description" content="My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
 <link rel="canonical" href="https://www.cylentlabs.com/lab/no-trees-in-my-forest/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="cylent labs">
 <meta property="og:title" content="There are no trees in my forest · cylent labs">
-<meta property="og:description" content="My game has a forest, a river and a sky, and not a single 3D model file. How AI turned art into code, and where Gaussian splats fit.">
+<meta property="og:description" content="My game has a forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.">
 <meta property="og:url" content="https://www.cylentlabs.com/lab/no-trees-in-my-forest/">
 <meta property="og:image" content="https://www.cylentlabs.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -644,10 +644,12 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <h2 id="forty-years-old-and-suddenly-practical"><a class="note__anchor" href="#forty-years-old-and-suddenly-practical">Forty years old, and suddenly practical</a></h2>
 <p>Game developers have drawn with math since the early 1980s.</p>
 <p>In 1984, <a href="https://en.wikipedia.org/wiki/Elite_%28video_game%29" target="_blank" rel="noopener">Elite</a> generated eight galaxies of star systems on a computer with about 32 KB of memory, because there was no room to store them. Twenty years later a German demo group fit a whole 3D shooter, <a href="https://en.wikipedia.org/wiki/.kkrieger" target="_blank" rel="noopener">.kkrieger</a>, into 96 KB. Minecraft still grows its endless worlds from a single seed number.</p>
+<p>Big studios grow trees from rules too, with tools like SpeedTree. But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Shipping the rules and letting the player&#x27;s device run them is the part that stayed rare.</p>
 <p>So why isn&#x27;t every game made this way? Writing it is brutally hard. You need someone who can picture a tree and also translate it into trigonometry, and that person is rare. An artist with Blender gets there faster, so for decades code art wasn&#x27;t worth the cost.</p>
 <p>Two things changed:</p>
 <ul><li><strong>Phones got powerful enough</strong> to run this math smoothly, soft light and wind included, inside a web browser. Plush Valley runs on <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>, a free 3D library for the web.</li><li><strong>AI learned to write the math.</strong></li></ul>
 <p>On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say &quot;again,&quot; or &quot;yes.&quot; The trigonometry is the AI&#x27;s job now.</p>
+<p>AI can also skip the code and build the finished model from a single picture. Tools like Tripo do exactly that, and I use one for the players in another game. That still mails the sweater. For Plush Valley I wanted the pattern.</p>
 <h2 id="what-code-cant-draw"><a class="note__anchor" href="#what-code-cant-draw">What code can&#x27;t draw</a></h2>
 <p>Recipes are great at things that follow rules, like hills, trees, water and clouds. They&#x27;re terrible at anything specific. Try writing a formula for your grandmother&#x27;s face.</p>
 <p>I tried anyway. Plush Valley&#x27;s neighbors, Puff and Slime, started as paintings, and then I asked the AI to rebuild them in code.</p>
@@ -658,8 +660,6 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <h2 id="gaussian-splats-reality-rebuilt-from-fog"><a class="note__anchor" href="#gaussian-splats-reality-rebuilt-from-fog">Gaussian splats: reality, rebuilt from fog</a></h2>
 <p><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">Gaussian splatting</a>, introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle. A phone app like <a href="https://scaniverse.com/" target="_blank" rel="noopener">Scaniverse</a> can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.</p>
 <p>Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: <a href="https://superspl.at/" target="_blank" rel="noopener">SuperSplat</a> has a gallery of captured scenes you can orbit in your browser.</p>
-<p>You&#x27;ve probably seen 360° apartment tours and wondered if this is the same thing. A 360° tour is a photo wrapped around you like the inside of a snow globe. You can spin, but to move you have to jump to the next globe. A splat rebuilds the room&#x27;s depth, so you can walk anywhere, crouch, and lean around the couch. Sway your head, and the couch slides in front of the window, the way it does in real life.</p>
-<figure class="note__fig"><img src="../../assets/lab/tour-vs-splat.svg" alt="Left: a 360 tour, with fixed spots and dashed jumps between them. Right: a splat, with one smooth path winding through the same room." loading="lazy"><figcaption>A 360 tour jumps between spots. A splat lets you walk.</figcaption></figure>
 <p>You don&#x27;t even need the camera anymore. World Labs&#x27; <a href="https://marble.worldlabs.ai/" target="_blank" rel="noopener">Marble</a> generates splat worlds from a single photo or a sentence of text, and their open-source renderer <a href="https://sparkjs.dev/" target="_blank" rel="noopener">Spark</a> streams splat worlds of 100 million blobs in a browser.</p>
 <p>Splats have their own limits:</p>
 <ul><li><strong>Frozen lighting.</strong> The light is baked into the footage, so a splat won&#x27;t notice when my valley turns to night.</li><li><strong>Barely animate.</strong> A splat mostly sits still.</li><li><strong>No collisions.</strong> You can&#x27;t bump into one without adding invisible shapes in code.</li><li><strong>Heavy files.</strong> Millions of blobs take far more data to ship and stream than a few lines of math.</li><li><strong>Wrong mood.</strong> Next to soft, cushion-shaped trees, a photoreal mountain would look pasted in.</li></ul>
