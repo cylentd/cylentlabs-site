@@ -36,7 +36,7 @@ The graphics card can't tell the difference. By the time it draws, it gets the s
 
 Plush Valley grows every tree with the same four steps.
 
-![An animated tree: the trunk grows upward drifting slightly, forks twice, sprouts a soft puff at every branch tip, then sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
+![An animated tree: a ring of soft puffs appears first, then the trunk grows, then a bowed branch reaches into some of the puffs, then it is shaded and sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
 Each step is a small formula. The surprise is the order: the game grows the leaves before the branches.
 
