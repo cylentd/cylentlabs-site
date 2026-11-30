@@ -91,6 +91,9 @@
   /* the lab portal's zoom through the picture: slow start, fast finish, like stepping through (portal.js waits 900ms) */
   --t-enter: 600ms;
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* the screen the portal fades to: Plush Valley's loading-screen green (--loading-surface in loftio's loading.css),
+     so the game's first frame is the colour the reader is already looking at */
+  --portal-out: #16251f;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
   --field-count: 5200;
   --field-count-phone: 1500;
@@ -525,7 +528,12 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
   border: 0; border-radius: 0; transform-origin: var(--focus);
   transition: transform var(--t-slow) var(--ease-out), filter var(--t-slow) var(--ease-out);
 }
-.portal::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity var(--t-enter) var(--ease-in); }
+/* the whole screen, not just the picture, fades to the game's loading colour while the picture zooms.
+   z-index 20 sits over the header bar (10 in base.css) */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 20; background: var(--portal-out); opacity: 0; pointer-events: none;
+  transition: opacity var(--t-enter) var(--ease-in);
+}
 .portal__label {
   position: absolute; inset: auto 0 0; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 0.5em;
   min-height: 48px; padding: var(--space-3) var(--space-2) var(--space-2); font-weight: 600; text-align: center;
@@ -539,7 +547,7 @@ body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
 }
 .portal:focus-visible { outline: 2px solid var(--ember-soft); outline-offset: 3px; }
 .note__fig .portal.is-entering img { transform: scale(4); transition: transform var(--t-enter) var(--ease-in); }
-.portal.is-entering::after { opacity: 1; }
+body:has(.portal.is-entering)::after { opacity: 1; }
 .portal.is-entering .portal__label { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .note .cta, .note .cta::after, .note__fig .portal img, .portal__label::after { transition: none; }
