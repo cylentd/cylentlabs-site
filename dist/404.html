@@ -481,16 +481,55 @@ html { scroll-behavior: smooth; }
 </footer>
 <script>
 /* Plush Valley's oak recipe, shared by the lab note's tree, puffs and bow widgets. World units.
-   loftio tree-clay-data.mjs RECIPES.canopy, tree-facets-data.mjs FACET, tree-facets.mjs, world.js (height, leaf, girth). */
+   Sources, all in loftio game/prototypes/loft-world/src: world.js (the oak's height, leaf, girth),
+   tree-clay-data.mjs (RECIPES.canopy, PUFF_SHRINK, CLAY_CLUMP), tree-facets-data.mjs (FACET), tree-facets.mjs. */
 (function () {
   "use strict";
+  // world.js: makeTree({ archetype: 'canopy', height: 10.5, girth: 0.8, leaf: 2.6 })
+  const HEIGHT = 10.5;
+  const LEAF = 2.6;
+  const GIRTH = 0.8;
+  // tree-clay-data.mjs RECIPES.canopy: the ring of puffs
+  const RING = 1.2;
+  const RING_Y = 0.7;
+  const PUFF_R = 0.72;
+  const SQUASH = 0.85;
+  const TOP_Y = 0.86;
+  const TOP_R = 0.85;
+  const STAGGER = 0.07;
+  const INSET = 0.3;
+  const TRUNK_TOP = 0.55;
+  const BEND = 0.07;
+  // tree-facets-data.mjs FACET: trunk and branches
+  const TRUNK_FLARE = 1.5;
+  const TRUNK_TAPER = 0.55;
+  const SEGMENTS = 3;
+  const TIP_DEPTH = 0.3;
+  const BRANCH_START_RADIUS = 0.8;
+  const BRANCH_TAPER = 0.3;
+  const BRANCH_WOBBLE = 0.12;
+  const BRANCH_BOW = 0.1;
+  // tree-facets.mjs: trunkPath's lean curve and phase, layout wobbles, branchPath's swirl
+  const BEND_REACH = 0.9;
+  const TURN = 6;
+  const AZ_WOBBLE = 0.35;
+  const Y_WOBBLE = 0.06;
+  const TOP_OFFSET = 0.3;
+  const SIZE_WOBBLE = 0.3;
+  const SWIRL_STEP = 2.1;
+  const SWIRL_PULL = 0.3;
+  // tree-clay-data.mjs: CLAY_CLUMP.SIZE_VARIETY, PUFF_SHRINK
+  const SIZE_VARIETY = 0.2;
+  const PUFF_SHRINK = 0.9;
+
   window.LAB_OAK = {
-    HEIGHT: 10.5, LEAF: 2.6, GIRTH: 0.8,
-    RING: 1.2, RING_Y: 0.7, PUFF_R: 0.72, SQUASH: 0.85, TOP_Y: 0.86, TOP_R: 0.85, STAGGER: 0.07, INSET: 0.3,
-    TRUNK_TOP: 0.55, BEND: 0.07, TRUNK_FLARE: 1.5, TRUNK_TAPER: 0.55, BEND_REACH: 0.9, TURN: 6,
-    SEGMENTS: 3, TIP_DEPTH: 0.3, BRANCH_START_RADIUS: 0.8, BRANCH_TAPER: 0.3, BRANCH_WOBBLE: 0.12, BRANCH_BOW: 0.1,
-    AZ_WOBBLE: 0.35, Y_WOBBLE: 0.06, TOP_OFFSET: 0.3, SIZE_WOBBLE: 0.3, SIZE_VARIETY: 0.2, PUFF_SHRINK: 0.9,
-    SWIRL_STEP: 2.1, SWIRL_PULL: 0.3
+    HEIGHT: HEIGHT, LEAF: LEAF, GIRTH: GIRTH,
+    RING: RING, RING_Y: RING_Y, PUFF_R: PUFF_R, SQUASH: SQUASH, TOP_Y: TOP_Y, TOP_R: TOP_R, STAGGER: STAGGER, INSET: INSET,
+    TRUNK_TOP: TRUNK_TOP, BEND: BEND, TRUNK_FLARE: TRUNK_FLARE, TRUNK_TAPER: TRUNK_TAPER, BEND_REACH: BEND_REACH, TURN: TURN,
+    SEGMENTS: SEGMENTS, TIP_DEPTH: TIP_DEPTH, BRANCH_START_RADIUS: BRANCH_START_RADIUS, BRANCH_TAPER: BRANCH_TAPER,
+    BRANCH_WOBBLE: BRANCH_WOBBLE, BRANCH_BOW: BRANCH_BOW,
+    AZ_WOBBLE: AZ_WOBBLE, Y_WOBBLE: Y_WOBBLE, TOP_OFFSET: TOP_OFFSET, SIZE_WOBBLE: SIZE_WOBBLE,
+    SIZE_VARIETY: SIZE_VARIETY, PUFF_SHRINK: PUFF_SHRINK, SWIRL_STEP: SWIRL_STEP, SWIRL_PULL: SWIRL_PULL
   };
 })();
 
@@ -541,19 +580,19 @@ html { scroll-behavior: smooth; }
 (function () {
   "use strict";
   // the oak's recipe (oak.js)
-  var O = window.LAB_OAK;
-  var HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
-  var RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
-  var STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
-  var SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
-  var BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
-  var TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
-  var AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
-  var SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
+  const O = window.LAB_OAK;
+  const HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
+  const RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
+  const STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
+  const SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
+  const BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
+  const TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
+  const AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
+  const SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
   // the drawing: lab.py's 600 x 400 box, ground line near the bottom; 34 px to a world unit fits the tallest crown
-  var CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
-  var MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
-  var HALF = 0.5;
+  const CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
+  const MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
+  const HALF = 0.5;
 
   /* Deterministic numbers in [0, 1) from an integer seed: the game's seeded(), mulberry32. */
   function seeded(seed) {
@@ -630,7 +669,7 @@ html { scroll-behavior: smooth; }
 
   /* The whole tree for one seed: puffs, trunk, then `branchCount` branches. Pure: same arguments, same tree. */
   function grow(seed, branchCount, puffCount) {
-    var R = seeded(seed), crown = puffs(R, puffCount), t = trunk(R), from = t.pts[t.pts.length - 1];
+    const R = seeded(seed), crown = puffs(R, puffCount), t = trunk(R), from = t.pts[t.pts.length - 1];
     var r0 = t.rads[t.rads.length - 1] * BRANCH_START_RADIUS;
     var branches = anchors(crown, branchCount).map(function (ci, k) {
       return { pts: branch(R, from, crown[ci], k), r0: r0, puff: ci };
@@ -698,10 +737,10 @@ html { scroll-behavior: smooth; }
    (loftio tree-facets.mjs LAYOUTS.canopy). The game adds a seeded wobble to each; this shows the clean rule. */
 (function () {
   "use strict";
-  var O = window.LAB_OAK;
+  const O = window.LAB_OAK;
   // the drawing: centre of lab.py's 600 x 400 box; 34 px to a world unit fits the ring plus a full puff
-  var CX = 300, CY = 200, SCALE = 34;
-  var TRUNK_R = O.GIRTH * O.TRUNK_FLARE * O.TRUNK_TAPER; // the trunk's radius at its top, where it meets the crown
+  const CX = 300, CY = 200, SCALE = 34;
+  const TRUNK_R = O.GIRTH * O.TRUNK_FLARE * O.TRUNK_TAPER; // the trunk's radius at its top, where it meets the crown
 
   /* Puffs around the ring, in world units seen from above: x east, y south. */
   function place(count, pull) {
@@ -740,8 +779,13 @@ html { scroll-behavior: smooth; }
 (function () {
   "use strict";
   // the drawing: the trunk low left, the puff up right, in lab.py's 600 x 400 box
-  var FROM = [90, 330], TO = [500, 180], PUFF_R = 56, DOT = 6, BOX_BOTTOM = 400;
-  var TRUNK_W = 30, TRUNK_TOP_W = 18; // half-widths at the ground and at the branch, in px
+  const FROM = [90, 330]; // magic-ok: px in lab.py's 600 x 400 box, the branch's start low left
+  const TO = [500, 180]; // magic-ok: px, the branch's end up right, room above for a lift of 0.5
+  const PUFF_R = 56;
+  const DOT = 6;
+  const BOX_BOTTOM = 400;
+  const TRUNK_W = 30; // half-width at the ground, px
+  const TRUNK_TOP_W = 18; // half-width where the branch leaves, px
 
   /* Points along a straight branch `length` long: x along it, y the lift at that point. */
   function points(lift, segments, length) {
