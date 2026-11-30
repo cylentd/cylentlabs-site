@@ -52,7 +52,7 @@ The crown starts as a ring of soft puffs. Each puff gets an angle around the tru
 Each branch runs from the top of the trunk to one puff. A straight line would look like a coat rack, so the game lifts it with a sine curve. The sine is zero at both ends, so the branch stays attached to the trunk and the puff, and it peaks halfway, so the middle arches up:
 
 ::widget bow
-![One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch.](../../assets/lab/bow.svg "One branch. Dashed is straight; the curve is the formula.")
+![One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch.](../../assets/lab/bow.svg "One branch. Dashed is straight. The curve is the formula.")
 
 Put the two together and you have a tree. The game nudges every angle, distance and branch by a small random amount, and every one of those random choices comes from one seed number. Feed it a different seed and it grows a different tree:
 
@@ -69,17 +69,18 @@ If you want to see how far this goes, [The Book of Shaders](https://thebookofsha
 
 ## Forty years old, and suddenly practical
 
-I'd love to claim I invented this, but game developers have drawn with math since the early 1980s.
+Game developers have drawn with math since the early 1980s.
 
 In 1984, [Elite](https://en.wikipedia.org/wiki/Elite_%28video_game%29) generated eight galaxies of star systems on a computer with about 32 KB of memory, because there was no room to store them. Twenty years later a German demo group fit a whole 3D shooter, [.kkrieger](https://en.wikipedia.org/wiki/.kkrieger), into 96 KB. Minecraft still grows its endless worlds from a single seed number.
 
 So why isn't every game made this way? Writing it is brutally hard. You need someone who can picture a tree and also translate it into trigonometry, and that person is rare. An artist with Blender gets there faster, so for decades code art wasn't worth the cost.
 
-Two things changed. Phones got powerful enough to run this math smoothly, soft light and wind included, inside a web browser; Plush Valley runs on [three.js](https://threejs.org/), a free 3D library for the web. And AI learned to write the math.
+Two things changed:
+
+- **Phones got powerful enough** to run this math smoothly, soft light and wind included, inside a web browser. Plush Valley runs on [three.js](https://threejs.org/), a free 3D library for the web.
+- **AI learned to write the math.**
 
 On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say again, or yes. The trigonometry is the AI's job now.
-
-It isn't always quick. The first close-up cherry trees, in my notes from that day, looked "like spotted egg sacs". Two rounds of tweaking the shading barely helped, so the AI threw the blobs out and grew each tree from a branching skeleton with leaf cards at the tips. I never touched the math, but I did have to know when to stop polishing and start over.
 
 ## What code can't draw
 
@@ -97,7 +98,7 @@ So for rich surfaces there are two old answers: paint them by hand, or describe 
 
 ## Gaussian splats: reality, rebuilt from fog
 
-[Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle; a phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
+[Gaussian splatting](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), introduced by researchers at Inria in 2023, skips triangles entirely. You walk around a real object or room, filming it from every angle. A phone app like [Scaniverse](https://scaniverse.com/) can do the capture. Software then fills the space with millions of tiny, soft, see-through blobs of color, like puffs of spray paint hanging in the air, and nudges each puff until the cloud blends back into the footage from every camera angle.
 
 Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: [SuperSplat](https://superspl.at/) has a gallery of captured scenes you can orbit in your browser.
 
@@ -109,7 +110,12 @@ You don't even need the camera anymore. World Labs' [Marble](https://marble.worl
 
 ## The best worlds will use both
 
-Splats have their own limits. Their lighting is frozen into the footage, so a splat won't notice when my valley turns to night. They barely animate, you can't bump into one without adding invisible shapes in code, and the files are big.
+Splats have their own limits:
+
+- **Frozen lighting.** The light is baked into the footage, so a splat won't notice when my valley turns to night.
+- **Barely animate.** A splat mostly sits still.
+- **No collisions.** You can't bump into one without adding invisible shapes in code.
+- **Big files.**
 
 Code art has the opposite trade: it's tiny and alive and easy to change, but it looks stylized.
 
@@ -119,7 +125,13 @@ A world can layer the two, with a captured mountain range on the horizon, a writ
 
 If I try this in Plush Valley, night is the first problem I'll hit. Look at the café picture above and imagine a splat mountain behind it, still lit like noon on the right-hand side.
 
-So here's the split I'd bet on. Anything that has to move, change or follow the sun gets written, anything that only sits on the horizon looking real gets captured, and the characters you care about get painted by a person. My forest will stay a recipe.
+So here's the split I'd bet on:
+
+- **Written:** anything that has to move, change or follow the sun.
+- **Captured:** anything that only sits on the horizon looking real.
+- **Painted by a person:** the characters you care about.
+
+My forest will stay a recipe.
 
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp "The lantern grove at dusk. Also code.")
 
