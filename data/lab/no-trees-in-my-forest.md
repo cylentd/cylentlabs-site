@@ -77,7 +77,7 @@ I tried anyway. Plush Valley's neighbours, Puff and Slime, started as paintings,
 
 The shapes came out close. Puff is a cloud of lumps on two feet, and Slime is a blob with a wavy skirt. That's easy math, and a few more rounds of "match the painting" would close the gap.
 
-The surface is where code loses. The painted Puff has fur you could almost count, and the painted Slime glows where light passes through the jelly. Code can fake fur with noise and fake jelly with a cheap tint, but doing it for real costs more than a phone can spare. So the two main characters, Chomper and Sprout, are still painted by hand.
+The surface is where code loses. The painted Puff has fur you could almost count, and the painted Slime glows where light passes through the jelly. Code can fake fur with noise and fake jelly with a cheap tint, but doing it for real costs more than a phone can spare. That's why the game's main characters are still painted by hand.
 
 There's a newer technique that skips describing surfaces at all. It just captures them.
 
