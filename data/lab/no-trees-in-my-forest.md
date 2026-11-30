@@ -47,14 +47,14 @@ Each step is a small formula. The surprise is the order: the game grows the leav
 The crown starts as a ring of soft puffs. Each puff gets an angle around the trunk and a distance out from it. Every other puff moves 30% closer in, which turns a clean ring into a lumpy crown:
 
 ::widget puffs
-![Seen from above: nine puffs appear one by one around a ring, every odd one closer to the trunk.](../../assets/lab/puffs.svg "The crown from above. The odd puffs are the ones pulled in.")
+![Seen from above: nine puffs appear one by one around a ring, every odd one closer to the trunk.](../../assets/lab/puffs.svg)
 
 ### Then the branches
 
 Each branch runs from the top of the trunk to one puff. A straight line would look like a coat rack, so the game lifts it with a sine curve. The sine is zero at both ends, so the branch stays attached to the trunk and the puff, and it peaks halfway, so the middle arches up:
 
 ::widget bow
-![One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch.](../../assets/lab/bow.svg "One branch. Dashed is straight. The curve is the formula.")
+![One branch from the trunk to a puff, lifting from a straight dashed line into a gentle arch.](../../assets/lab/bow.svg)
 
 Put the two together and you have a tree. The game nudges every angle, distance and branch by a small random amount, and every one of those random choices comes from one seed number. Feed it a different seed and it grows a different tree:
 
