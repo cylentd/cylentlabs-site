@@ -12,7 +12,7 @@ Walk into [Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) a
 
 You won't find a single tree in the game's files. There's no model, no texture, nothing an artist sculpted. The game downloads a recipe instead, a few lines of math that describe what a tree is, and your phone grows the forest from it in the moment before you see it.
 
-The whole game, valley and sky and water included, is about 1.5 MB of code, roughly the size of one photo from your phone.
+The whole 3D world, valley and forest and sky and water, is about 1.5 MB of code, roughly the size of one photo from your phone.
 
 ## How 3D art usually gets made
 
@@ -42,6 +42,12 @@ Each step is a small formula. The roots show it best: one line pushes the trunk'
 
 ![A circle slowly bulging into a five-lobed shape and back.](../../assets/lab/roots.svg "Turn the 0.28 up from zero and a circle grows five roots.")
 
+Here is that line, lightly trimmed from the game:
+
+```
+radius * (1 + 0.28 * Math.sin(angle * 5))
+```
+
 Change the 5 to a 3 and every tree in the valley stands on three roots.
 
 The colour is a formula too. A shader, a tiny program on the graphics card, colours each pixel by how it faces the sun, so the valley relights itself as day turns to night.
@@ -68,6 +74,8 @@ Two things changed. Phones got powerful enough to run this math smoothly, soft l
 
 On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say again, or yes. The trigonometry is the AI's job now.
 
+It isn't always quick. The first close-up cherry trees, in my notes from that day, looked "like spotted egg sacs". Two rounds of tweaking the shading barely helped, so the AI threw the blobs out and grew each tree from a branching skeleton with leaf cards at the tips. I never touched the math, but I did have to know when to stop polishing and start over.
+
 ## What code can't draw
 
 Recipes are great at things that follow rules, like hills, trees, water and clouds. They're terrible at anything specific. Try writing a formula for your grandmother's face.
@@ -80,7 +88,7 @@ The shapes came out close. Puff is a cloud of lumps on two feet, and Slime is a 
 
 The surface is where code loses. The painted Puff has fur you could almost count, and the painted Slime glows where light passes through the jelly. Code can fake fur with noise and fake jelly with a cheap tint, but doing it for real costs more than a phone can spare. That's why the game's main characters are still painted by hand.
 
-There's a newer technique that skips describing surfaces at all. It just captures them.
+So for rich surfaces there are two old answers: paint them by hand, or describe them in code and pay for it on the graphics card. There's a newer one that does neither. It films the real thing and keeps the surface exactly as the camera saw it.
 
 ## Gaussian splats: reality, rebuilt from fog
 
@@ -105,6 +113,8 @@ A world can layer the two, with a captured mountain range on the horizon, a writ
 ![A scene in three layers: a foggy splat mountain range far away, code-art trees in the middle, a round plush character up close.](../../assets/lab/layers.svg "Far: captured. Middle: written. Near: painted or code-built.")
 
 If I try this in Plush Valley, night is the first problem I'll hit. Look at the café picture above and imagine a splat mountain behind it, still lit like noon on the right-hand side.
+
+So here's the split I'd bet on. Anything that has to move, change or follow the sun gets written, anything that only sits on the horizon looking real gets captured, and the characters you care about get painted by a person. My forest will stay a recipe.
 
 ### Sources
 
