@@ -125,7 +125,7 @@ def puffs_controls(copy):
     s = PUFFS_SLIDERS
     return widget_box(copy, "puffs", s, formula(
         f'angle = i / {lit("count", s["count"])} × 2π',
-        'distance = 1.2 × leaf',
+        'distance = 1.2 × puff',
         f'odd i: distance × (1 − {lit("pull", s["pull"])})'))
 
 

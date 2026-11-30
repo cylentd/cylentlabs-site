@@ -87,7 +87,7 @@ Two things changed:
 - **Phones got powerful enough** to run this math smoothly, soft light and wind included, inside a web browser. Plush Valley runs on [three.js](https://threejs.org/), a free 3D library for the web.
 - **AI learned to write the math.**
 
-On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say again, or yes. The trigonometry is the AI's job now.
+On Plush Valley I describe what I want, the AI writes the code, and I look at a screenshot and say "again," or "yes." The trigonometry is the AI's job now.
 
 ## What code can't draw
 
@@ -109,7 +109,7 @@ So for rich surfaces there are two old answers: paint them by hand, or describe 
 
 Up close, it dissolves into fuzz. Step back, and it looks like a photograph you can walk into. The quickest way to get it is to try one: [SuperSplat](https://superspl.at/) has a gallery of captured scenes you can orbit in your browser.
 
-You've probably seen 360° apartment tours and wondered if this is the same thing. A 360° tour is a photo wrapped around you like the inside of a snow globe. You can spin, but to move you have to jump to the next globe. A splat rebuilds the room's depth, so you can walk anywhere, crouch, and lean around the couch. Sway your head and the couch slides in front of the window, the way it does in real life.
+You've probably seen 360° apartment tours and wondered if this is the same thing. A 360° tour is a photo wrapped around you like the inside of a snow globe. You can spin, but to move you have to jump to the next globe. A splat rebuilds the room's depth, so you can walk anywhere, crouch, and lean around the couch. Sway your head, and the couch slides in front of the window, the way it does in real life.
 
 ![Left: a 360 tour, with fixed spots and dashed jumps between them. Right: a splat, with one smooth path winding through the same room.](../../assets/lab/tour-vs-splat.svg "A 360 tour jumps between spots. A splat lets you walk.")
 
@@ -126,6 +126,9 @@ Splats have their own limits:
 Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
 
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)
+
+No trees in the files. A whole forest on your screen.
+
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play)
 
 ### Sources
