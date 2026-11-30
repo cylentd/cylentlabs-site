@@ -3,10 +3,10 @@
    (loftio tree-facets.mjs LAYOUTS.canopy). The game adds a seeded wobble to each; this shows the clean rule. */
 (function () {
   "use strict";
-  var O = window.LAB_OAK;
+  const O = window.LAB_OAK;
   // the drawing: centre of lab.py's 600 x 400 box; 34 px to a world unit fits the ring plus a full puff
-  var CX = 300, CY = 200, SCALE = 34;
-  var TRUNK_R = O.GIRTH * O.TRUNK_FLARE * O.TRUNK_TAPER; // the trunk's radius at its top, where it meets the crown
+  const CX = 300, CY = 200, SCALE = 34;
+  const TRUNK_R = O.GIRTH * O.TRUNK_FLARE * O.TRUNK_TAPER; // the trunk's radius at its top, where it meets the crown
 
   /* Puffs around the ring, in world units seen from above: x east, y south. */
   function place(count, pull) {

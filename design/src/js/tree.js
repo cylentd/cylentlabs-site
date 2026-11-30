@@ -5,19 +5,19 @@
 (function () {
   "use strict";
   // the oak's recipe (oak.js)
-  var O = window.LAB_OAK;
-  var HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
-  var RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
-  var STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
-  var SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
-  var BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
-  var TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
-  var AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
-  var SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
+  const O = window.LAB_OAK;
+  const HEIGHT = O.HEIGHT, LEAF = O.LEAF, GIRTH = O.GIRTH;
+  const RING = O.RING, RING_Y = O.RING_Y, PUFF_R = O.PUFF_R, SQUASH = O.SQUASH, TOP_Y = O.TOP_Y, TOP_R = O.TOP_R;
+  const STAGGER = O.STAGGER, INSET = O.INSET, TRUNK_TOP = O.TRUNK_TOP, BEND = O.BEND;
+  const SEGMENTS = O.SEGMENTS, TIP_DEPTH = O.TIP_DEPTH, BRANCH_START_RADIUS = O.BRANCH_START_RADIUS;
+  const BRANCH_TAPER = O.BRANCH_TAPER, BRANCH_WOBBLE = O.BRANCH_WOBBLE, BRANCH_BOW = O.BRANCH_BOW;
+  const TRUNK_FLARE = O.TRUNK_FLARE, TRUNK_TAPER = O.TRUNK_TAPER, BEND_REACH = O.BEND_REACH, TURN = O.TURN;
+  const AZ_WOBBLE = O.AZ_WOBBLE, Y_WOBBLE = O.Y_WOBBLE, TOP_OFFSET = O.TOP_OFFSET, SIZE_WOBBLE = O.SIZE_WOBBLE;
+  const SIZE_VARIETY = O.SIZE_VARIETY, PUFF_SHRINK = O.PUFF_SHRINK, SWIRL_STEP = O.SWIRL_STEP, SWIRL_PULL = O.SWIRL_PULL;
   // the drawing: lab.py's 600 x 400 box, ground line near the bottom; 34 px to a world unit fits the tallest crown
-  var CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
-  var MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
-  var HALF = 0.5;
+  const CX = 300, GROUND = 388, GROUND_FROM = 40, SCALE = 34, TIP_DOT = 5;
+  const MAX_SEED = 999; // New seed picks 1 to 999: short enough to read, plenty of trees
+  const HALF = 0.5;
 
   /* Deterministic numbers in [0, 1) from an integer seed: the game's seeded(), mulberry32. */
   function seeded(seed) {
@@ -94,7 +94,7 @@
 
   /* The whole tree for one seed: puffs, trunk, then `branchCount` branches. Pure: same arguments, same tree. */
   function grow(seed, branchCount, puffCount) {
-    var R = seeded(seed), crown = puffs(R, puffCount), t = trunk(R), from = t.pts[t.pts.length - 1];
+    const R = seeded(seed), crown = puffs(R, puffCount), t = trunk(R), from = t.pts[t.pts.length - 1];
     var r0 = t.rads[t.rads.length - 1] * BRANCH_START_RADIUS;
     var branches = anchors(crown, branchCount).map(function (ci, k) {
       return { pts: branch(R, from, crown[ci], k), r0: r0, puff: ci };
