@@ -340,8 +340,7 @@ def test_lab_pages_build():
     posts = [older, lab.parse(POST, "a-note")]
     pages = build.build_lab(COPY, DATA, posts)
     assert set(pages) == {"lab/index.html", "lab/older/index.html", "lab/a-note/index.html"}
-    for html in pages.values():
-        assert "{{" not in html and 'href="/"' in html
+    assert all("{{" not in html and 'href="/"' in html for html in pages.values())
     idx = pages["lab/index.html"]
     assert idx.index("/lab/a-note/") < idx.index("/lab/older/")  # newest first
     assert '<h2 id="what-broke">' in pages["lab/a-note/index.html"]
@@ -370,10 +369,9 @@ def test_home_links_the_lab_twice():
 def test_fonts_are_self_hosted():
     page, _ = build.build()
     pages = [page] + list(build.build_lab(COPY, DATA, [lab.parse(POST, "a-note")]).values())
-    for html in pages:
-        assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html
-        for f in re.findall(r"/assets/fonts/([\w-]+\.woff2)", html):
-            assert (REPO / "design" / "src" / "assets" / "fonts" / f).is_file(), f
+    assert not any("fonts.googleapis.com" in html or "fonts.gstatic.com" in html for html in pages)
+    fonts = [f for html in pages for f in re.findall(r"/assets/fonts/([\w-]+\.woff2)", html)]
+    assert [f for f in fonts if not (REPO / "design" / "src" / "assets" / "fonts" / f).is_file()] == []
 
 
 # every page carries its own canonical URL and a preview card with an absolute image URL

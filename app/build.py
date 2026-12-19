@@ -106,11 +106,17 @@ def build():
     return render.fill(read(SRC / "shell.html"), values, raw=raw), drafts
 
 
+def copy_manifest(out):
+    """The web app manifest, at the dist root so the install prompt finds it at /manifest.webmanifest."""
+    shutil.copy(SRC / "manifest.webmanifest", out / "manifest.webmanifest")
+
+
 def main():
     page, drafts = build()
     out = REPO / "dist"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
+    copy_manifest(out)
     shutil.rmtree(out / "lab", ignore_errors=True)  # a removed note must not linger in dist
     copy = json.loads(read(SRC / "content.json"))
     for rel, html in build_lab(copy, json.loads(read(REPO / "data" / "projects.json")), load_posts()).items():

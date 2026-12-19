@@ -42,10 +42,12 @@ def test_chapter_without_a_link_says_in_design():
 
 
 def test_a_phone_per_clip_and_labels_when_several_links():
+    bad_chapters = []
     for p in DATA["projects"]:
         html = render.chapter(p, COPY["card"])
-        assert f'data-count="{len(p["clips"])}"' in html
-        assert html.count("btn--use") == len(p["use"])
+        if f'data-count="{len(p["clips"])}"' not in html or html.count("btn--use") != len(p["use"]):
+            bad_chapters.append(p["id"])
+    assert bad_chapters == []
     bad = copy.deepcopy(DATA)
     bad["projects"][0]["use"] = [{"href": "https://a.example"}, {"href": "https://b.example"}]
     with pytest.raises(ValueError):
@@ -74,16 +76,22 @@ def test_contract_rejects_unknown_project_id():
         checks.check_projects(bad)
 
 
+def file_problems(project_id, path, limit):
+    if not path.is_file():
+        return [f"{project_id}: {path.name} missing"]
+    if path.stat().st_size >= limit:
+        return [f"{project_id}: {path.name} over {limit // 1000} KB"]
+    return []
+
+
 def test_every_clip_file_exists_and_is_small():
+    problems = []
     for p in DATA["projects"]:
         for c in p["clips"]:
-            poster = SRC / c["poster"]
-            assert poster.is_file(), f"{p['id']}: {poster.name} missing"
-            assert poster.stat().st_size < 200_000, f"{p['id']}: {poster.name} over 200 KB"
+            problems += file_problems(p["id"], SRC / c["poster"], 200_000)
             if c.get("src"):
-                f = SRC / c["src"]
-                assert f.is_file(), f"{p['id']}: {f.name} missing"
-                assert f.stat().st_size < 900_000, f"{p['id']}: {f.name} over 900 KB"
+                problems += file_problems(p["id"], SRC / c["src"], 900_000)
+    assert problems == []
 
 
 def test_contract_rejects_non_https_use_link():
@@ -115,9 +123,8 @@ def test_no_colour_literals_outside_tokens():
 def test_every_project_has_a_shape_and_a_hue():
     js = (SRC / "js" / "shapes.js").read_text(encoding="utf-8")
     tokens = (SRC / "css" / "tokens.css").read_text(encoding="utf-8")
-    for pid in checks.SHAPE_IDS:
-        assert f"L.shapes.{pid}" in js
-        assert f"--hue-{pid}:" in tokens
+    unwired = [pid for pid in checks.SHAPE_IDS if f"L.shapes.{pid}" not in js or f"--hue-{pid}:" not in tokens]
+    assert unwired == []
     assert "L.shapes.hero" in (SRC / "js" / "helix.js").read_text(encoding="utf-8")
     order = re.search(r"L\.HUES = \[([^\]]+)\]", js).group(1)
     assert set(re.findall(r'"(\w+)"', order)) == checks.SHAPE_IDS
@@ -128,14 +135,16 @@ def test_built_page_landmarks():
     page, _ = build.build()
     assert page.count('class="chapter"') == len(DATA["projects"])
     assert page.count('data-stop="') == len(DATA["projects"]) + 1  # plus the hero
-    for p in DATA["projects"]:
-        assert f'href="#{p["id"]}"' in page  # the helix names jump to each chapter
-        assert f'data-for="{p["id"]}"' in page  # and the rail has a link to each
+    # the helix names jump to each chapter, and the rail has a link to each
+    unlinked = [p["id"] for p in DATA["projects"] if f'href="#{p["id"]}"' not in page or f'data-for="{p["id"]}"' not in page]
+    assert unlinked == []
     assert page.count('class="rail"') == 1
     assert 'id="field"' in page and 'class="slide' not in page  # the pathology hero was dropped
     assert "{{" not in page
-    for name in build.JS:
-        assert "</script>" not in (SRC / "js" / f"{name}.js").read_text(encoding="utf-8")
+
+
+def test_no_js_file_closes_its_script_tag_early():
+    assert [name for name in build.JS if "</script>" in (SRC / "js" / f"{name}.js").read_text(encoding="utf-8")] == []
 
 
 class Landmarks(HTMLParser):
@@ -170,11 +179,16 @@ def built_pages():
 
 # a header inside <main> is not a banner, a footer there not contentinfo
 def test_header_and_footer_sit_outside_main_on_every_page():
+    problems = []
     for name, page in built_pages().items():
         found = landmarks(page)
-        assert {t for t, _ in found} == {"header", "footer"}, name
-        assert not any(inside for _, inside in found), name
-        assert page.count("<main") == 1, name
+        if {t for t, _ in found} != {"header", "footer"}:
+            problems.append(f"{name}: landmarks {found}")
+        if any(inside for _, inside in found):
+            problems.append(f"{name}: a landmark sits inside main")
+        if page.count("<main") != 1:
+            problems.append(f"{name}: not exactly one main")
+    assert problems == []
 
 
 # WCAG 2.2.2: anything that loops gets a pause control
@@ -183,17 +197,16 @@ def test_every_clip_has_a_pause_control():
     figures = re.findall(r'<figure class="chapter__show">(.*?)</figure>', page)
     videos = [f for f in figures if "<video" in f]
     assert len(videos) == sum(1 for p in DATA["projects"] for c in p["clips"] if c.get("src"))
-    for f in videos:
-        assert 'class="chapter__pause" aria-pressed="false"' in f
-        assert f'aria-label="{COPY["card"]["pause"]}"' in f and " hidden>" in f  # demos.js unhides it unless reduced motion
+    assert all('class="chapter__pause" aria-pressed="false"' in f for f in videos)
+    # demos.js unhides the control unless reduced motion
+    assert all(f'aria-label="{COPY["card"]["pause"]}"' in f and " hidden>" in f for f in videos)
     assert all("chapter__pause" not in f for f in figures if "<video" not in f)
 
 
 # calm while scrolling: the timings are tokens, and the scripts read them rather than carrying their own numbers
 def test_scroll_calm_timings_are_tokens():
     tokens = (SRC / "css" / "tokens.css").read_text(encoding="utf-8")
-    for name in ("--t-chrome-back", "--t-clip-settle"):
-        assert re.search(rf"{name}:\s*\d+ms;", tokens), name
+    assert [name for name in ("--t-chrome-back", "--t-clip-settle") if not re.search(rf"{name}:\s*\d+ms;", tokens)] == []
     ratio = float(re.search(r"--clip-in-view:\s*([\d.]+);", tokens).group(1))
     assert 0.5 <= ratio <= 1
     assert '"--t-chrome-back"' in (SRC / "js" / "rail.js").read_text(encoding="utf-8")
@@ -256,7 +269,7 @@ def test_rail_precedes_the_chapters():
 def test_theme_color_comes_from_the_bg_token():
     tokens = (SRC / "css" / "tokens.css").read_text(encoding="utf-8")
     bg = re.search(r"--bg:\s*([^;]+);", tokens).group(1).strip()
-    for name, page in built_pages().items():
-        assert f'<meta name="theme-color" content="{bg}">' in page, name
-    for shell in ("shell.html", "lab.html"):
-        assert not LITERAL.search((SRC / shell).read_text(encoding="utf-8")), shell
+    unthemed = [name for name, page in built_pages().items() if f'<meta name="theme-color" content="{bg}">' not in page]
+    assert unthemed == []
+    literal = [shell for shell in ("shell.html", "lab.html") if LITERAL.search((SRC / shell).read_text(encoding="utf-8"))]
+    assert literal == []

@@ -281,11 +281,16 @@ def test_a_frame_draws_every_dot_once_in_buckets(stats):
 
 
 def test_dots_are_round_not_squares(stats, mouse):
+    problems = []
     for s in (stats, mouse):
         # one full circle per fill: a many-circle path rasterizes slowly (the idle frame rate halved, 2026-10-03)
-        assert s["squares"] == 0 and s["partial"] == 0, s
+        if not (s["squares"] == 0 and s["partial"] == 0):
+            problems.append(str(s))
         lo, hi = s["radii"]
-        assert 0.5 < lo and hi < 3.5, s  # px: dot sizes 2-3.2, depth scale 0.6-1.6, a little wider than the squares
+        # px: dot sizes 2-3.2, depth scale 0.6-1.6, a little wider than the squares
+        if not (0.5 < lo and hi < 3.5):
+            problems.append(str(s))
+    assert not problems, problems
 
 
 def test_a_frame_reads_no_tokens(stats):
