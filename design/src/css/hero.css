@@ -49,7 +49,7 @@
 .helix.is-placed .helix__names a.is-reading { z-index: 1; width: var(--bead-open); height: var(--bead-open); }
 .helix__names a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* the beads' two canvases (beads.js), behind the strand's dots and in front of them */
-.beads { position: absolute; z-index: 0; pointer-events: none; }
+.beads { position: absolute; z-index: 0; pointer-events: none; opacity: var(--strand, 1); } /* they fade while the strand's dust is making a game's picture (field.js) */
 body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-fast); }
 
 /* the open bead's name, once, large: under the helix, or beside it where there is room */

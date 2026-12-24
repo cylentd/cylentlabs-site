@@ -1,5 +1,5 @@
-"""The games stage: one picture, one card of words and one dot per game; games.js shows one game at a time. Pure."""
-from core.render import esc, hue
+"""The games stage: one big picture, one card of words and one small picture in the row per game; games.js shows one game at a time. Pure."""
+from core.render import esc, faces, hue
 
 
 def art(game_id):
@@ -27,7 +27,9 @@ def card(g, hub, copy):
 
 
 def dot(g):
-    return f'<button type="button" aria-pressed="false" {hue(g["id"])}><i></i><span>{esc(g["name"])}</span></button>'
+    """A game in the row under the stage: the picture its bead opens into, and its name."""
+    small = faces(esc(g["id"]))[1]
+    return f'<button type="button" aria-pressed="false" {hue(g["id"])}><img src="{small}" alt="" width="336" height="336"><span>{esc(g["name"])}</span></button>'
 
 
 def stage(data, copy):

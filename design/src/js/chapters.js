@@ -17,6 +17,7 @@ window.LAB = window.LAB || {};
   const END = 0.75; // of the screen, later than LINE: the last tool's shape is still leaving
   if (end) stops.push({ id: "foot", box: end, name: end, cue: end, line: END });
   const READ = 0.6; // the rail waits for a chapter's name to rise this far before it says that is the one being read
+  const games = document.querySelector(".games"); // read between the hero and the first chapter, but the strand stays the shape
   let active = -1, queued = false;
 
   const measure = (el) => { const r = el.getBoundingClientRect(); return { sx: r.left, sy: r.top + scrollY, sw: r.width, sh: r.height }; };
@@ -30,7 +31,8 @@ window.LAB = window.LAB || {};
       if (past(s.cue, s.line || LINE)) k = i;
       if (past(s.name, READ)) read = i;
     });
-    if (document.body.dataset.reading !== stops[read].id) document.body.dataset.reading = stops[read].id;
+    const at = !read && games && games.getBoundingClientRect().top < innerHeight * READ ? "games" : stops[read].id;
+    if (document.body.dataset.reading !== at) document.body.dataset.reading = at;
     if (k !== active || remeasure) {
       active = k;
       document.body.dataset.active = stops[k].id;

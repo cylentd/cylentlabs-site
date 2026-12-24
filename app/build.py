@@ -16,8 +16,8 @@ SRC = REPO / "design" / "src"
 CSS = ["fonts", "tokens", "base", "hero", "games", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
 LAB_JS = ["oak", "widget", "tree", "puffs", "bow", "compare", "portal", "embed"]  # the notes' widgets; each one does nothing on a page without its figure
-# order matters: shapes -> helix and words -> field, then beads -> wheel on the helix, morph -> games on the stage, and chapters last
-JS = ["shapes", "helix", "hole", "points", "field", "beads", "wheel", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
+# order matters: shapes -> helix and words -> field, then beads -> wheel on the helix, grain -> morph -> games on the stage, and chapters last
+JS = ["shapes", "helix", "hole", "points", "field", "beads", "wheel", "grain", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
 
 
 def read(p):
@@ -108,7 +108,7 @@ def build():
         names=render.names(play["games"], data["projects"], copy),
         stage=games.stage(play, copy["games"]),
         newest=lab.newest(posts, copy["lab"]),
-        rail=render.section_nav(data["projects"], copy["rail"]),
+        rail=render.section_nav(data["projects"], copy),
         contact_links=render.contact_links(data["contact"], copy["hero"], icons()),
         foot_links=render.foot_links(data["contact"], copy["hero"]),
     )

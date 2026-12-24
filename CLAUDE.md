@@ -1,6 +1,6 @@
 # Cylent Labs site: agent notes
 
-Portfolio at cylentlabs.com. One static page: a particle DNA helix in the hero with a bead for each game and tool, a full-screen stage that shows one game at a time (Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer, Black Ice), one chapter per tool (Team Watch, Flowstate, Restock Watch, Seat Scout) with a small particle motif, its phone clips and its links, then the newest lab note, then the footer, where the dots fall into a black hole that turns and tilts with the scroll. Picking a bead flies the helix's dots into that game's picture; scrolling hands them off to each chapter's motif. Seat Scout has a scene (`scene` in `data/projects.json`): its phone is a cinema screen and the dots are the seats around it.
+Portfolio at cylentlabs.com. One static page: a particle DNA helix in the hero with a bead for each game and tool, a stage that shows one game at a time over a row of all five small pictures and holds still for half a screen of scroll (Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer, Black Ice), one chapter per tool (Team Watch, Flowstate, Restock Watch, Seat Scout) with a small particle motif, its phone clips and its links, then the newest lab note, then the footer, where the dots fall into a black hole that turns and tilts with the scroll. Picking a bead flies the helix's dots into that game's picture, whose edges stay loose, drifting grains on a wide screen; scrolling on takes the picture apart and its dots go to the next chapter's motif, or back up to the helix, which is empty meanwhile: it is all one lot of dust. Scrolling hands the dots on from motif to motif. Seat Scout has a scene (`scene` in `data/projects.json`): its phone is a cinema screen and the dots are the seats around it.
 
 ## Commands
 
@@ -21,7 +21,7 @@ TDD is the default; standards live in the `testing` skill.
 | One test | `python -m pytest tests/test_helix.py::test_a_page_scroll_spins_nothing` |
 | One file | `python -m pytest tests/test_helix.py` |
 | While working | `python -m pytest -x` (stops at the first failure) |
-| Full suite | `python -m pytest` (289 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
+| Full suite | `python -m pytest` (327 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
 | Before land | `python $HOME/.agents/skills/testing/scripts/land_gate.py` |
 | Mutation score | `python $HOME/.agents/skills/testing/scripts/mutate.py` |
 
@@ -41,7 +41,7 @@ Vercel serves the committed `dist/` as a static site (framework Other, no build 
 |---|---|
 | Structure | `design/src/shell.html` |
 | Style | `design/src/css/` (`tokens.css` holds every colour, space, type, motion value) |
-| Behaviour | `design/src/js/` (one concern per file: `field.js` engine, `points.js` its drawing on the graphics chip, `helix.js` hero, `hole.js` the black hole in the footer, `beads.js` and `wheel.js` its beads, `games.js` and `morph.js` the games stage, `shapes.js` motifs) |
+| Behaviour | `design/src/js/` (one concern per file: `field.js` engine, `points.js` its drawing on the graphics chip, `helix.js` hero, `hole.js` the black hole in the footer, `beads.js` and `wheel.js` its beads, `games.js`, `morph.js` (the dots' flights) and `grain.js` (the picture's edge) the games stage, `shapes.js` motifs) |
 | Copy | `design/src/content.json` (every user-facing string, keyed) |
 | Data | `data/projects.json` (chapters, clips, links, headline numbers), `data/games.json` (games, links; `href: null` shows Coming soon) |
 

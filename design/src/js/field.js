@@ -184,6 +184,11 @@ window.LAB = window.LAB || {};
     for (let b = 0; b < NB; b++) { start[b + 1] += start[b]; at[b] = start[b]; }
     for (let i = 0; i < live; i++) order[at[key[i]]++] = i;
   }
+  // how much of the shape is here: the rest of its dust is off making a game's picture (morph.js). The dots go one by one,
+  // in no order: each shrinks away in its own quarter of the time
+  const TURNS = 4;
+  let here = 1;
+  const left = (i) => Math.min(1, Math.max(0, here * TURNS - (TURNS - 1) * wob[i] / (2 * Math.PI)));
   const PARALLAX = 14; // px the field shifts as the mouse crosses the screen
   function render() {
     pen.begin(P.w, P.h, view.dpr);
@@ -195,8 +200,9 @@ window.LAB = window.LAB || {};
       const a = (b >> 2) & 1, l = b & 3, r0 = (l === 3 ? dotLit : dot) * ROUND, so = a ? 0 : view.so; // a = 1: dust, fainter
       pen.style(CLS[b >> 3], (a ? LEVEL[l] * DUST : LEVEL[l] + (DEEP[l] - LEVEL[l]) * grain) * view.intro); // magic-ok: 8 buckets a class, as sort() keys them
       for (let j = start[b]; j < e; j++) {
-        const i = order[j];
-        pen.dot(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i] * (i < BASE ? 1 : grain));
+        const i = order[j], k = a || here === 1 ? 1 : left(i);
+        if (!k) continue;
+        pen.dot(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i] * (i < BASE ? 1 : grain) * k);
       }
     }
     pen.end();
@@ -320,9 +326,11 @@ window.LAB = window.LAB || {};
     setStop(id, g, so) { const handoff = id !== stopId; stopId = id; if (g) geo = g; build(so, handoff); if (reduce) { snap(); render(); } },
     // scroll the shape with its stage; a still field runs no frames, so it draws the one it needs
     setOffset(v) { if (v === view.so) return; view.so = v; if (reduce) render(); else wake(); },
+    // 1: the shape is whole; 0: all of its dust is elsewhere, and the strand's beads have faded with it
+    veil(v) { if (v === here) return; here = v; document.body.style.setProperty("--strand", v); wake(); },
     POUR, // seconds the hero takes to draw itself on load; wheel.js brings its beads in with it
-    // the dots as they stand, for morph.js: page positions (dust: screen), colour class, whether dust, each class's colour
-    dots: () => ({ x: x.subarray(0, live), y, cls: P.cls, amb: P.amb, rgb: CLS }),
+    // the dots as they stand, for morph.js: page positions (dust: screen) and where they are heading, colour class, whether dust, each class's colour
+    dots: () => ({ x: x.subarray(0, live), y, tx: P.tx, ty: P.ty, cls: P.cls, amb: P.amb, rgb: CLS }),
     wakeCount: () => wakes.length, // for tests
     bowRadius: () => (bow.on ? bow.R : 0), // for tests
     distances(px, py, ids) { // for tests: each listed dot's screen distance from a point, or every dot's if no list

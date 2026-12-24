@@ -1,11 +1,15 @@
 /* The games stage: one game at a time, its picture, its words and its links. Pick with its bead on the hero's strand (the
-   page moves down to it), its dot under the words, a swipe, or the arrow keys on the dots. Each picture is built from the
-   last one's dots by morph.js, or simply fades in where there is no morph. */
+   page moves down to it), its small picture in the row under the words, a swipe, or the arrow keys on the row. Each picture is built from the
+   last one's dots by morph.js, or simply fades in where there is no morph. Scrolling away takes it
+   apart again: its dots go on to the next section, or back up to the strand. */
 (() => {
   const L = window.LAB, box = document.querySelector(".games");
   if (!box) return;
   const SWIPE = 40; // px of sideways travel that counts as a swipe, if it is also more than the travel up or down
   const SEEN = 0.5; // how much of the stage is on screen when the first picture forms and the strand's big name steps aside
+  // screens the page has moved from where the stage holds still: where the picture starts to come apart, and where it has gone.
+  // Below, it starts a little before the stage lets go, so the dots set off while the picture is still in full view
+  const LEAVE = { up: [0.15, 0.7], down: [-0.12, 0.5] };
   const KEYS = { ArrowRight: 1, ArrowLeft: -1 };
   const stage = box.querySelector(".games__stage"), dots = [...box.querySelectorAll(".games__dots button")];
   const arts = [...box.querySelectorAll(".games__art")], cards = [...box.querySelectorAll(".games__card")];
@@ -18,10 +22,10 @@
     on = (k + dots.length) % dots.length;
     mark();
     if (on === shown) return;
-    const mine = shown = on, show = () => { if (shown === mine) only(arts, mine); };
-    if (!L.morph) { show(); return; }
+    const mine = shown = on, show = (up = true) => { if (shown === mine) only(arts, up ? mine : -1); };
+    if (!L.morph) { show(true); return; }
     only(arts, -1);
-    L.morph.play(arts[mine].querySelector("img"), arts[mine], show, L.hue(names[mine].dataset.bead));
+    L.morph.play(arts[mine].querySelector("img"), arts[mine], show, L.hue(names[mine].dataset.bead), dots[mine].querySelector("img"));
   }
 
   names.forEach((a, i) => a.addEventListener("click", (e) => {
@@ -46,4 +50,14 @@
     document.body.classList.toggle("is-playing", e.isIntersecting); // hero.css: over the picture, the strand's name would read as this game's
     if (e.isIntersecting && shown < 0) pick(on);
   }, { threshold: SEEN }).observe(stage);
+
+  const next = document.querySelector(".chapter"), motif = next && next.querySelector(".chapter__motif");
+  function leave() {
+    const r = box.getBoundingClientRect(), pin = parseFloat(getComputedStyle(stage).top), below = pin + stage.offsetHeight - r.bottom; // px past the hold
+    const side = r.top > pin ? "up" : "down", [start, end] = LEAVE[side], far = (side === "up" ? r.top - pin : below) / innerHeight;
+    // the next tool's shape, where it will be once the stage has let go
+    const place = () => { const m = motif.getBoundingClientRect(); return { left: m.left, top: m.top + Math.min(0, below), width: m.width, height: m.height, cls: L.hue(next.dataset.stop) }; };
+    L.morph.leave(side, Math.min(1, Math.max(0, (far - start) / (end - start))), side === "down" && motif ? place : null);
+  }
+  if (L.morph) { addEventListener("scroll", leave, { passive: true }); addEventListener("resize", leave); leave(); }
 })();

@@ -97,11 +97,13 @@ def names(games, projects, copy):
 
 
 def section_nav(projects, copy):
-    """The chapter rail, shown once the hero scrolls away: a list on the left of a wide screen, a pill that opens the
-    same list on a phone. rail.js marks the chapter being read; the pill names it."""
-    items = "".join(
-        f'<li><a href="#{esc(p["id"])}" data-for="{esc(p["id"])}" {hue(p["id"])}>{esc(p["name"])}</a></li>' for p in projects
-    )
+    """The rail, shown once the hero scrolls away: a list on the left of a wide screen, a pill that opens the same list on a
+    phone. The games come first, as one entry, then each project. rail.js marks the one being read; the pill names it.
+    `copy` is all of content.json."""
+    entry = '<li><a href="#{0}" data-for="{0}" {1}>{2}</a></li>'.format
+    items = entry("games", 'style="--hue: var(--ember)"', esc(copy["games"]["label"]))
+    items += "".join(entry(esc(p["id"]), hue(p["id"]), esc(p["name"])) for p in projects)
+    copy = copy["rail"]
     return (
         f'<nav class="rail" aria-label="{esc(copy["label"])}">'
         f'<button type="button" class="rail__pill" aria-expanded="false" aria-controls="rail-list">'

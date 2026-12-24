@@ -13,7 +13,7 @@ arts.forEach((a) => { a.img = el("img"); a.querySelector = () => a.img; });
 Object.assign(page, { ".games": box, ".games__stage": stage, '.helix__names a[href="#games"]': names, ".games__art": arts, ".games__card": cards, ".games__dots button": dots });
 let seen; global.IntersectionObserver = class { constructor(f) { seen = f; } observe() {} disconnect() {} };
 const flights = [];
-if (mode === "flight") L.morph = { play: (img, frame, done, cls) => flights.push({ img, done, cls }) };
+if (mode === "flight") L.morph = { play: (img, frame, done, cls, small) => flights.push({ img, done, cls, small }), leave() {} };
 load("games");
 
 const lit = (list) => ids.filter((_, i) => list[i].classList.contains("is-on"));
@@ -28,7 +28,8 @@ const out = { ids, load: now(), early: flights.length };
 if (mode === "flight") {
   seen([{ isIntersecting: true }]); out.scrolledIn = { flew: flights.length, art: lit(arts) };
   flights[0].done(); out.landed = lit(arts);
-  dots[1].fire("click"); out.second = { card: lit(cards), art: lit(arts), hue: flights[1].cls === L.hue(ids[1]) };
+  dots.forEach((b) => { b.img = el("img"); b.querySelector = () => b.img; });
+  dots[1].fire("click"); out.fromRow = flights[1].small === dots[1].img; out.second = { card: lit(cards), art: lit(arts), hue: flights[1].cls === L.hue(ids[1]) };
   dots[1].fire("click"); out.again = flights.length;
   dots[2].fire("click"); flights[1].done(); out.stale = lit(arts); flights[2].done(); out.last = lit(arts);
 } else {
@@ -103,6 +104,10 @@ def test_the_picture_waits_for_the_dots_to_land(flight):
 
 def test_the_dots_leave_from_the_picked_games_own_rungs(flight):
     assert flight["second"] == {"card": [flight["ids"][1]], "art": [], "hue": True}
+
+
+def test_the_flight_is_told_which_small_picture_was_picked(flight):
+    assert flight["fromRow"]
 
 
 def test_a_flight_overtaken_by_a_newer_pick_shows_nothing(flight):

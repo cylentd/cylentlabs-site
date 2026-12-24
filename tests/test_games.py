@@ -90,6 +90,12 @@ def test_each_game_gets_a_picture_a_card_and_a_dot():
     assert f'src="{games.art("one")}"' in html and "--focus: 50% 12%" in html
 
 
+def test_the_row_shows_every_games_small_picture_and_name():
+    row = stage(OUT, SOON).split('class="games__dots"')[1]
+    assert re.findall(r'<img src="([^"]+)" alt=""', row) == [render.faces("one")[1], render.faces("two")[1]]
+    assert re.findall(r"<span>([^<]+)</span>", row) == ["One &amp; Only", "Two"]
+
+
 def test_a_released_game_plays_in_a_new_tab():
     html = stage(OUT)
     assert f'<a class="btn btn--use" href="https://one.example/" target="_blank" rel="noopener" aria-label="{COPY["games"]["play"]} One &amp; Only">' in html

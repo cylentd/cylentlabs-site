@@ -58,11 +58,32 @@
   /* a bead on the helix, resting and open */
   --bead-rest: 30px;
   --bead-open: 62px;
-  /* the games stage: the room under a game's words for the row of dots; on a tall screen, the room under its picture for
-     the words, and how far the words reach up over the picture's faded edge */
-  --games-lift: 72px;
-  --games-words: 210px;
+  /* the games stage: the room under a game's words for the row of small pictures; on a tall screen, the room under its
+     picture for the words and the row, how far the words reach up over the picture's faded edge, and the room kept under
+     the row for the phone's corner buttons */
+  --games-lift: 104px;
+  --games-night: 15%; /* how far down the picture the night behind the words begins */
+  --games-words: 290px;
+  --games-foot: 76px;
   --games-overlap: 48px;
+  --games-hold: 50svh; /* how much scrolling the stage holds still for */
+  /* a wide screen's picture has a frame of its own: the room over it, the room under it for the words and the row, the
+     room beside it for the side list, and its widest and squarest */
+  --games-pad: 8px;
+  --games-under: 322px;
+  --games-pad-short: 0px;
+  --games-under-short: 254px;
+  --games-side: 170px;
+  --games-max: 1040px;
+  --games-shape: 16 / 9;
+  --games-squarest: 3 / 2;
+  --corner-menu: 140px; /* the room a small phone on its side keeps beside the row for the menu and the to-top button */
+  --corner-top: 72px;
+  --thumb-w-wide: 132px; /* a small picture in the row, on a wide screen, a middling one and a short one; a tall screen shares its width out */
+  --thumb-w-mid: 96px;
+  --thumb-w-short: 76px;
+  --thumb-rest: 0.72; /* how bright the ones not picked are */
+  --rail-solid: 92%; /* the side list's panel over a game: its dim names still read at 4.5:1 on the brightest picture */
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
