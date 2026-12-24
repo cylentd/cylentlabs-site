@@ -123,11 +123,16 @@
 .foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
 .foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
-/* the front page's ending: no panel and no rule, the dust runs on, and it gathers into the goodbye (words.js) */
-.foot--dust { padding-block: var(--space-5) var(--space-2); background: none; border: 0; }
-.foot--dust .foot__bye { max-width: var(--bar-max); margin: 0 auto; padding: 0 0 var(--space-5); font-size: var(--bye); line-height: 1; text-wrap: balance; }
-.has-ink .foot__bye { color: transparent; }
-.has-ink .foot__bye::selection { color: var(--bg); }
+/* the front page's ending: no panel and no rule, the dust runs on and falls into a black hole (hole.js, which sets --hole,
+   its radius), with the goodbye under it. The glow is soft on its inner edge too, so it never looks cut out while scrolling */
+.foot--dust { padding-top: 0; overflow-x: clip; background: none; border: 0; }
+.foot--dust .foot__bye { padding-top: 0; }
+.foot__sky {
+  --hole: 0px;
+  height: var(--sky-h); margin-inline: calc(-1 * var(--gutter)); pointer-events: none;
+  background: radial-gradient(circle at 50% 52%, transparent calc(var(--hole) * 0.85), color-mix(in srgb, var(--ember-soft) var(--sky-glow), transparent) calc(var(--hole) * 1.1),
+    color-mix(in srgb, var(--ember) var(--sky-glow-far), transparent) calc(var(--hole) * 1.6), transparent calc(var(--hole) * 2.2));
+}
 .foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }

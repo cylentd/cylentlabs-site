@@ -31,7 +31,6 @@
   --step-1: 1.125rem;
   --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
-  --bye: min(20vw, 7.5rem); /* the goodbye the dust writes: two lines on a phone, one on a wide screen */
 
   /* space */
   --gutter: 16px;
@@ -53,6 +52,9 @@
   --house-glow-w: min(130vw, 860px); /* the screen's light on them: how wide, how far below the phone, how strong */
   --house-glow-drop: 34%;
   --house-glow: 16%;
+  --sky-h: clamp(320px, 64svh, 620px); /* the black hole's room at the end, and how strong the glow round it is, near and far */
+  --sky-glow: 15%;
+  --sky-glow-far: 5%;
   /* a bead on the helix, resting and open */
   --bead-rest: 30px;
   --bead-open: 62px;
@@ -137,7 +139,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --bye: min(9.4vw, 8.5rem); --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back

@@ -74,7 +74,6 @@
   --step-1: 1.125rem;
   --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
-  --bye: min(20vw, 7.5rem); /* the goodbye the dust writes: two lines on a phone, one on a wide screen */
 
   /* space */
   --gutter: 16px;
@@ -96,6 +95,9 @@
   --house-glow-w: min(130vw, 860px); /* the screen's light on them: how wide, how far below the phone, how strong */
   --house-glow-drop: 34%;
   --house-glow: 16%;
+  --sky-h: clamp(320px, 64svh, 620px); /* the black hole's room at the end, and how strong the glow round it is, near and far */
+  --sky-glow: 15%;
+  --sky-glow-far: 5%;
   /* a bead on the helix, resting and open */
   --bead-rest: 30px;
   --bead-open: 62px;
@@ -180,7 +182,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --bye: min(9.4vw, 8.5rem); --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -503,11 +505,16 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
 .foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
 .foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
-/* the front page's ending: no panel and no rule, the dust runs on, and it gathers into the goodbye (words.js) */
-.foot--dust { padding-block: var(--space-5) var(--space-2); background: none; border: 0; }
-.foot--dust .foot__bye { max-width: var(--bar-max); margin: 0 auto; padding: 0 0 var(--space-5); font-size: var(--bye); line-height: 1; text-wrap: balance; }
-.has-ink .foot__bye { color: transparent; }
-.has-ink .foot__bye::selection { color: var(--bg); }
+/* the front page's ending: no panel and no rule, the dust runs on and falls into a black hole (hole.js, which sets --hole,
+   its radius), with the goodbye under it. The glow is soft on its inner edge too, so it never looks cut out while scrolling */
+.foot--dust { padding-top: 0; overflow-x: clip; background: none; border: 0; }
+.foot--dust .foot__bye { padding-top: 0; }
+.foot__sky {
+  --hole: 0px;
+  height: var(--sky-h); margin-inline: calc(-1 * var(--gutter)); pointer-events: none;
+  background: radial-gradient(circle at 50% 52%, transparent calc(var(--hole) * 0.85), color-mix(in srgb, var(--ember-soft) var(--sky-glow), transparent) calc(var(--hole) * 1.1),
+    color-mix(in srgb, var(--ember) var(--sky-glow-far), transparent) calc(var(--hole) * 1.6), transparent calc(var(--hole) * 2.2));
+}
 .foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }
@@ -911,6 +918,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <section class="notes" aria-labelledby="notes-h"><h2 id="notes-h">Newest lab note</h2><a class="notes__card" href="/lab/no-trees-in-my-forest/"><img src="assets/lab/lantern-grove.webp" alt="" loading="lazy"><span class="notes__words"><strong>There are no trees in my forest</strong><span>A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.</span><span class="lab__when"><time datetime="2026-11-29">Nov 29, 2026</time> · 7 min read</span></span></a><a class="btn" href="/lab/">All lab notes</a></section>
 </main>
 <footer class="foot foot--dust">
+  <div class="foot__sky" aria-hidden="true"></div>
   <p class="foot__bye">thanks for stopping by.</p>
   <div class="foot__row">
     <a class="foot__mark" href="#top">cylent labs</a>
@@ -1404,79 +1412,110 @@ window.LAB = window.LAB || {};
   stage.addEventListener("pointercancel", L.helix.release);
 })();
 
-/* The ending: the stardust gathers and writes the goodbye. The words stay on the page as real text, for screen readers
-   and for selecting, but clear: the grains sit exactly on their letters, wherever the browser wraps them. A swipe or the
-   mouse scatters them and they come back, as everywhere in the field. */
+/* The ending: the stardust falls into a black hole. A thin disc turns around it, the inside faster than the edge; light from
+   the disc's far side bends up over the hole, and a fainter copy under it. It answers the scroll: seen from above as it
+   comes up the screen and edge on once it is level with your eye, turned on or back by the scrolling itself, and the
+   background dust bends round it as it passes. Lengths are in the hole's own radii unless they say px. */
 window.LAB = window.LAB || {};
 (() => {
-  const L = window.LAB, el = document.querySelector(".foot__bye");
-  if (!el || !L.shapes || !document.getElementById("field")) return;
-  const SEED = 29, DUST = 0.16; // of the page's own dots, the share left as background dust, as in the hero
-  const FINE = 2, INKED = 128; // samples to a px of the letters; the alpha that counts as ink
-  const LOOSE = 0.05, DRIFT = 26; // the share of grains that hang off the letters, and how far, px
-  const GRAIN = [0.5, 0.8]; // dot scales, smallest and largest
-  const BLEND = 0.09; // of the width: how far two neighbouring colours mix
-  const WRITE = 1.1, NIB = 0.05; // in the field's seconds: the time to write the line; how much of it a grain takes to appear
-  const AWAY = 0.5; // s without a step means the page was elsewhere, so it is written afresh
-  const SHINE = 6, BEAM = 0.05; // s between two glints crossing the words; a glint's half-width, of the line
-  const TAU = Math.PI * 2;
+  const L = window.LAB, sky = document.querySelector(".foot__sky");
+  if (!sky || !L.shapes) return;
+  const TAU = Math.PI * 2, SEED = 29, DUST = 0.16; // DUST: of the page's own dots, the share left as background dust, as in the hero
+  const WIDE = 0.1, WIDE_PHONE = 0.155, TALL = 0.217, MIDDLE = 0.52; // the hole's radius, of its box's width, and at most of its height; its middle, down the box
+  const INNER = 1.4, OUTER = 5.2, CROWD = 2.1; // the disc's edges, and how strongly its grains crowd to the inner one
+  const RING = 1.03, RING_WIDE = 0.035, THICK = 0.012; // the thin ring of light at the hole's edge, its spread, and the disc's
+  // what each grain is: the disc; the ring; the copy underneath; or extra light on the arch, kept close in
+  const DISC = 0, EDGE = 1, UNDER = 2, ARCH = 3;
+  const EDGES = 0.07, UNDERS = 0.14, ARCHES = 0.42, CLOSE = 0.34; // running shares of the grains, in that order; how far out the arch's reach
+  const BEND = 0.72, BEND_DUST = 1.25; // how hard light from behind is bent; the ring the background dust is pushed out to
+  const LEVEL = 0.1, ABOVE = 0.5, EYE = 0.5; // how open the disc looks edge on and from above; where on the screen it is edge on
+  const LEAN = -0.14, LEAN_MORE = -0.16; // rad: the disc's lean, and what being seen from above adds
+  const SPEED = 0.95, STIR = 0.0012, STIR_MAX = 60; // rad a field second at the inner edge; rad a px scrolled, and the most px one frame counts
+  const LIGHT = 4.7, FRONT = 0.8; // radii a field second the light spreads out on arrival; how soft its front is
+  const AWAY = 0.5, STEP_MAX = 0.05; // s without a step means the page was elsewhere, so it lights up afresh; the longest step in s
+  const GRAIN = 0.62, GRAIN_PHONE = 0.5, VARY = [0.65, 0.5], SHRINK = 0.35; // dot scales: a grain, how they vary, how much finer at the outer edge
+  const BEAM = 0.5, BEAM_RING = 0.2, HOT = 1.25, COOLS = 0.62; // the side turning toward you is brighter; brightness at the inner edge, and what it loses by the outer
+  const SIZE = [0.45, 0.6, 1.35], LEVELS = [0.62, 1.05]; // a grain's size by brightness: least, gain, most; where it steps up a level
+  const HIDE = 0.25, FADE = 2.5, FAINT = 0.7; // bent light is hidden this near the disc's ends, and how fast it fades in from there; the copy's strength
+  const WHITE = 0.16, GOLD = 0.5, MIX = 0.12, SOME = 0.55, MOST = 0.7; // of the way out: white-hot, then gold, then ember, blended
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let along = null, size = null, dust = [0, 0], born = 0, last = -Infinity; // along: each grain's place on its line, 0 to 1
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let kind, rad, ang, rate, lift, size, homeX, homeY, dust = [0, 0], r = 0, x = 0, y = 0; // the hole on the page, px
+  let turn = 0, born = 0, last = -Infinity, seen = 0, lean = LEAN;
+  L.hole = { at: () => ({ x, y, r, lean }) }; // read-only, for tests and the browser checks
 
-  // where the letters have ink: [x, y] in px from the words' own corner, and how far along its line each one is
-  L.ink = () => {
-    const css = getComputedStyle(el), box = el.getBoundingClientRect(), text = el.firstChild, range = document.createRange();
-    const cv = document.createElement("canvas"), pen = cv.getContext("2d", { willReadFrequently: true });
-    const PAD = DRIFT; // an italic leans out of its box
-    cv.width = Math.ceil((box.width + PAD * 2) * FINE); cv.height = Math.ceil((box.height + PAD * 2) * FINE);
-    pen.scale(FINE, FINE); pen.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`; pen.textBaseline = "alphabetic";
-    const up = pen.measureText("x"), rise = up.fontBoundingBoxAscent, high = rise + up.fontBoundingBoxDescent;
-    let left = Infinity, right = -Infinity;
-    for (const m of text.data.matchAll(/\S+/g)) {
-      range.setStart(text, m.index); range.setEnd(text, m.index + m[0].length);
-      const r = range.getBoundingClientRect(), x = r.left - box.left;
-      pen.fillText(m[0], x + PAD, r.top - box.top + PAD + (r.height - high) / 2 + rise);
-      left = Math.min(left, x); right = Math.max(right, x + r.width);
-    }
-    const px = pen.getImageData(0, 0, cv.width, cv.height).data, out = [];
-    for (let i = 3, k = 0; i < px.length; i += 4, k++) { // magic-ok: rgba, alpha last
-      if (px[i] < INKED) continue;
-      const x = (k % cv.width) / FINE - PAD;
-      out.push({ x, y: Math.floor(k / cv.width) / FINE - PAD, at: Math.max(0, Math.min(1, (x - left) / (right - left))) });
-    }
-    return out;
-  };
+  function lay(P, c, rnd, i) {
+    const bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(rnd() * TAU);
+    const share = rnd(), out = Math.pow(rnd(), CROWD), heat = out + bell() * MIX;
+    L.claim(P, i);
+    kind[i] = share < EDGES ? EDGE : share < UNDERS ? UNDER : share < ARCHES ? ARCH : DISC;
+    rad[i] = kind[i] === EDGE ? RING + Math.abs(bell()) * RING_WIDE : INNER + (OUTER - INNER) * out * (kind[i] === ARCH ? CLOSE : 1);
+    rate[i] = Math.pow(INNER / rad[i], 3 / 2); // magic-ok: Kepler: the further out, the slower round
+    ang[i] = rnd() * TAU; lift[i] = bell() * THICK * (1 + out * 2);
+    const gold = L.hue("tcg");
+    P.cls[i] = kind[i] === EDGE || heat < WHITE ? 0 : heat < GOLD ? (rnd() < SOME ? gold : 0) : rnd() < MOST ? L.hue("gridblaze") : gold;
+    size[i] = (c.small ? GRAIN_PHONE : GRAIN) * (VARY[0] + VARY[1] * rnd()) * (1 - SHRINK * out);
+    P.ord[i] = rnd(); P.fast[i] = kind[i] >= UNDER ? 1 : 0; // quick, so a jump back is over before it shows
+  }
+
+  // grain i, in radii from the hole's middle before the disc leans, and how strongly it shows
+  const spot = { u: 0, v: 0, show: 1, side: 0 };
+  function place(i, open) {
+    const far = rad[i], bent = kind[i] >= UNDER, round = ang[i] + turn * rate[i];
+    // the arch and the copy stay behind the hole: at one end of the half turn they jump back, unseen, to the other
+    const th = bent ? Math.PI + round - Math.floor(round / Math.PI) * Math.PI : round, u = far * Math.cos(th), deep = far * Math.sin(th); // deep: toward you
+    spot.side = Math.cos(th); spot.show = 1; spot.u = u;
+    if (kind[i] === EDGE) { spot.v = deep; return; }
+    spot.v = deep * open + lift[i] * far;
+    if (deep >= 0) return;
+    // behind the hole: a lens shows it twice, pushed outward above, and small and turned over below
+    const from = Math.hypot(u, spot.v) || 1, reach = Math.sqrt(from * from - 4 * BEND * deep); // magic-ok: the lens equation
+    const push = (kind[i] === UNDER ? from - reach : from + reach) / 2 / from;
+    spot.u *= push; spot.v *= push;
+    if (bent) spot.show = clamp((-deep / far - HIDE) * FADE, 0, 1) * (kind[i] === UNDER ? FAINT : 1);
+    if (kind[i] === UNDER && Math.hypot(spot.u, spot.v) < RING) spot.show = 0;
+  }
+
+  // the background dust, each dot pushed out from its own place by the same lens, wherever the hole is on screen
+  function bend(P, i) {
+    const dx = homeX[i] * P.w - x, dy = homeY[i] * P.h - (y - scrollY), from = Math.hypot(dx, dy) || 1, ring = 2 * BEND_DUST * r;
+    const push = (from + Math.sqrt(from * from + ring * ring)) / 2 / from;
+    P.tx[i] = x + dx * push; P.ty[i] = y - scrollY + dy * push;
+  }
 
   L.shapes.foot = {
     fine: true, // it takes the helix's extra grains
     init(P, c) {
-      const r = L.rng(SEED), base = P.base || P.n, ink = c.sw ? L.ink() : [], n = ink.length ? Math.floor(base * DUST) : P.n;
-      dust = ink.length ? [base - n, base] : [0, P.n]; along = new Float32Array(P.n); size = new Float32Array(P.n);
+      const rnd = L.rng(SEED), base = P.base || P.n, n = c.sw ? Math.floor(base * DUST) : P.n, list = () => new Float32Array(P.n);
+      dust = [n === P.n ? 0 : base - n, n === P.n ? n : base];
+      kind = new Uint8Array(P.n); [rad, ang, rate, lift, size, homeX, homeY] = Array.from({ length: 7 }, list); // magic-ok: one list each
+      r = Math.min(c.sw * (c.small ? WIDE_PHONE : WIDE), c.sh * TALL); x = c.sx + c.sw / 2; y = c.sy + c.sh * MIDDLE;
+      sky.style.setProperty("--hole", `${r}px`); // chapters.css: the glow round it
       for (let i = 0; i < P.n; i++) {
-        if (i >= dust[0] && i < dust[1]) { L.ambient(P, r, i); continue; }
-        const s = ink[Math.floor(r() * ink.length)], a = r() * TAU, off = r() < LOOSE ? DRIFT * r() : 0;
-        L.claim(P, i);
-        P.tx[i] = c.sx + s.x + Math.cos(a) * off; P.ty[i] = c.sy + s.y + Math.sin(a) * off;
-        const hue = Math.floor((s.at + (r() - 1 / 2) * BLEND) * L.HUES.length);
-        P.cls[i] = L.hue(L.HUES[Math.max(0, Math.min(L.HUES.length - 1, hue))]);
-        P.lvl[i] = r() < 1 / 2 ? 1 : 2; P.ord[i] = 1 - s.at; along[i] = s.at;
-        P.sz[i] = size[i] = GRAIN[0] + (GRAIN[1] - GRAIN[0]) * r();
+        if (i < dust[0] || i >= dust[1]) { lay(P, c, rnd, i); continue; }
+        L.ambient(P, rnd, i); homeX[i] = P.tx[i] / P.w; homeY[i] = P.ty[i] / P.h;
       }
+      seen = scrollY;
     },
     step(P, c, t) {
       if (dust[1] - dust[0] === P.n) return;
       if (t - last > AWAY) born = t;
-      last = t;
-      const nib = calm ? 2 : (t - born) / WRITE, glint = calm ? -1 : ((t - born) % SHINE) / WRITE; // 2: long since written
+      if (!calm) turn += SPEED * clamp(t - last, 0, STEP_MAX) + STIR * clamp(scrollY - seen, -STIR_MAX, STIR_MAX);
+      last = t; seen = scrollY;
+      const high = calm ? 0 : clamp(((y - scrollY) / innerHeight - EYE) / (1 - EYE), 0, 1); // 0 level with your eye, 1 at the foot of the screen
+      const open = LEVEL + (ABOVE - LEVEL) * high, lit = calm ? Infinity : INNER + (t - born) * LIGHT;
+      lean = LEAN + LEAN_MORE * high;
+      const cos = Math.cos(lean), sin = Math.sin(lean);
       for (let i = 0; i < P.n; i++) {
-        if (P.amb[i]) continue;
-        // the page's own dots fly in from the last shape; the extra grains follow the nib
-        P.sz[i] = i < dust[0] ? size[i] : size[i] * Math.max(0, Math.min(1, (nib - along[i]) / NIB));
-        P.lit[i] = t - born > SHINE && Math.abs(along[i] - glint) < BEAM ? 1 : 0;
+        if (P.amb[i]) { if (!calm) bend(P, i); continue; }
+        place(i, open);
+        const bright = (1 - (kind[i] === EDGE ? BEAM_RING : BEAM) * spot.side) * spot.show * (HOT - COOLS * (rad[i] - INNER) / (OUTER - INNER));
+        P.tx[i] = x + (spot.u * cos - spot.v * sin) * r; P.ty[i] = y + (spot.u * sin + spot.v * cos) * r;
+        P.sz[i] = spot.show ? size[i] * Math.min(SIZE[2], SIZE[0] + SIZE[1] * bright) * clamp((lit - rad[i]) / FRONT, 0, 1) : 0;
+        P.lvl[i] = bright < LEVELS[0] ? 0 : bright < LEVELS[1] ? 1 : 2;
       }
     },
   };
-  document.documentElement.classList.add("has-ink"); // chapters.css: the text itself goes clear
 })();
 
 /* Points: draws the field's dots on the graphics chip, in one call however many there are. The helix's thousands of
@@ -2427,7 +2466,7 @@ window.LAB = window.LAB || {};
   mark();
 })();
 
-/* Chapters: the hero's helix, one chapter per project, then the footer, where the dust writes the goodbye. The active one is the
+/* Chapters: the hero's helix, one chapter per project, then the footer, where the dust falls into a black hole. The active one is the
    last whose motif box (or clip, in a scene) has come into view, past LINE of the screen height; the field draws that shape inside the box and scrolls it with the page. */
 window.LAB = window.LAB || {};
 (() => {
@@ -2442,7 +2481,7 @@ window.LAB = window.LAB || {};
     })
   );
   const LINE = 0.9; // early, so a shape is ready by the time its place is up the screen, not an empty gap
-  const end = L.shapes && L.shapes.foot && document.querySelector(".foot__bye");
+  const end = L.shapes && L.shapes.foot && document.querySelector(".foot__sky");
   const END = 0.75; // of the screen, later than LINE: the last tool's shape is still leaving
   if (end) stops.push({ id: "foot", box: end, name: end, cue: end, line: END });
   const READ = 0.6; // the rail waits for a chapter's name to rise this far before it says that is the one being read

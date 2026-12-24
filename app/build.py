@@ -17,7 +17,7 @@ CSS = ["fonts", "tokens", "base", "hero", "games", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
 LAB_JS = ["oak", "widget", "tree", "puffs", "bow", "compare", "portal", "embed"]  # the notes' widgets; each one does nothing on a page without its figure
 # order matters: shapes -> helix and words -> field, then beads -> wheel on the helix, morph -> games on the stage, and chapters last
-JS = ["shapes", "helix", "words", "points", "field", "beads", "wheel", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
+JS = ["shapes", "helix", "hole", "points", "field", "beads", "wheel", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
 
 
 def read(p):

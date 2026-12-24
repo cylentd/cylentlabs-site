@@ -1,4 +1,4 @@
-/* Chapters: the hero's helix, one chapter per project, then the footer, where the dust writes the goodbye. The active one is the
+/* Chapters: the hero's helix, one chapter per project, then the footer, where the dust falls into a black hole. The active one is the
    last whose motif box (or clip, in a scene) has come into view, past LINE of the screen height; the field draws that shape inside the box and scrolls it with the page. */
 window.LAB = window.LAB || {};
 (() => {
@@ -13,7 +13,7 @@ window.LAB = window.LAB || {};
     })
   );
   const LINE = 0.9; // early, so a shape is ready by the time its place is up the screen, not an empty gap
-  const end = L.shapes && L.shapes.foot && document.querySelector(".foot__bye");
+  const end = L.shapes && L.shapes.foot && document.querySelector(".foot__sky");
   const END = 0.75; // of the screen, later than LINE: the last tool's shape is still leaving
   if (end) stops.push({ id: "foot", box: end, name: end, cue: end, line: END });
   const READ = 0.6; // the rail waits for a chapter's name to rise this far before it says that is the one being read

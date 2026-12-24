@@ -1,72 +1,85 @@
-"""The page's ending: the stardust writes the goodbye (David, 2026-12-24: something other than the strand again). And while
-a game's picture forms, the strand's big name steps aside, so it never reads as that game's title."""
+"""The page's ending: the stardust falls into a black hole (David, 2026-12-24: the written goodbye was too cartoony), and the
+hole answers the scroll. And while a game's picture forms, the strand's big name steps aside, so it never reads as that
+game's title."""
 import pytest
 
 from harness import run_node
 
-WORDS = r"""
-const bye = el("p"); page[".foot__bye"] = bye; page["#field"] = el("canvas");
-global.LAB = {}; load("shapes", "words");
-const L = LAB, n = 4000, base = 1500, f = () => new Float32Array(n), b = () => new Uint8Array(n), out = {};
-// the letters' ink, in place of a browser's: a bar 300 px long and 40 px high
-L.ink = () => Array.from({ length: 1200 }, (_, k) => ({ x: (k % 300), y: 10 * Math.floor(k / 300), at: (k % 300) / 299 }));
-const P = { n, base, w: 390, h: 844, tx: f(), ty: f(), cls: b(), lit: b(), amb: b(), fast: b(), lvl: b(), ord: f(), sz: f(), enter: f() };
-const c = { small: true, sx: 20, sy: 5000, sw: 350, sh: 150 }, S = L.shapes.foot;
-const grains = () => [...P.tx.keys()].filter((i) => !P.amb[i]), extra = () => grains().filter((i) => i >= base);
-const seen = (list) => list.filter((i) => P.sz[i] > 0), mean = (list, a) => list.reduce((s, i) => s + a[i], 0) / list.length;
-S.init(P, c); S.step(P, c, 10);
-out.clear = root.classList.contains("has-ink"); out.dust = n - grains().length;
-out.onInk = grains().filter((i) => P.tx[i] >= 20 && P.tx[i] <= 320 && P.ty[i] >= 5000 && P.ty[i] <= 5030).length / grains().length;
-out.hues = L.HUES.map((id) => mean(grains().filter((i) => P.cls[i] === L.hue(id)), P.tx));
-out.start = seen(extra()).length;
-for (let t = 10; t < 10.5; t += 0.05) S.step(P, c, t);
-out.halfway = { all: seen(extra()).length === extra().length, at: Math.max(...seen(extra()).map((i) => P.tx[i])) };
-for (let t = 10.5; t < 12; t += 0.05) S.step(P, c, t);
-out.written = seen(extra()).length === extra().length;
-S.init(P, c); S.step(P, c, 12.05); out.resized = seen(extra()).length === extra().length; // re-measured, as when the fonts arrive
-S.step(P, c, 40); out.again = seen(extra()).length;
+HOLE = r"""
+page[".foot__sky"] = el("div"); global.LAB = {}; load("shapes", "hole");
+const L = LAB, n = 9000, base = 1500, f = () => new Float32Array(n), b = () => new Uint8Array(n), out = {};
+const P = { n, base, w: 390, h: 800, tx: f(), ty: f(), cls: b(), lit: b(), amb: b(), fast: b(), lvl: b(), ord: f(), sz: f(), enter: f() };
+const c = { small: true, sx: 0, sy: 5000, sw: 390, sh: 480 }, S = L.shapes.foot, all = [...P.tx.keys()];
+const grains = () => all.filter((i) => !P.amb[i]), dust = () => all.filter((i) => P.amb[i]);
+global.scrollY = 4850; S.init(P, c); S.step(P, c, 10);
+const { x, y, r, lean } = L.hole.at(), far = (i, top) => Math.hypot(P.tx[i] - x, P.ty[i] - (y - top));
+// a grain's place seen level with the disc, in the hole's own radii
+const flat = (i) => { const u = (P.tx[i] - x) / r, v = (P.ty[i] - y) / r, k = Math.cos(L.hole.at().lean), s = Math.sin(L.hole.at().lean); return { u: u * k + v * s, v: v * k - u * s }; };
+const run = (from, to) => { for (let t = from; t < to; t += 0.05) S.step(P, c, t); }, shown = () => grains().filter((i) => P.sz[i] > 0);
+out.arriving = shown().length; run(10, 14); out.settled = shown().length; out.dust = dust().length;
+const places = shown().map(flat);
+out.dark = places.filter((p) => p.v < -0.15 && Math.hypot(p.u, p.v) < 0.97).length; // 0.15: the disc in front has some thickness
+out.across = places.filter((p) => p.v > 0 && Math.hypot(p.u, p.v) < 0.97).length;
+const above = (s) => places.filter((p) => Math.abs(p.u) < 0.4 && p.v * s > 1 && p.v * s < 2.5).length; out.arch = above(-1); out.under = above(1);
+// how far the disc reaches toward you, beside the hole, where nothing is bent
+const thick = () => { const v = shown().map(flat).filter((p) => p.u > 2.2 && p.u < 2.6).map((p) => p.v); return Math.max(...v); };
+const was = () => grains().map((i) => [P.tx[i], P.ty[i]]), moved = (a) => { const z = was(); return a.reduce((s, q, k) => s + Math.hypot(q[0] - z[k][0], q[1] - z[k][1]), 0) / a.length; };
+let a = was(); S.step(P, c, 14); S.step(P, c, 14.05); out.turns = moved(a);
+out.near = Math.min(...dust().map((i) => far(i, scrollY))) / r; out.level = thick();
+const still = () => { const q = was(); S.step(P, c, 14.05); return moved(q); };
+out.held = still(); global.scrollY = 4840; out.scrolled = still();
+global.scrollY = 4500; S.step(P, c, 14.05); out.above = thick(); out.nearLater = Math.min(...dust().map((i) => far(i, scrollY))) / r;
 say(out);
 """
 
 
 @pytest.fixture(scope="module")
-def words():
-    return run_node(WORDS)
+def hole():
+    return run_node(HOLE)
 
 
-def test_the_grains_sit_on_the_letters(words):
-    assert words["onInk"] > 0.93  # one in twenty hangs loose around them
-    assert words["dust"] == 240  # 0.16 of the page's own 1500 dots drift on behind
+def test_the_disc_lights_up_from_the_hole_outward(hole):
+    assert hole["arriving"] < hole["settled"] / 4
+    assert hole["dust"] == 240  # 0.16 of the page's own 1500 dots drift on behind
 
 
-def test_the_words_run_through_every_projects_colour(words):
-    assert words["hues"] == sorted(words["hues"])
+def test_nothing_shines_in_the_hole_but_the_disc_passing_in_front(hole):
+    assert hole["dark"] == 0
+    assert hole["across"] > 100
 
 
-def test_the_goodbye_is_written_from_left_to_right(words):
-    assert words["start"] == 0
-    assert not words["halfway"]["all"] and words["halfway"]["at"] < 200  # the bar ends at 320
-    assert words["written"]
+def test_the_light_from_behind_arches_over_the_top(hole):
+    assert hole["arch"] > 2 * hole["under"] > 0  # its copy underneath is the fainter one
 
 
-def test_a_resize_does_not_write_it_again_but_coming_back_does(words):
-    assert words["resized"]
-    assert words["again"] == 0
+def test_the_disc_turns_by_itself(hole):
+    assert hole["turns"] > 0
 
 
-def test_reduced_motion_shows_it_already_written():
-    still = run_node(WORDS, "reduce")
-    assert still["start"] == 4000 - 1500
+def test_scrolling_turns_the_disc(hole):
+    assert hole["held"] == 0
+    assert hole["scrolled"] > 0
 
 
-def test_the_text_itself_goes_clear_only_once_the_dust_can_write_it(words):
-    assert words["clear"]
+def test_the_disc_is_seen_from_above_low_on_the_screen_and_edge_on_at_the_end(hole):
+    assert hole["above"] > 2 * hole["level"]
+
+
+def test_the_background_dust_bends_round_the_hole_wherever_it_is_on_screen(hole):
+    assert hole["near"] >= 1
+    assert hole["nearLater"] >= 1
+
+
+def test_reduced_motion_shows_one_still_hole():
+    still = run_node(HOLE, "reduce")
+    assert still["arriving"] == still["settled"]
+    assert (still["turns"], still["scrolled"]) == (0, 0)
 
 
 SCROLL = r"""
 const rect = (top, height) => ({ getBoundingClientRect: () => ({ top: top - scrollY, left: 0, width: 390, height }) });
 const tool = { dataset: { stop: "tcg" }, querySelector: (q) => (q === ".chapter__head" ? rect(1500, 200) : rect(2000, 100)) };
-page[".helix__stage"] = el("div"); page[".chapter"] = [tool]; page[".foot__bye"] = rect(4000, 150);
+page[".helix__stage"] = el("div"); page[".chapter"] = [tool]; page[".foot__sky"] = rect(4000, 150);
 let stop = null; global.LAB = { shapes: { foot: {} }, field: { setStop: (id, geo) => { stop = { id, geo }; }, setOffset() {} } };
 global.requestAnimationFrame = (f) => f();
 load("chapters");
