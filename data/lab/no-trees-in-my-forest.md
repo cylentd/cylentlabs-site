@@ -40,7 +40,7 @@ Plush Valley grows every tree with the same four steps.
 
 ![An animated tree: a ring of soft puffs appears first, then the trunk grows, then a bowed branch reaches into some of the puffs, then it is shaded and sways in the wind.](../../assets/lab/grow.svg "The game's tree recipe, step by step.")
 
-Each step is a small formula. The surprise is the order: the game grows the leaves before the branches.
+Each step is a small formula, and the game grows the leaves before the branches.
 
 ### Puffs first
 
@@ -79,7 +79,7 @@ Game developers have drawn with math since the early 1980s.
 
 In 1984, [Elite](https://en.wikipedia.org/wiki/Elite_%28video_game%29) generated eight galaxies of star systems on a computer with about 32 KB of memory, because there was no room to store them. Twenty years later a German demo group fit a whole 3D shooter, [.kkrieger](https://en.wikipedia.org/wiki/.kkrieger), into 96 KB. Minecraft still grows its endless worlds from a single seed number.
 
-Big studios grow trees from rules too, with tools like [SpeedTree](https://unity.com/products/speedtree). But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Shipping the rules and letting the player's device run them is the part that stayed rare.
+Big studios grow trees from rules too, with tools like [SpeedTree](https://unity.com/products/speedtree). But they run the rules once, in the studio, and ship the finished tree, so the download weighs as much as a hand-built one. Few games ship the rules and let the player's device run them.
 
 So why isn't every game made this way? Writing it is brutally hard. You need someone who can picture a tree and also translate it into trigonometry, and that person is rare. An artist with Blender gets there faster, so for decades code art wasn't worth the cost.
 
@@ -133,7 +133,7 @@ Every 3D world reaches your screen one of three ways:
 - **Captured.** A camera records a real place as a splat. It looks like a photo, but the light is frozen and the file is heavy.
 - **Written.** Code grows the shape on your device. It stays tiny, and it changes with the wind, the time of day and the player.
 
-Plush Valley turns from day to night, sways in the wind, and can be walked through, so code does the heavy lifting. There are no trees sitting on disk in my forest, just rules waiting for a seed and a screen to bring them to life.
+Plush Valley turns from day to night, sways in the wind, and can be walked through, so it had to be code. My forest's files still don't have a tree in them, only the rules for growing one.
 
 ::cta [Come see the rest of Plush Valley](https://loftio.cylentlabs.com/play/valley/?view=play) @ 33% 55%
 ![Glowing paper lanterns hang from a wooden gate at dusk, with pink cherry trees and northern lights beyond.](../../assets/lab/lantern-grove.webp)

@@ -11,9 +11,9 @@
     {
       "id": "teamwatch",
       "name": "Team Watch",
-      "hook": "Your fantasy season in one place: a draft board that re-ranks after every pick, then stats, start/sit calls and player breakdowns every week. ff-jarvis, a model tested on 15 seasons, runs underneath.",
+      "hook": "Your fantasy football season in one place. The draft board re-ranks after every pick, then every week you get stats, player breakdowns and who to start or sit.",
       "draft": false,
-      "headline": { "value": "+24 to +55", "label": "points a season over drafting by ADP, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons" },
+      "headline": { "value": "+24 to +55", "label": "points a season over picking players in their usual draft order, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons" },
       "clips": [
         { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." },
         { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: Jahmyr Gibbs's profile, where tapping his stat sphere opens it into a radar of his RB ranks." },
@@ -23,14 +23,14 @@
         "stack": ["Python", "pandas", "Claude", "React", "Vite", "Tailwind", "Vanilla JS", "Canvas 2D", "CSS", "Vercel"],
         "points": [
           "Data from ESPN, Yahoo, Sleeper, nflverse, betting props and weather, pulled nightly.",
-          "Backtested in simulated 12-team drafts on the 2011 to 2025 seasons.",
+          "ff-jarvis, the model underneath, was backtested in simulated 12-team drafts on the 2011 to 2025 seasons.",
           "A Python pipeline turns 15 seasons of draft and stat data into one JSON file the React board loads.",
-          "The pick engine is pure JavaScript, so the board re-ranks in the browser after every pick, no server.",
+          "The pick engine is plain JavaScript, so the board re-ranks in the browser without calling a server.",
           "The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws.",
           "Claude writes the words and Python checks them. A number that isn't in the data sends the reply back once, then it's replaced with plain facts.",
-          "For game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.",
-          "For highlights, Claude picks from a shortlist Python builds, and each line is checked against that player's numbers.",
-          "For the league roast, one Claude pass drafts and a second ranks, and the best draft that passes the checks ships.",
+          "In the game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.",
+          "Python builds a shortlist of highlights for Claude to pick from, then checks each line against that player's numbers.",
+          "The league roast takes two Claude passes, one to draft and one to rank, and the best draft that passes the checks ships.",
           "The pack tear follows your finger, with drag progress driving the CSS variables that peel the foil.",
           "The stat crystal is hand-rolled 3D on a 2D canvas, and a tap tilts it flat into a radar chart."
         ]
@@ -44,7 +44,7 @@
     {
       "id": "tcg",
       "name": "Restock Watch",
-      "hook": "Pings Discord when sealed Pokémon, One Piece or Riftbound product restocks at 7 big retailers, and flags whether the price is fair or a scalper's markup.",
+      "hook": "Sends a Discord ping when sealed Pokémon, One Piece or Riftbound cards are back in stock at 7 retailers, and says whether the price is fair or a scalper's markup.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/tcg-phone.mp4", "poster": "assets/previews/tcg-phone.webp", "alt": "Restock Watch on a phone: the status page and its price tiles." }],
@@ -63,7 +63,7 @@
     {
       "id": "seat",
       "name": "Seat Scout",
-      "hook": "Finds the best seats still open for selected showings in California.",
+      "hook": "Shows where the good seats are left for big movies in IMAX and Dolby, at selected California theaters.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/seat-phone.mp4", "poster": "assets/previews/seat-phone.webp", "alt": "Seat Scout on a phone during its September 2026 run: open-seat counts per theater, then a theater's best bets as Admit One ticket stubs." }],

@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "cylent labs",
-    "description": "Browser games and live tools by David Luu. Play Grid Blaze, Loft Rumble, Plush Valley and Plush Dozer, or see Team Watch, Restock Watch and Seat Scout.",
+    "description": "Browser games and live tools by David Luu. Play Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer or Black Ice, or try Team Watch, Restock Watch and Seat Scout.",
     "skip": "Skip to the games",
     "preview_alt": "cylent labs: a glowing particle helix beside the line welcome to my lab. have a look around."
   },
@@ -29,7 +29,7 @@
     "intro": "what's cooking, what burned, and why.",
     "empty": "First note coming soon.",
     "index_title": "lab notes",
-    "description": "Lab notes from cylent labs: building and running live tools with coding agents.",
+    "description": "Notes from cylent labs on building games and live tools with coding agents.",
     "back": "All notes",
     "home": "cylent labs",
     "draft": "Draft",

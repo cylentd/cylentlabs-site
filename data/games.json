@@ -20,7 +20,7 @@
     {
       "id": "valley",
       "name": "Plush Valley",
-      "hook": "Explore a 3D valley of waterfalls and hidden gems, and fight what lives there.",
+      "hook": "Explore a valley of waterfalls and hidden keepsakes, and fight what lives there.",
       "href": "https://loftio.cylentlabs.com/play/valley/",
       "hub": true,
       "focus": "66% 40%"
@@ -36,7 +36,7 @@
     {
       "id": "blackice",
       "name": "Black Ice",
-      "hook": "Drive Vail Pass in a snowstorm. Get there fast, and in one piece.",
+      "hook": "Cross the Rockies in a snowstorm, as fast as you can without crashing.",
       "href": "https://blackice.cylentlabs.com/",
       "hub": false,
       "focus": "50% 60%"

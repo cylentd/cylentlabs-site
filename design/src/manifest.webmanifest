@@ -1,7 +1,7 @@
 {
   "name": "Cylent Labs",
   "short_name": "Cylent Labs",
-  "description": "Cylent Labs: the projects and the lab notes.",
+  "description": "Browser games, live tools and lab notes by David Luu.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
