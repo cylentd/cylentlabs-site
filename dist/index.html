@@ -120,9 +120,12 @@
   --embed-ratio: 16 / 10;
   --embed-badge: 64px;
   --embed-badge-nudge: 4px;
-  /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots */
-  --field-count: 5200;
-  --field-count-phone: 1500;
+  /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots. base is what every
+     shape gets; the rest of count are the helix's extra grains, drawn only while it is the shape on show. */
+  --field-count: 15300;
+  --field-count-phone: 9000;
+  --field-base: 5200;
+  --field-base-phone: 1500;
   --dot: 2;
   --dot-lit: 3.2;
   --dot-phone: 2.2;
@@ -1158,26 +1161,29 @@ window.LAB = window.LAB || {};
 })();
 
 /* Hero: a turning double helix in 3D, standing upright. Games ride one of its strands and tools the other, one bead
-   each, and every rung wears the colours of the two beads nearest its ends. One bead is open at a time: the one at the
-   front, or the one a visitor points at, and the strands part and glow beside it. A sideways drag or flick, by mouse or
+   each. The strands are stardust: fine grains, dense in the middle and hazy at the edge, each in the colour of the
+   bead nearest it. One bead is open at a time: the one at the front, or the one a visitor points at, and the strands
+   part and take its colour beside it. A sideways drag or flick, by mouse or
    finger, spins it all. This file owns the helix's turn, its dots and which bead is open; wheel.js shows the beads. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
-  const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
+  const LEN = 1000, RADIUS = 225, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
   const TURNS = 2.5; // with nine beads in this order they reach the front evenly, 40 degrees apart
-  const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
-  const LENS = 1.9; // the viewer's distance, in helix lengths
-  const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take
+  const YAW = 0.1, TIP = 0.05; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
+  const LENS = 3.2; // the viewer's distance, in helix lengths
+  const WIDE = 0.8, TALL = 0.97; // the most of the stage's width and height it may take
   const BESIDE = 0.36, WIDE_SCREEN = 900; // on a wide screen it stands left of centre, beside the words; px, as in hero.css
   const REST = 0.3; // rad/s before --field-pace: a new bead at the front every 4 to 5 s
   const RESUME = 1500; // ms after a visitor lets go before the front bead takes over again
   const LEAD = 0.04; // how much nearer a bead must be to take the front, so two level ones don't swap back and forth
   const GLIDE = 0.3, STOP = 0.25; // s, time constants: the glow's move between beads, the strand's stop and start
   const FORK = 0.09, SWELL = 0.7; // the glow's half-length along the strand, and how far the strands part there
-  const SEED = 11, SHARE = 0.84; // of the field's dots; the rest stay dust
-  const OF = 10, BACKBONE = 6; // of every ten dots, six draw the strands and four the rungs
-  const RUNGS = 10, GAP = 0.1; // rungs per turn; the gap between a rung's two halves, of its width
+  const SEED = 11, DUST = 0.16; // of the page's own dots (P.base), the share left as background dust; all the others are grains
+  const TAIL = 0.04; // how far the strands run on past the first and last bead, of the length, thinning out
+  const RUNGS = 9, RUNG_DOTS = 26, GAP = 0.1; // rungs per turn; dots in each; the gap between a rung's two halves, of its width
+  const CORE = 7, HAZE = 24, IN_CORE = 0.72; // model units: how widely grains scatter round their strand, and the share in the tight middle
+  const BLEND = 0.06; // of the length: how far two neighbours' colours mix where they meet
   const NEVER = 0.01, STEP_MAX = 0.05; // rad/s below which a spin has ended; the longest step in s, after a stalled frame
   const POINTS = 32; // of a drag's path kept
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1214,7 +1220,7 @@ window.LAB = window.LAB || {};
   };
 
   const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
-  let m = 0, u, strand, frac, jx, view = null; // the helix's dots: how many, and each one's place on it
+  let dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
   let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
   let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
   let held = null, FLICK = null; // the press spinning it now; the flick tokens
@@ -1264,18 +1270,24 @@ window.LAB = window.LAB || {};
     calm, grab: null, drag: null, release: null, // the spin's three handlers, set below unless motion is reduced
   };
 
-  // one dot's place on the helix: a strand's dot has strand 0 or 1; a rung's has -1 and how far across it sits
-  function lay(P, r, i) {
+  const inside = (v) => Math.max(0, Math.min(1, v));
+  // grain j's place on the helix: a strand's has strand 0 or 1; a rung's has -1 and how far across it sits. The first
+  // grains make the rungs, evenly spaced, and all the others the strands, scattered (Box-Muller) round their middles
+  const RUNG_COUNT = Math.round(TURNS * RUNGS), LONG = 1 + 2 * TAIL;
+  function lay(P, r, i, j) {
+    const bell = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(r() * TAU);
     L.claim(P, i);
-    jx[i] = (r() - 0.5) * 2; u[i] = r(); // magic-ok: -1 to 1, a fixed offset, so the strands have thickness without shimmering
-    if (i % OF < BACKBONE) strand[i] = (i >> 1) & 1;
-    else {
-      const n = Math.round(TURNS * RUNGS), f = r() * (1 - GAP);
-      strand[i] = -1; u[i] = (1 + Math.floor(r() * (n - 1))) / n; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
-      P.cls[i] = nearest(u[i], frac[i] >= 1 / 2); P.lit[i] = 1;
+    if (j < RUNG_COUNT * RUNG_DOTS) {
+      const f = (((j % RUNG_DOTS) + 1 / 2) / RUNG_DOTS) * (1 - GAP);
+      strand[i] = -1; u[i] = ((Math.floor(j / RUNG_DOTS) + 1 / 2) / RUNG_COUNT) * LONG - TAIL; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
+      home[i] = nearest(u[i], frac[i] >= 1 / 2);
+    } else {
+      const wide = r() < IN_CORE ? CORE : HAZE;
+      strand[i] = j & 1; u[i] = r() * LONG - TAIL; off.set([bell() * wide, bell() * wide, bell() * wide], i * AXES);
+      home[i] = nearest(u[i] + (r() - 1 / 2) * BLEND, strand[i] === 1);
     }
-    P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // magic-ok: leaving, the bottom lets go first, a tenth of it at random
-    P.enter[i] = u[i]; // arriving: it fills from the top down
+    P.ord[i] = inside((1 - u[i]) * 0.9 + r() * 0.1); // magic-ok: leaving, the bottom lets go first, a tenth of it at random
+    P.enter[i] = inside(u[i]); // arriving: it fills from the top down
   }
   // the hue of a place on one strand: its nearest bead there
   function nearest(at, tool) {
@@ -1284,26 +1296,29 @@ window.LAB = window.LAB || {};
     return hues[best];
   }
 
-  // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near)
-  const SMALL = 0.6, LARGE = 1.6, DEPTH = 4, LIT_MIN = 0.9; // dot scales: the limits, how fast it grows with q.k, a lit dot's smallest
-  const DIM_BELOW = 0.96, BRIGHT_FROM = 1.04; // q.k
-  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a strand's dot takes its hue
+  const AXES = 3; // along, across, deep
+  const GRAIN = 0.62, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain and a rung's at the front; at the back and at a tail's end, of that
+  const DIM_BELOW = 0.34, BRIGHT_FROM = 0.62; // of the way from the back to the front
+  const RUNG_IN = 0.96; // of the radius: a rung stops just inside its strands
+  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a grain takes its hue
   const SHELL = 0.3; // of the radius: how far in front of a bead a strand must pass to be seen over it
   function move(P, i, solid) {
     const th = u[i] * TAU * TURNS + phase, d = (u[i] - glow) / FORK, near = Math.exp(-d * d), part = near * SWELL;
-    let across, deep;
-    if (strand[i] >= 0) {
-      const s = th + strand[i] * Math.PI, lit = near > GLOWS;
-      across = RADIUS * Math.sin(s) + jx[i] + (strand[i] ? -1 : 1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(s);
-      P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? hues[on] : 0;
-    } else { // each half-rung pulls back toward its own strand as they part
-      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = 1 - 2 * f;
-      across = RADIUS * Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(th) * w;
+    const o = i * AXES, rung = strand[i] < 0;
+    let across, z; // z: 1 at the front, -1 at the back
+    if (rung) { // each half-rung pulls back toward its own strand as they part
+      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = (1 - 2 * f) * RUNG_IN;
+      z = Math.cos(th) * w; across = RADIUS * (Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * SPREAD);
+    } else {
+      const s = th + strand[i] * Math.PI;
+      z = Math.cos(s); across = RADIUS * (Math.sin(s) + (strand[i] ? -1 : 1) * part * SPREAD) + off[o + 1];
     }
-    const q = project(view, (u[i] - 0.5) * LEN, across, deep), size = Math.max(SMALL, Math.min(LARGE, 1 + (q.k - 1) * DEPTH)); // magic-ok: from the middle
+    const deep = RADIUS * z + off[o + 2], q = project(view, (u[i] - 1 / 2) * LEN + off[o], across, deep), k = (z + 1) / 2;
+    const tail = inside(1 - Math.max(-u[i], u[i] - 1) / TAIL); // 1 between the end beads, 0 at a tail's end
     P.tx[i] = q.x; P.ty[i] = q.y;
-    P.sz[i] = hidden(q, deep, solid) ? 0 : P.lit[i] ? Math.max(LIT_MIN, size) : size;
-    if (!P.lit[i]) P.lvl[i] = q.k < DIM_BELOW ? 0 : q.k < BRIGHT_FROM ? 1 : 2;
+    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : GRAIN) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
+    P.cls[i] = !rung && near > GLOWS ? hues[on] : home[i];
+    P.lvl[i] = k < DIM_BELOW ? 0 : k < BRIGHT_FROM ? 1 : 2;
   }
   // a bead at the back is solid: it hides the dots beside and behind it, and the near strand still passes in front
   function hidden(q, deep, solid) {
@@ -1315,17 +1330,18 @@ window.LAB = window.LAB || {};
   }
 
   L.shapes.hero = {
+    fine: true, // it draws with the field's extra grains, and with a deeper fade from front to back
     init(P, c) {
-      const r = L.rng(SEED);
-      m = c.sw ? Math.floor(P.n * SHARE) : 0; // no stage measured yet: dust only
-      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
-      for (let i = 0; i < P.n; i++) { if (i < m) lay(P, r, i); else L.ambient(P, r, i); }
-      if (!m) return;
+      const r = L.rng(SEED), base = P.base || P.n, n = c.sw ? Math.floor(base * DUST) : P.n; // no stage measured yet: dust only
+      dust = [n === P.n ? 0 : base - n, n === P.n ? n : base]; // the last of the page's own dots, so the extra grains are never dust
+      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); home = new Uint8Array(P.n); off = new Float32Array(P.n * AXES);
+      for (let i = 0, j = 0; i < P.n; i++) { if (i >= dust[0] && i < dust[1]) L.ambient(P, r, i); else lay(P, r, i, j++); }
+      if (n === P.n) return;
       view = fit(c);
       if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {
-      if (!m) return;
+      if (dust[1] - dust[0] === P.n) return;
       const limit = (s) => Math.min(STEP_MAX, Math.max(0, s)), now = performance.now();
       const dt = limit(t - last), dw = limit((now - wall) / 1000); last = t; wall = now; // magic-ok: ms in a second
       if (held) spin = rate(held, now); // held: it follows the pointer
@@ -1335,7 +1351,8 @@ window.LAB = window.LAB || {};
       const solid = L.helix.wheel ? L.helix.wheel.place(dw) : [];
       if (!calm && !pinned && now > free) open(L.helixRules.front(places, phase, on));
       glow = ease(glow, places[on].at, dw, GLIDE);
-      for (let i = 0; i < m; i++) move(P, i, solid);
+      for (let i = 0; i < dust[0]; i++) move(P, i, solid);
+      for (let i = dust[1]; i < P.n; i++) move(P, i, solid);
     },
   };
 
@@ -1377,10 +1394,84 @@ window.LAB = window.LAB || {};
   stage.addEventListener("pointercancel", L.helix.release);
 })();
 
+/* Points: draws the field's dots on the graphics chip, in one call however many there are. The helix's thousands of
+   fine grains need it: on a phone-sized page they took 30 ms a frame as canvas circles (2026-12-24). L.points(canvas)
+   returns a pen, or null without WebGL2 on a real chip, and field.js then draws circles. The pen: begin(w, h, dpr), style([r, g, b],
+   alpha) for the dots that follow, dot(x, y, radius) in page px, end(). */
+(() => {
+  const L = window.LAB;
+  const FLOATS = 4, BYTES = FLOATS * Float32Array.BYTES_PER_ELEMENT; // x, y, radius, then the colour as four bytes
+  const COLOUR_AT = 3, OPAQUE = 255; // the colour's place among the four; full alpha
+  // A disc's edge is softened over one pixel. One under a pixel wide is drawn a pixel wide and fainter by its area.
+  const VS = `#version 300 es
+  layout(location=0) in vec3 dot; layout(location=1) in vec4 colour; uniform vec2 screen; uniform float dpr; out vec4 col; out float r;
+  void main() {
+    float real = dot.z * dpr; r = max(real, 0.5);
+    float thin = real / r;
+    gl_Position = vec4(dot.xy / screen * 2.0 - 1.0, 0.0, 1.0); gl_Position.y *= -1.0;
+    gl_PointSize = 2.0 * r + 1.0; col = vec4(colour.rgb, colour.a * thin * thin);
+  }`;
+  const FS = `#version 300 es
+  precision highp float; in vec4 col; in float r; out vec4 o;
+  void main() { float a = col.a * clamp(r + 0.5 - length(gl_PointCoord - 0.5) * (2.0 * r + 1.0), 0.0, 1.0); o = vec4(col.rgb * a, a); }`;
+
+  function program(gl) {
+    const prog = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, COLOUR_AT, gl.FLOAT, false, BYTES, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, BYTES, COLOUR_AT * Float32Array.BYTES_PER_ELEMENT); // magic-ok: rgba
+    return { screen: gl.getUniformLocation(prog, "screen"), dpr: gl.getUniformLocation(prog, "dpr") };
+  }
+
+  // Is there a real chip? WebGL imitated in software gains nothing, and Chrome then loses the part of the canvas near a
+  // playing video (2026-12-24). Asked on a spare canvas: once the field's own has a WebGL context it can't draw circles.
+  const IMITATION = /swiftshader|llvmpipe|softpipe|basic render/i;
+  function chip() {
+    const gl = document.createElement("canvas").getContext("webgl2"), info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    if (!gl) return false;
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), spare = gl.getExtension("WEBGL_lose_context");
+    if (spare) spare.loseContext();
+    return !IMITATION.test(name);
+  }
+
+  // `most`: the dots a frame may hold. `redraw` is called when the browser gives a lost context back
+  L.points = (cv, most, redraw) => {
+    const gl = window.WebGL2RenderingContext && chip() && cv.getContext("webgl2", { alpha: true, antialias: false });
+    if (!gl) return null;
+    const place = new Float32Array(most * FLOATS), bytes = new Uint8Array(place.buffer), colour = new Uint32Array(place.buffer);
+    const one = new Uint8Array(Uint32Array.BYTES_PER_ELEMENT), packed = new Uint32Array(one.buffer);
+    let at = program(gl), n = 0, lost = false;
+    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; }); // phones drop it while the page is away
+    cv.addEventListener("webglcontextrestored", () => { lost = false; at = program(gl); redraw(); });
+    return {
+      begin(w, h, dpr) {
+        n = 0;
+        if (lost) return;
+        gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(at.screen, w, h); gl.uniform1f(at.dpr, dpr);
+      },
+      style(rgb, alpha) { one.set(rgb); one[COLOUR_AT] = Math.round(alpha * OPAQUE); },
+      dot(x, y, r) { const k = n++ * FLOATS; place[k] = x; place[k + 1] = y; place[k + 2] = r; colour[k + COLOUR_AT] = packed[0]; },
+      end() {
+        if (lost) return;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bufferData(gl.ARRAY_BUFFER, bytes.subarray(0, n * BYTES), gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.POINTS, 0, n);
+      },
+    };
+  };
+})();
+
 /* Field: one canvas and a few thousand particles. Particles spring toward the targets the active shape sets.
    With a mouse, the pointer pushes them away on hover and tilts the field (parallax). A tap or click leaves a small
    wake that drifts the way the finger or pointer moved and fades; a finger swiping across the screen, scrolling or
-   not, leaves a trail of them. Background dust draws fainter. Every dot is a round, anti-aliased disc. */
+   not, leaves a trail of them. Background dust draws fainter. Every dot is a round, anti-aliased disc. The helix is finer
+   than the other shapes: it gets extra grains, which fade away and cost nothing while another shape is on show. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB;
@@ -1397,7 +1488,6 @@ window.LAB = window.LAB || {};
   };
   const cv = document.getElementById("field");
   if (!cv) return;
-  const ctx = cv.getContext("2d");
   const css = getComputedStyle(document.documentElement);
   const tok = (n) => css.getPropertyValue(n).trim();
   const num = (n) => parseFloat(tok(n));
@@ -1416,12 +1506,16 @@ window.LAB = window.LAB || {};
   // `small` picks the phone layout and is re-read on every resize; the dot count is fixed at load
   let small = innerWidth < 700;
   const N = Math.round(small ? num("--field-count-phone") : num("--field-count"));
+  const BASE = Math.min(N, num(small ? "--field-base-phone" : "--field-base")); // every shape's dots; those from BASE up are the helix's extra grains
   // ink, signal, then one hue per game and project in shapes.js order
-  const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => rgb(hex(tok(n))));
-  const LEVEL = [0.5, 0.75, 0.95, 1], DUST = num("--dust");
+  const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => hex(tok(n)));
+  const LEVEL = [0.5, 0.75, 0.95, 1], DEEP = [0.3, 0.62, 1, 1]; // alpha by level: every shape's, and the helix's
+  const FADE = 0.4; // s for the extra grains to come or go
+  const DUST = num("--dust");
 
   const P = {
-    n: N, w: 0, h: 0, tx: new Float32Array(N), ty: new Float32Array(N),
+    n: BASE, base: BASE, w: 0, h: 0, // n: the dots the active shape has to place
+    tx: new Float32Array(N), ty: new Float32Array(N),
     cls: new Uint8Array(N), lit: new Uint8Array(N), amb: new Uint8Array(N), fast: new Uint8Array(N),
     lvl: new Uint8Array(N), ord: new Float32Array(N), sz: new Float32Array(N).fill(1), // sz: per-dot size scale, for depth
     enter: new Float32Array(N), // when a dot drops in on first load, 0 to 1 of the pour
@@ -1441,6 +1535,7 @@ window.LAB = window.LAB || {};
   const view = { dpr: 1, mx: 0.5, my: 0.5, sx: 0.5, sy: 0.5, intro: 0, px: -999, py: -999, hover: false, so: 0, wakeR: 0,
     hvx: 0, hvy: 0, lpx: -999, lpy: -999 }; // the hover's smoothed velocity, and where the cursor was last frame
   const wakes = []; // {x, y, dx, dy, age}: a soft patch left where the screen was tapped, drifting along (dx, dy)
+  let live = BASE, grain = 0; // the dots moved and drawn now; how far the extra grains have come in, 0 to 1
   // the active shape's stage box, in page coordinates
   let shape = null, stopId = "hero", geo = { sx: 0, sy: 0, sw: 0, sh: 0 }, t0 = performance.now(), last = t0;
   const clock = (now) => ((now - t0) / 1000) * PACE; // the shapes' time: slower than the wall clock, so calmer
@@ -1455,12 +1550,16 @@ window.LAB = window.LAB || {};
     const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh, hole: geo.hole }; // hole: a clip the shape must leave clear, if any
     shape = L.shapes[stopId] || L.shapes.hero;
     L.ctx = c;
+    P.n = shape.fine && geo.sw ? N : BASE;
     shape.init(P, c);
     shape.step && shape.step(P, c, clock(performance.now()));
+    const back = P.n > live; // the extra grains return: each grows in at its own place
+    live = Math.max(live, P.n);
     for (let i = 0; i < N; i++) {
       y[i] = prev[i] - (P.amb[i] ? 0 : view.so);
       if (handoff && !reduce) hold[i] = ord[i] * HANDOFF; // a re-measure of the same stop keeps any wait in progress
     }
+    if (back) for (let i = BASE; i < N; i++) { x[i] = P.tx[i]; y[i] = P.ty[i]; vx[i] = vy[i] = hold[i] = 0; }
     if (pourPending && geo.sw && !reduce) pour();
     built = { w: P.w, h: P.h };
     wake();
@@ -1475,6 +1574,7 @@ window.LAB = window.LAB || {};
   function pour() {
     pourPending = false;
     if (stopId !== "hero" || view.so < -P.h) return; // a reload part-way down the page skips it
+    grain = 1;
     for (let i = 0; i < N; i++) {
       vx[i] = 0; vy[i] = 0;
       if (P.amb[i]) { x[i] = P.tx[i]; y[i] = P.ty[i]; hold[i] = 0; continue; }
@@ -1519,46 +1619,56 @@ window.LAB = window.LAB || {};
   }
   function snap() {
     for (let i = 0; i < N; i++) { x[i] = P.tx[i]; y[i] = P.ty[i]; }
-    view.intro = 1;
+    view.intro = 1; live = P.n; grain = live > BASE ? 1 : 0;
   }
 
-  // Dots are round: each is its own one-circle path, which the browser draws as an anti-aliased disc on a fast path.
+  // The dots draw through a pen: points.js's, on the graphics chip, or this one without WebGL2.
+  // Dots are round: here each is its own one-circle path, which the browser draws as an anti-aliased disc on a fast path.
   // Measured 2026-10-03, 5200 dots at 4x CPU throttle: 2.0-2.4 ms of script a frame (fillRect squares 1.9-2.9) at a
   // full frame rate. Rejected: sprites via drawImage (10-12 ms of script) and many dots in one path, filled or as
   // round-capped strokes (cheap script, but the page's idle frame rate halved on an RTX 3060 Ti).
+  function circles() {
+    const ctx = cv.getContext("2d");
+    let was = null; // setting a colour parses it: once per class
+    return {
+      begin(w, h, dpr) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); was = null; },
+      style(c, alpha) { if (c !== was) { was = c; ctx.fillStyle = rgb(c); } ctx.globalAlpha = alpha; },
+      dot(px, py, r) { ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fill(); },
+      end() { ctx.globalAlpha = 1; },
+    };
+  }
+  const pen = (L.points && L.points(cv, N, () => render())) || circles();
   // One pass sorts the dots into buckets in the order the draw needs: class, then shape before dust, then level
-  // (3 = lit). Each bucket then draws under one fillStyle and one globalAlpha. Classes and levels change every frame
+  // (3 = lit). Each bucket then draws in one colour and one alpha. Classes and levels change every frame
   // (forks, lit boxes, pings), so the sort runs per frame; it is stable, so the paint order is the old 56-pass order.
   const ROUND = num("--dot-round") / 2; // a disc's radius, per px of the square it replaced
   const NB = CLS.length * 8, start = new Int32Array(NB + 1), at = new Int32Array(NB);
   const key = new Uint16Array(N), order = new Uint32Array(N);
   function sort() {
     start.fill(0);
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < live; i++) {
       const k = P.cls[i] * 8 + P.amb[i] * 4 + (P.lit[i] ? 3 : P.lvl[i]);
       key[i] = k; start[k + 1]++;
     }
     for (let b = 0; b < NB; b++) { start[b + 1] += start[b]; at[b] = start[b]; }
-    for (let i = 0; i < N; i++) order[at[key[i]]++] = i;
+    for (let i = 0; i < live; i++) order[at[key[i]]++] = i;
   }
+  const PARALLAX = 14; // px the field shifts as the mouse crosses the screen
   function render() {
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    ctx.clearRect(0, 0, P.w, P.h);
+    pen.begin(P.w, P.h, view.dpr);
     sort();
-    const ox = (view.sx - 0.5) * 14, oy = (view.sy - 0.5) * 14, TAU = 2 * Math.PI;
-    let cls = -1;
+    const ox = (view.sx - 1 / 2) * PARALLAX, oy = (view.sy - 1 / 2) * PARALLAX;
     for (let b = 0; b < NB; b++) {
       const e = start[b + 1];
       if (start[b] === e) continue;
       const a = (b >> 2) & 1, l = b & 3, r0 = (l === 3 ? dotLit : dot) * ROUND, so = a ? 0 : view.so; // a = 1: dust, fainter
-      if (b >> 3 !== cls) { cls = b >> 3; ctx.fillStyle = CLS[cls]; } // setting a colour parses it: once per class
-      ctx.globalAlpha = LEVEL[l] * view.intro * (a ? DUST : 1);
+      pen.style(CLS[b >> 3], (a ? LEVEL[l] * DUST : LEVEL[l] + (DEEP[l] - LEVEL[l]) * grain) * view.intro); // magic-ok: 8 buckets a class, as sort() keys them
       for (let j = start[b]; j < e; j++) {
         const i = order[j];
-        ctx.beginPath(); ctx.arc(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i], 0, TAU); ctx.fill();
+        pen.dot(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i] * (i < BASE ? 1 : grain));
       }
     }
-    ctx.globalAlpha = 1;
+    pen.end();
   }
 
   // A wake is a soft Gaussian patch, not a ring: it drifts WAKE_TRAVEL radii along the tap's direction and fades.
@@ -1615,7 +1725,7 @@ window.LAB = window.LAB || {};
     const damp = Math.pow(0.9, f);
     bowShape(small ? 80 : 130);
     let fastest = 0, waiting = 0;
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < live; i++) {
       if (hold[i] > 0) { // still part of the old shape: it waits its turn, but the pointer can still move it
         hold[i] -= dt; vx[i] *= damp; vy[i] *= damp; push(i, f); waiting = 1;
         x[i] += vx[i] * f; y[i] += vy[i] * f;
@@ -1663,7 +1773,9 @@ window.LAB = window.LAB || {};
     view.lpx = view.px; view.lpy = view.py;
     for (let k = wakes.length - 1; k >= 0; k--) { wakes[k].age += dt; if (wakes[k].age > WAKE.life) wakes.splice(k, 1); }
     shape.step && shape.step(P, L.ctx, t);
-    const fastest = simulate(dt, f, t) + drift * 0.06 * 14 * 1.6; // the parallax moves the deepest dots this much
+    grain = P.n > BASE ? Math.min(1, grain + dt / FADE) : Math.max(0, grain - dt / FADE);
+    if (!grain) live = BASE;
+    const fastest = simulate(dt, f, t) + drift * 0.06 * PARALLAX * 1.6; // magic-ok: the parallax's ease and the deepest dot's depth, so how far it moves them
     calm = fastest < CALM && !wakes.length && view.intro === 1 ? calm + 1 : 0;
     render();
   }
@@ -1679,7 +1791,7 @@ window.LAB = window.LAB || {};
     setOffset(v) { if (v === view.so) return; view.so = v; if (reduce) render(); else wake(); },
     POUR, // seconds the hero takes to draw itself on load; wheel.js brings its beads in with it
     // the dots as they stand, for morph.js: page positions (dust: screen), colour class, whether dust, each class's colour
-    dots: () => ({ x, y, cls: P.cls, amb: P.amb, rgb: CLS.map((s) => s.match(/\d+/g).map(Number)) }),
+    dots: () => ({ x: x.subarray(0, live), y, cls: P.cls, amb: P.amb, rgb: CLS }),
     wakeCount: () => wakes.length, // for tests
     bowRadius: () => (bow.on ? bow.R : 0), // for tests
     distances(px, py, ids) { // for tests: each listed dot's screen distance from a point, or every dot's if no list

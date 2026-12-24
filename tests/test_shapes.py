@@ -18,6 +18,6 @@ def test_every_shape_lands_in_its_stage():
     # each shape claims more than 100 dots and keeps over 95% of them inside its stage
     assert [k for k, s in stats.items() if s["claimed"] <= 100 or s["inside"] / s["claimed"] <= 0.95] == []
     # the hero's helix stands upright and fills its stage's height (2026-10-03: a lying helix sat at 40-50% of it),
-    # and only lit dots, the rungs and the glow at the open bead, wear a hue (2026-10-03: stale colours speckled the helix)
+    # and every grain of it wears a hue, unlit (David's stardust pick, 2026-12-24; test_stardust.py checks which hue goes where)
     assert [k for k in ("hero/wide", "hero/phone")
-            if not (stats[k]["fillH"] > 0.6 and stats[k]["fillW"] > 0.15) or stats[k]["stray"] != 0] == []
+            if not (stats[k]["fillH"] > 0.6 and stats[k]["fillW"] > 0.15) or stats[k]["stray"] != stats[k]["claimed"]] == []

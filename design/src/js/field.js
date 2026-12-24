@@ -1,7 +1,8 @@
 /* Field: one canvas and a few thousand particles. Particles spring toward the targets the active shape sets.
    With a mouse, the pointer pushes them away on hover and tilts the field (parallax). A tap or click leaves a small
    wake that drifts the way the finger or pointer moved and fades; a finger swiping across the screen, scrolling or
-   not, leaves a trail of them. Background dust draws fainter. Every dot is a round, anti-aliased disc. */
+   not, leaves a trail of them. Background dust draws fainter. Every dot is a round, anti-aliased disc. The helix is finer
+   than the other shapes: it gets extra grains, which fade away and cost nothing while another shape is on show. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB;
@@ -18,7 +19,6 @@ window.LAB = window.LAB || {};
   };
   const cv = document.getElementById("field");
   if (!cv) return;
-  const ctx = cv.getContext("2d");
   const css = getComputedStyle(document.documentElement);
   const tok = (n) => css.getPropertyValue(n).trim();
   const num = (n) => parseFloat(tok(n));
@@ -37,12 +37,16 @@ window.LAB = window.LAB || {};
   // `small` picks the phone layout and is re-read on every resize; the dot count is fixed at load
   let small = innerWidth < 700;
   const N = Math.round(small ? num("--field-count-phone") : num("--field-count"));
+  const BASE = Math.min(N, num(small ? "--field-base-phone" : "--field-base")); // every shape's dots; those from BASE up are the helix's extra grains
   // ink, signal, then one hue per game and project in shapes.js order
-  const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => rgb(hex(tok(n))));
-  const LEVEL = [0.5, 0.75, 0.95, 1], DUST = num("--dust");
+  const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => hex(tok(n)));
+  const LEVEL = [0.5, 0.75, 0.95, 1], DEEP = [0.3, 0.62, 1, 1]; // alpha by level: every shape's, and the helix's
+  const FADE = 0.4; // s for the extra grains to come or go
+  const DUST = num("--dust");
 
   const P = {
-    n: N, w: 0, h: 0, tx: new Float32Array(N), ty: new Float32Array(N),
+    n: BASE, base: BASE, w: 0, h: 0, // n: the dots the active shape has to place
+    tx: new Float32Array(N), ty: new Float32Array(N),
     cls: new Uint8Array(N), lit: new Uint8Array(N), amb: new Uint8Array(N), fast: new Uint8Array(N),
     lvl: new Uint8Array(N), ord: new Float32Array(N), sz: new Float32Array(N).fill(1), // sz: per-dot size scale, for depth
     enter: new Float32Array(N), // when a dot drops in on first load, 0 to 1 of the pour
@@ -62,6 +66,7 @@ window.LAB = window.LAB || {};
   const view = { dpr: 1, mx: 0.5, my: 0.5, sx: 0.5, sy: 0.5, intro: 0, px: -999, py: -999, hover: false, so: 0, wakeR: 0,
     hvx: 0, hvy: 0, lpx: -999, lpy: -999 }; // the hover's smoothed velocity, and where the cursor was last frame
   const wakes = []; // {x, y, dx, dy, age}: a soft patch left where the screen was tapped, drifting along (dx, dy)
+  let live = BASE, grain = 0; // the dots moved and drawn now; how far the extra grains have come in, 0 to 1
   // the active shape's stage box, in page coordinates
   let shape = null, stopId = "hero", geo = { sx: 0, sy: 0, sw: 0, sh: 0 }, t0 = performance.now(), last = t0;
   const clock = (now) => ((now - t0) / 1000) * PACE; // the shapes' time: slower than the wall clock, so calmer
@@ -76,12 +81,16 @@ window.LAB = window.LAB || {};
     const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh, hole: geo.hole }; // hole: a clip the shape must leave clear, if any
     shape = L.shapes[stopId] || L.shapes.hero;
     L.ctx = c;
+    P.n = shape.fine && geo.sw ? N : BASE;
     shape.init(P, c);
     shape.step && shape.step(P, c, clock(performance.now()));
+    const back = P.n > live; // the extra grains return: each grows in at its own place
+    live = Math.max(live, P.n);
     for (let i = 0; i < N; i++) {
       y[i] = prev[i] - (P.amb[i] ? 0 : view.so);
       if (handoff && !reduce) hold[i] = ord[i] * HANDOFF; // a re-measure of the same stop keeps any wait in progress
     }
+    if (back) for (let i = BASE; i < N; i++) { x[i] = P.tx[i]; y[i] = P.ty[i]; vx[i] = vy[i] = hold[i] = 0; }
     if (pourPending && geo.sw && !reduce) pour();
     built = { w: P.w, h: P.h };
     wake();
@@ -96,6 +105,7 @@ window.LAB = window.LAB || {};
   function pour() {
     pourPending = false;
     if (stopId !== "hero" || view.so < -P.h) return; // a reload part-way down the page skips it
+    grain = 1;
     for (let i = 0; i < N; i++) {
       vx[i] = 0; vy[i] = 0;
       if (P.amb[i]) { x[i] = P.tx[i]; y[i] = P.ty[i]; hold[i] = 0; continue; }
@@ -140,46 +150,56 @@ window.LAB = window.LAB || {};
   }
   function snap() {
     for (let i = 0; i < N; i++) { x[i] = P.tx[i]; y[i] = P.ty[i]; }
-    view.intro = 1;
+    view.intro = 1; live = P.n; grain = live > BASE ? 1 : 0;
   }
 
-  // Dots are round: each is its own one-circle path, which the browser draws as an anti-aliased disc on a fast path.
+  // The dots draw through a pen: points.js's, on the graphics chip, or this one without WebGL2.
+  // Dots are round: here each is its own one-circle path, which the browser draws as an anti-aliased disc on a fast path.
   // Measured 2026-10-03, 5200 dots at 4x CPU throttle: 2.0-2.4 ms of script a frame (fillRect squares 1.9-2.9) at a
   // full frame rate. Rejected: sprites via drawImage (10-12 ms of script) and many dots in one path, filled or as
   // round-capped strokes (cheap script, but the page's idle frame rate halved on an RTX 3060 Ti).
+  function circles() {
+    const ctx = cv.getContext("2d");
+    let was = null; // setting a colour parses it: once per class
+    return {
+      begin(w, h, dpr) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); was = null; },
+      style(c, alpha) { if (c !== was) { was = c; ctx.fillStyle = rgb(c); } ctx.globalAlpha = alpha; },
+      dot(px, py, r) { ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fill(); },
+      end() { ctx.globalAlpha = 1; },
+    };
+  }
+  const pen = (L.points && L.points(cv, N, () => render())) || circles();
   // One pass sorts the dots into buckets in the order the draw needs: class, then shape before dust, then level
-  // (3 = lit). Each bucket then draws under one fillStyle and one globalAlpha. Classes and levels change every frame
+  // (3 = lit). Each bucket then draws in one colour and one alpha. Classes and levels change every frame
   // (forks, lit boxes, pings), so the sort runs per frame; it is stable, so the paint order is the old 56-pass order.
   const ROUND = num("--dot-round") / 2; // a disc's radius, per px of the square it replaced
   const NB = CLS.length * 8, start = new Int32Array(NB + 1), at = new Int32Array(NB);
   const key = new Uint16Array(N), order = new Uint32Array(N);
   function sort() {
     start.fill(0);
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < live; i++) {
       const k = P.cls[i] * 8 + P.amb[i] * 4 + (P.lit[i] ? 3 : P.lvl[i]);
       key[i] = k; start[k + 1]++;
     }
     for (let b = 0; b < NB; b++) { start[b + 1] += start[b]; at[b] = start[b]; }
-    for (let i = 0; i < N; i++) order[at[key[i]]++] = i;
+    for (let i = 0; i < live; i++) order[at[key[i]]++] = i;
   }
+  const PARALLAX = 14; // px the field shifts as the mouse crosses the screen
   function render() {
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    ctx.clearRect(0, 0, P.w, P.h);
+    pen.begin(P.w, P.h, view.dpr);
     sort();
-    const ox = (view.sx - 0.5) * 14, oy = (view.sy - 0.5) * 14, TAU = 2 * Math.PI;
-    let cls = -1;
+    const ox = (view.sx - 1 / 2) * PARALLAX, oy = (view.sy - 1 / 2) * PARALLAX;
     for (let b = 0; b < NB; b++) {
       const e = start[b + 1];
       if (start[b] === e) continue;
       const a = (b >> 2) & 1, l = b & 3, r0 = (l === 3 ? dotLit : dot) * ROUND, so = a ? 0 : view.so; // a = 1: dust, fainter
-      if (b >> 3 !== cls) { cls = b >> 3; ctx.fillStyle = CLS[cls]; } // setting a colour parses it: once per class
-      ctx.globalAlpha = LEVEL[l] * view.intro * (a ? DUST : 1);
+      pen.style(CLS[b >> 3], (a ? LEVEL[l] * DUST : LEVEL[l] + (DEEP[l] - LEVEL[l]) * grain) * view.intro); // magic-ok: 8 buckets a class, as sort() keys them
       for (let j = start[b]; j < e; j++) {
         const i = order[j];
-        ctx.beginPath(); ctx.arc(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i], 0, TAU); ctx.fill();
+        pen.dot(x[i] - ox * depth[i], y[i] + so - oy * depth[i], r0 * P.sz[i] * (i < BASE ? 1 : grain));
       }
     }
-    ctx.globalAlpha = 1;
+    pen.end();
   }
 
   // A wake is a soft Gaussian patch, not a ring: it drifts WAKE_TRAVEL radii along the tap's direction and fades.
@@ -236,7 +256,7 @@ window.LAB = window.LAB || {};
     const damp = Math.pow(0.9, f);
     bowShape(small ? 80 : 130);
     let fastest = 0, waiting = 0;
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < live; i++) {
       if (hold[i] > 0) { // still part of the old shape: it waits its turn, but the pointer can still move it
         hold[i] -= dt; vx[i] *= damp; vy[i] *= damp; push(i, f); waiting = 1;
         x[i] += vx[i] * f; y[i] += vy[i] * f;
@@ -284,7 +304,9 @@ window.LAB = window.LAB || {};
     view.lpx = view.px; view.lpy = view.py;
     for (let k = wakes.length - 1; k >= 0; k--) { wakes[k].age += dt; if (wakes[k].age > WAKE.life) wakes.splice(k, 1); }
     shape.step && shape.step(P, L.ctx, t);
-    const fastest = simulate(dt, f, t) + drift * 0.06 * 14 * 1.6; // the parallax moves the deepest dots this much
+    grain = P.n > BASE ? Math.min(1, grain + dt / FADE) : Math.max(0, grain - dt / FADE);
+    if (!grain) live = BASE;
+    const fastest = simulate(dt, f, t) + drift * 0.06 * PARALLAX * 1.6; // magic-ok: the parallax's ease and the deepest dot's depth, so how far it moves them
     calm = fastest < CALM && !wakes.length && view.intro === 1 ? calm + 1 : 0;
     render();
   }
@@ -300,7 +322,7 @@ window.LAB = window.LAB || {};
     setOffset(v) { if (v === view.so) return; view.so = v; if (reduce) render(); else wake(); },
     POUR, // seconds the hero takes to draw itself on load; wheel.js brings its beads in with it
     // the dots as they stand, for morph.js: page positions (dust: screen), colour class, whether dust, each class's colour
-    dots: () => ({ x, y, cls: P.cls, amb: P.amb, rgb: CLS.map((s) => s.match(/\d+/g).map(Number)) }),
+    dots: () => ({ x: x.subarray(0, live), y, cls: P.cls, amb: P.amb, rgb: CLS }),
     wakeCount: () => wakes.length, // for tests
     bowRadius: () => (bow.on ? bow.R : 0), // for tests
     distances(px, py, ids) { // for tests: each listed dot's screen distance from a point, or every dot's if no list

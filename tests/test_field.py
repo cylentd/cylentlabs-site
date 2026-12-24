@@ -288,8 +288,8 @@ def test_dots_are_round_not_squares(stats, mouse):
         if not (s["squares"] == 0 and s["partial"] == 0):
             problems.append(str(s))
         lo, hi = s["radii"]
-        # px: dot sizes 2-3.2, depth scale 0.6-1.6, a little wider than the squares
-        if not (0.5 < lo and hi < 3.5):
+        # px: other dots 2-3.2 wide; the helix's grains (2026-12-24) 0.62 of a dot at the front, a sixth of that at a tail's far end
+        if not (0.1 < lo and hi < 3.5):
             problems.append(str(s))
     assert not problems, problems
 

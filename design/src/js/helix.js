@@ -1,24 +1,27 @@
 /* Hero: a turning double helix in 3D, standing upright. Games ride one of its strands and tools the other, one bead
-   each, and every rung wears the colours of the two beads nearest its ends. One bead is open at a time: the one at the
-   front, or the one a visitor points at, and the strands part and glow beside it. A sideways drag or flick, by mouse or
+   each. The strands are stardust: fine grains, dense in the middle and hazy at the edge, each in the colour of the
+   bead nearest it. One bead is open at a time: the one at the front, or the one a visitor points at, and the strands
+   part and take its colour beside it. A sideways drag or flick, by mouse or
    finger, spins it all. This file owns the helix's turn, its dots and which bead is open; wheel.js shows the beads. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
-  const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
+  const LEN = 1000, RADIUS = 225, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
   const TURNS = 2.5; // with nine beads in this order they reach the front evenly, 40 degrees apart
-  const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
-  const LENS = 1.9; // the viewer's distance, in helix lengths
-  const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take
+  const YAW = 0.1, TIP = 0.05; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
+  const LENS = 3.2; // the viewer's distance, in helix lengths
+  const WIDE = 0.8, TALL = 0.97; // the most of the stage's width and height it may take
   const BESIDE = 0.36, WIDE_SCREEN = 900; // on a wide screen it stands left of centre, beside the words; px, as in hero.css
   const REST = 0.3; // rad/s before --field-pace: a new bead at the front every 4 to 5 s
   const RESUME = 1500; // ms after a visitor lets go before the front bead takes over again
   const LEAD = 0.04; // how much nearer a bead must be to take the front, so two level ones don't swap back and forth
   const GLIDE = 0.3, STOP = 0.25; // s, time constants: the glow's move between beads, the strand's stop and start
   const FORK = 0.09, SWELL = 0.7; // the glow's half-length along the strand, and how far the strands part there
-  const SEED = 11, SHARE = 0.84; // of the field's dots; the rest stay dust
-  const OF = 10, BACKBONE = 6; // of every ten dots, six draw the strands and four the rungs
-  const RUNGS = 10, GAP = 0.1; // rungs per turn; the gap between a rung's two halves, of its width
+  const SEED = 11, DUST = 0.16; // of the page's own dots (P.base), the share left as background dust; all the others are grains
+  const TAIL = 0.04; // how far the strands run on past the first and last bead, of the length, thinning out
+  const RUNGS = 9, RUNG_DOTS = 26, GAP = 0.1; // rungs per turn; dots in each; the gap between a rung's two halves, of its width
+  const CORE = 7, HAZE = 24, IN_CORE = 0.72; // model units: how widely grains scatter round their strand, and the share in the tight middle
+  const BLEND = 0.06; // of the length: how far two neighbours' colours mix where they meet
   const NEVER = 0.01, STEP_MAX = 0.05; // rad/s below which a spin has ended; the longest step in s, after a stalled frame
   const POINTS = 32; // of a drag's path kept
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,7 +58,7 @@ window.LAB = window.LAB || {};
   };
 
   const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
-  let m = 0, u, strand, frac, jx, view = null; // the helix's dots: how many, and each one's place on it
+  let dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
   let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
   let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
   let held = null, FLICK = null; // the press spinning it now; the flick tokens
@@ -105,18 +108,24 @@ window.LAB = window.LAB || {};
     calm, grab: null, drag: null, release: null, // the spin's three handlers, set below unless motion is reduced
   };
 
-  // one dot's place on the helix: a strand's dot has strand 0 or 1; a rung's has -1 and how far across it sits
-  function lay(P, r, i) {
+  const inside = (v) => Math.max(0, Math.min(1, v));
+  // grain j's place on the helix: a strand's has strand 0 or 1; a rung's has -1 and how far across it sits. The first
+  // grains make the rungs, evenly spaced, and all the others the strands, scattered (Box-Muller) round their middles
+  const RUNG_COUNT = Math.round(TURNS * RUNGS), LONG = 1 + 2 * TAIL;
+  function lay(P, r, i, j) {
+    const bell = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(r() * TAU);
     L.claim(P, i);
-    jx[i] = (r() - 0.5) * 2; u[i] = r(); // magic-ok: -1 to 1, a fixed offset, so the strands have thickness without shimmering
-    if (i % OF < BACKBONE) strand[i] = (i >> 1) & 1;
-    else {
-      const n = Math.round(TURNS * RUNGS), f = r() * (1 - GAP);
-      strand[i] = -1; u[i] = (1 + Math.floor(r() * (n - 1))) / n; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
-      P.cls[i] = nearest(u[i], frac[i] >= 1 / 2); P.lit[i] = 1;
+    if (j < RUNG_COUNT * RUNG_DOTS) {
+      const f = (((j % RUNG_DOTS) + 1 / 2) / RUNG_DOTS) * (1 - GAP);
+      strand[i] = -1; u[i] = ((Math.floor(j / RUNG_DOTS) + 1 / 2) / RUNG_COUNT) * LONG - TAIL; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
+      home[i] = nearest(u[i], frac[i] >= 1 / 2);
+    } else {
+      const wide = r() < IN_CORE ? CORE : HAZE;
+      strand[i] = j & 1; u[i] = r() * LONG - TAIL; off.set([bell() * wide, bell() * wide, bell() * wide], i * AXES);
+      home[i] = nearest(u[i] + (r() - 1 / 2) * BLEND, strand[i] === 1);
     }
-    P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // magic-ok: leaving, the bottom lets go first, a tenth of it at random
-    P.enter[i] = u[i]; // arriving: it fills from the top down
+    P.ord[i] = inside((1 - u[i]) * 0.9 + r() * 0.1); // magic-ok: leaving, the bottom lets go first, a tenth of it at random
+    P.enter[i] = inside(u[i]); // arriving: it fills from the top down
   }
   // the hue of a place on one strand: its nearest bead there
   function nearest(at, tool) {
@@ -125,26 +134,29 @@ window.LAB = window.LAB || {};
     return hues[best];
   }
 
-  // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near)
-  const SMALL = 0.6, LARGE = 1.6, DEPTH = 4, LIT_MIN = 0.9; // dot scales: the limits, how fast it grows with q.k, a lit dot's smallest
-  const DIM_BELOW = 0.96, BRIGHT_FROM = 1.04; // q.k
-  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a strand's dot takes its hue
+  const AXES = 3; // along, across, deep
+  const GRAIN = 0.62, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain and a rung's at the front; at the back and at a tail's end, of that
+  const DIM_BELOW = 0.34, BRIGHT_FROM = 0.62; // of the way from the back to the front
+  const RUNG_IN = 0.96; // of the radius: a rung stops just inside its strands
+  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a grain takes its hue
   const SHELL = 0.3; // of the radius: how far in front of a bead a strand must pass to be seen over it
   function move(P, i, solid) {
     const th = u[i] * TAU * TURNS + phase, d = (u[i] - glow) / FORK, near = Math.exp(-d * d), part = near * SWELL;
-    let across, deep;
-    if (strand[i] >= 0) {
-      const s = th + strand[i] * Math.PI, lit = near > GLOWS;
-      across = RADIUS * Math.sin(s) + jx[i] + (strand[i] ? -1 : 1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(s);
-      P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? hues[on] : 0;
-    } else { // each half-rung pulls back toward its own strand as they part
-      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = 1 - 2 * f;
-      across = RADIUS * Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(th) * w;
+    const o = i * AXES, rung = strand[i] < 0;
+    let across, z; // z: 1 at the front, -1 at the back
+    if (rung) { // each half-rung pulls back toward its own strand as they part
+      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = (1 - 2 * f) * RUNG_IN;
+      z = Math.cos(th) * w; across = RADIUS * (Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * SPREAD);
+    } else {
+      const s = th + strand[i] * Math.PI;
+      z = Math.cos(s); across = RADIUS * (Math.sin(s) + (strand[i] ? -1 : 1) * part * SPREAD) + off[o + 1];
     }
-    const q = project(view, (u[i] - 0.5) * LEN, across, deep), size = Math.max(SMALL, Math.min(LARGE, 1 + (q.k - 1) * DEPTH)); // magic-ok: from the middle
+    const deep = RADIUS * z + off[o + 2], q = project(view, (u[i] - 1 / 2) * LEN + off[o], across, deep), k = (z + 1) / 2;
+    const tail = inside(1 - Math.max(-u[i], u[i] - 1) / TAIL); // 1 between the end beads, 0 at a tail's end
     P.tx[i] = q.x; P.ty[i] = q.y;
-    P.sz[i] = hidden(q, deep, solid) ? 0 : P.lit[i] ? Math.max(LIT_MIN, size) : size;
-    if (!P.lit[i]) P.lvl[i] = q.k < DIM_BELOW ? 0 : q.k < BRIGHT_FROM ? 1 : 2;
+    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : GRAIN) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
+    P.cls[i] = !rung && near > GLOWS ? hues[on] : home[i];
+    P.lvl[i] = k < DIM_BELOW ? 0 : k < BRIGHT_FROM ? 1 : 2;
   }
   // a bead at the back is solid: it hides the dots beside and behind it, and the near strand still passes in front
   function hidden(q, deep, solid) {
@@ -156,17 +168,18 @@ window.LAB = window.LAB || {};
   }
 
   L.shapes.hero = {
+    fine: true, // it draws with the field's extra grains, and with a deeper fade from front to back
     init(P, c) {
-      const r = L.rng(SEED);
-      m = c.sw ? Math.floor(P.n * SHARE) : 0; // no stage measured yet: dust only
-      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
-      for (let i = 0; i < P.n; i++) { if (i < m) lay(P, r, i); else L.ambient(P, r, i); }
-      if (!m) return;
+      const r = L.rng(SEED), base = P.base || P.n, n = c.sw ? Math.floor(base * DUST) : P.n; // no stage measured yet: dust only
+      dust = [n === P.n ? 0 : base - n, n === P.n ? n : base]; // the last of the page's own dots, so the extra grains are never dust
+      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); home = new Uint8Array(P.n); off = new Float32Array(P.n * AXES);
+      for (let i = 0, j = 0; i < P.n; i++) { if (i >= dust[0] && i < dust[1]) L.ambient(P, r, i); else lay(P, r, i, j++); }
+      if (n === P.n) return;
       view = fit(c);
       if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {
-      if (!m) return;
+      if (dust[1] - dust[0] === P.n) return;
       const limit = (s) => Math.min(STEP_MAX, Math.max(0, s)), now = performance.now();
       const dt = limit(t - last), dw = limit((now - wall) / 1000); last = t; wall = now; // magic-ok: ms in a second
       if (held) spin = rate(held, now); // held: it follows the pointer
@@ -176,7 +189,8 @@ window.LAB = window.LAB || {};
       const solid = L.helix.wheel ? L.helix.wheel.place(dw) : [];
       if (!calm && !pinned && now > free) open(L.helixRules.front(places, phase, on));
       glow = ease(glow, places[on].at, dw, GLIDE);
-      for (let i = 0; i < m; i++) move(P, i, solid);
+      for (let i = 0; i < dust[0]; i++) move(P, i, solid);
+      for (let i = dust[1]; i < P.n; i++) move(P, i, solid);
     },
   };
 
