@@ -31,6 +31,7 @@
   --step-1: 1.125rem;
   --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  --bye: min(20vw, 7.5rem); /* the goodbye the dust writes: two lines on a phone, one on a wide screen */
 
   /* space */
   --gutter: 16px;
@@ -79,7 +80,7 @@
   --embed-badge-nudge: 4px;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots. base is what every
      shape gets; the rest of count are the helix's extra grains, drawn only while it is the shape on show. */
-  --field-count: 15300;
+  --field-count: 26000;
   --field-count-phone: 9000;
   --field-base: 5200;
   --field-base-phone: 1500;
@@ -136,7 +137,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --bye: min(9.4vw, 8.5rem); --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back

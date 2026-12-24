@@ -58,7 +58,7 @@ window.LAB = window.LAB || {};
   };
 
   const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
-  let dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
+  let grain = 0, dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
   let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
   let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
   let held = null, FLICK = null; // the press spinning it now; the flick tokens
@@ -135,7 +135,7 @@ window.LAB = window.LAB || {};
   }
 
   const AXES = 3; // along, across, deep
-  const GRAIN = 0.62, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain and a rung's at the front; at the back and at a tail's end, of that
+  const GRAIN = 0.62, GRAIN_WIDE = 0.86, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain at the front, on a phone and on a wide screen, where the strand is thicker, and a rung's; at the back and at a tail's end, of that
   const DIM_BELOW = 0.34, BRIGHT_FROM = 0.62; // of the way from the back to the front
   const RUNG_IN = 0.96; // of the radius: a rung stops just inside its strands
   const GLOWS = 0.35; // how close to the open bead, 0 to 1, a grain takes its hue
@@ -154,7 +154,7 @@ window.LAB = window.LAB || {};
     const deep = RADIUS * z + off[o + 2], q = project(view, (u[i] - 1 / 2) * LEN + off[o], across, deep), k = (z + 1) / 2;
     const tail = inside(1 - Math.max(-u[i], u[i] - 1) / TAIL); // 1 between the end beads, 0 at a tail's end
     P.tx[i] = q.x; P.ty[i] = q.y;
-    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : GRAIN) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
+    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : grain) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
     P.cls[i] = !rung && near > GLOWS ? hues[on] : home[i];
     P.lvl[i] = k < DIM_BELOW ? 0 : k < BRIGHT_FROM ? 1 : 2;
   }
@@ -175,7 +175,7 @@ window.LAB = window.LAB || {};
       u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); home = new Uint8Array(P.n); off = new Float32Array(P.n * AXES);
       for (let i = 0, j = 0; i < P.n; i++) { if (i >= dust[0] && i < dust[1]) L.ambient(P, r, i); else lay(P, r, i, j++); }
       if (n === P.n) return;
-      view = fit(c);
+      view = fit(c); grain = c.small ? GRAIN : GRAIN_WIDE;
       if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {

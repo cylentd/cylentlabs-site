@@ -14,7 +14,7 @@
   const BIG = 1.3, DOT = 2, DOT_PHONE = 1.7; // a landed dot, in grid gaps, so they just touch; a flying one, px
   const LUMA = [54, 183, 19]; // Rec. 709 weights, of 256
   const OPAQUE = 255, FAINT = 230; // alpha of a landed dot and of one leaving the strand
-  const GONE = "opacity 500ms 250ms"; // the dots fade once the sharp picture is over them
+  const HOLD = 250, FADE = 500, GONE = `opacity ${FADE}ms ${HOLD}ms`; // ms: the dots fade once the sharp picture is over them
 
   // sizes of the inputs below, in order: from, to (page px), their colours, and two random numbers per dot
   const VS = `#version 300 es
@@ -106,14 +106,14 @@
   }
   function fly(done) {
     cancelAnimationFrame(loop); cv.style.transition = "none"; cv.style.opacity = 1;
-    let t0 = 0, told = false;
+    let t0 = 0, told = false, landed = false;
     const step = (ms) => {
       t0 = t0 || ms;
-      const t = Math.min(1, (ms - t0) / 1000 / SECONDS); // magic-ok: ms in a second
+      const past = ms - t0 - SECONDS * 1000, t = Math.min(1, 1 + past / 1000 / SECONDS); // magic-ok: ms in a second; past is ms since the landing
       draw(t);
       if (t >= HANDOVER && !told) { told = true; done(); }
-      if (t < 1) loop = requestAnimationFrame(step);
-      else { cv.style.transition = GONE; cv.style.opacity = 0; }
+      if (t >= 1 && !landed) { landed = true; cv.style.transition = GONE; cv.style.opacity = 0; }
+      if (past < HOLD + FADE) loop = requestAnimationFrame(step); // until they have gone, or a scroll leaves them behind
     };
     loop = requestAnimationFrame(step);
   }

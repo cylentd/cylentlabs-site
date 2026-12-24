@@ -1,4 +1,4 @@
-/* The chapter rail: follows body[data-active] (set by chapters.js) to mark the chapter being read, names it on the
+/* The chapter rail: follows body[data-reading] (set by chapters.js) to mark the chapter being read, names it on the
    phone pill, and opens and closes the pill's list. It also marks html[data-scrolling] while the page moves, until
    --t-chrome-back after it stops, so the phone's corner chrome (this pill, the back-to-top button) can step aside the
    way a phone browser's toolbar does. rail.css and chapters.css keep it shown while open or focused. */
@@ -9,7 +9,7 @@
   const label = now.textContent;
 
   const mark = () => {
-    const id = document.body.dataset.active;
+    const id = document.body.dataset.reading;
     let lit = null;
     links.forEach((a) => {
       const on = a.dataset.for === id;
@@ -54,6 +54,6 @@
     clearTimeout(still);
     still = setTimeout(() => delete root.dataset.scrolling, back);
   }, { passive: true });
-  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ["data-active"] });
+  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ["data-reading"] });
   mark();
 })();

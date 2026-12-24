@@ -74,6 +74,7 @@
   --step-1: 1.125rem;
   --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  --bye: min(20vw, 7.5rem); /* the goodbye the dust writes: two lines on a phone, one on a wide screen */
 
   /* space */
   --gutter: 16px;
@@ -122,7 +123,7 @@
   --embed-badge-nudge: 4px;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots. base is what every
      shape gets; the rest of count are the helix's extra grains, drawn only while it is the shape on show. */
-  --field-count: 15300;
+  --field-count: 26000;
   --field-count-phone: 9000;
   --field-base: 5200;
   --field-base-phone: 1500;
@@ -179,7 +180,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --bye: min(9.4vw, 8.5rem); --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -298,6 +299,10 @@ body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-
   .helix__stage { min-height: 58svh; } /* the big name sits under it */
 }
 
+/* while a game's picture is forming (games.js), the big name would read as that game's title */
+.hero__now { transition: opacity var(--t-fast), visibility var(--t-fast); }
+.is-playing .hero__now { opacity: 0; visibility: hidden; }
+
 /* once the helix has handed off to a chapter, its names would float over nothing: fade them out quickly
    (chapters.js sets body[data-active]); back at the top they return with the helix */
 body:not([data-active="hero"]) .helix__names { opacity: 0; transition: opacity var(--t-fast); }
@@ -377,7 +382,7 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
    phone size, then the words. The showcase is always the biggest thing; the motif stays smaller than it. */
 .chapter {
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: var(--space-5) var(--gutter) var(--space-6);
+  padding: var(--space-5) var(--gutter); /* the same air at every seam of the page: this under one section, this over the next */
   overflow-x: clip; /* the glow behind the words reaches past a phone's edge; never let it scroll the page sideways */
 }
 .chapter__motif { position: relative; width: min(64vw, var(--motif-w)); aspect-ratio: 18 / 7; }
@@ -498,6 +503,11 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
 .foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
 .foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
+/* the front page's ending: no panel and no rule, the dust runs on, and it gathers into the goodbye (words.js) */
+.foot--dust { padding-block: var(--space-5) var(--space-2); background: none; border: 0; }
+.foot--dust .foot__bye { max-width: var(--bar-max); margin: 0 auto; padding: 0 0 var(--space-5); font-size: var(--bye); line-height: 1; text-wrap: balance; }
+.has-ink .foot__bye { color: transparent; }
+.has-ink .foot__bye::selection { color: var(--bg); }
 .foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }
@@ -529,7 +539,7 @@ html { scroll-behavior: smooth; }
   font-size: var(--step--1);
   transition: opacity var(--t-fast), visibility var(--t-fast);
 }
-body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
+body[data-reading="hero"] .rail, .is-playing .rail { opacity: 0; visibility: hidden; } /* nor over a game, which it does not list */
 .rail.is-off { opacity: 0; visibility: hidden; } /* the projects are behind you: the note or the footer is up */
 @media (max-width: 1099px) {
   /* the pill steps aside while the page scrolls (rail.js), never while its list is open or a key has focused it */
@@ -793,7 +803,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__point { fill: var(--ember-soft); }
 
 /* the newest note, on the front page under the projects, and the way to the rest */
-.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) var(--gutter); }
 .notes h2 { margin: 0; font: 400 var(--step-2) / 1.1 var(--font-display); }
 .notes__card {
   display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
@@ -814,7 +824,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .chapter[data-scene] .chapter__motif { display: none; }
 </style></noscript>
 </head>
-<body data-active="hero">
+<body data-active="hero" data-reading="hero">
 <a class="skip" href="#games">Skip to the games</a>
 <canvas id="field" class="field" aria-hidden="true"></canvas>
 <header class="hero" id="top" data-stop="hero">
@@ -900,7 +910,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
   </div>
 <section class="notes" aria-labelledby="notes-h"><h2 id="notes-h">Newest lab note</h2><a class="notes__card" href="/lab/no-trees-in-my-forest/"><img src="assets/lab/lantern-grove.webp" alt="" loading="lazy"><span class="notes__words"><strong>There are no trees in my forest</strong><span>A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.</span><span class="lab__when"><time datetime="2026-11-29">Nov 29, 2026</time> · 7 min read</span></span></a><a class="btn" href="/lab/">All lab notes</a></section>
 </main>
-<footer class="foot">
+<footer class="foot foot--dust">
   <p class="foot__bye">thanks for stopping by.</p>
   <div class="foot__row">
     <a class="foot__mark" href="#top">cylent labs</a>
@@ -1220,7 +1230,7 @@ window.LAB = window.LAB || {};
   };
 
   const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
-  let dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
+  let grain = 0, dust = [0, 0], u, strand, frac, home, off, view = null; // the dust's first and last dot; each grain's place on the helix, its own hue and its scatter
   let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
   let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
   let held = null, FLICK = null; // the press spinning it now; the flick tokens
@@ -1297,7 +1307,7 @@ window.LAB = window.LAB || {};
   }
 
   const AXES = 3; // along, across, deep
-  const GRAIN = 0.62, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain and a rung's at the front; at the back and at a tail's end, of that
+  const GRAIN = 0.62, GRAIN_WIDE = 0.86, RUNG = 0.5, FAR = 0.45, TIP_SIZE = 0.35; // dot scales: a strand's grain at the front, on a phone and on a wide screen, where the strand is thicker, and a rung's; at the back and at a tail's end, of that
   const DIM_BELOW = 0.34, BRIGHT_FROM = 0.62; // of the way from the back to the front
   const RUNG_IN = 0.96; // of the radius: a rung stops just inside its strands
   const GLOWS = 0.35; // how close to the open bead, 0 to 1, a grain takes its hue
@@ -1316,7 +1326,7 @@ window.LAB = window.LAB || {};
     const deep = RADIUS * z + off[o + 2], q = project(view, (u[i] - 1 / 2) * LEN + off[o], across, deep), k = (z + 1) / 2;
     const tail = inside(1 - Math.max(-u[i], u[i] - 1) / TAIL); // 1 between the end beads, 0 at a tail's end
     P.tx[i] = q.x; P.ty[i] = q.y;
-    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : GRAIN) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
+    P.sz[i] = hidden(q, deep, solid) ? 0 : (rung ? RUNG : grain) * (FAR + (1 - FAR) * k) * (TIP_SIZE + (1 - TIP_SIZE) * tail);
     P.cls[i] = !rung && near > GLOWS ? hues[on] : home[i];
     P.lvl[i] = k < DIM_BELOW ? 0 : k < BRIGHT_FROM ? 1 : 2;
   }
@@ -1337,7 +1347,7 @@ window.LAB = window.LAB || {};
       u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); home = new Uint8Array(P.n); off = new Float32Array(P.n * AXES);
       for (let i = 0, j = 0; i < P.n; i++) { if (i >= dust[0] && i < dust[1]) L.ambient(P, r, i); else lay(P, r, i, j++); }
       if (n === P.n) return;
-      view = fit(c);
+      view = fit(c); grain = c.small ? GRAIN : GRAIN_WIDE;
       if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {
@@ -1392,6 +1402,81 @@ window.LAB = window.LAB || {};
   stage.addEventListener("pointermove", L.helix.drag, { passive: true });
   stage.addEventListener("pointerup", L.helix.release);
   stage.addEventListener("pointercancel", L.helix.release);
+})();
+
+/* The ending: the stardust gathers and writes the goodbye. The words stay on the page as real text, for screen readers
+   and for selecting, but clear: the grains sit exactly on their letters, wherever the browser wraps them. A swipe or the
+   mouse scatters them and they come back, as everywhere in the field. */
+window.LAB = window.LAB || {};
+(() => {
+  const L = window.LAB, el = document.querySelector(".foot__bye");
+  if (!el || !L.shapes || !document.getElementById("field")) return;
+  const SEED = 29, DUST = 0.16; // of the page's own dots, the share left as background dust, as in the hero
+  const FINE = 2, INKED = 128; // samples to a px of the letters; the alpha that counts as ink
+  const LOOSE = 0.05, DRIFT = 26; // the share of grains that hang off the letters, and how far, px
+  const GRAIN = [0.5, 0.8]; // dot scales, smallest and largest
+  const BLEND = 0.09; // of the width: how far two neighbouring colours mix
+  const WRITE = 1.1, NIB = 0.05; // in the field's seconds: the time to write the line; how much of it a grain takes to appear
+  const AWAY = 0.5; // s without a step means the page was elsewhere, so it is written afresh
+  const SHINE = 6, BEAM = 0.05; // s between two glints crossing the words; a glint's half-width, of the line
+  const TAU = Math.PI * 2;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let along = null, size = null, dust = [0, 0], born = 0, last = -Infinity; // along: each grain's place on its line, 0 to 1
+
+  // where the letters have ink: [x, y] in px from the words' own corner, and how far along its line each one is
+  L.ink = () => {
+    const css = getComputedStyle(el), box = el.getBoundingClientRect(), text = el.firstChild, range = document.createRange();
+    const cv = document.createElement("canvas"), pen = cv.getContext("2d", { willReadFrequently: true });
+    const PAD = DRIFT; // an italic leans out of its box
+    cv.width = Math.ceil((box.width + PAD * 2) * FINE); cv.height = Math.ceil((box.height + PAD * 2) * FINE);
+    pen.scale(FINE, FINE); pen.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`; pen.textBaseline = "alphabetic";
+    const up = pen.measureText("x"), rise = up.fontBoundingBoxAscent, high = rise + up.fontBoundingBoxDescent;
+    let left = Infinity, right = -Infinity;
+    for (const m of text.data.matchAll(/\S+/g)) {
+      range.setStart(text, m.index); range.setEnd(text, m.index + m[0].length);
+      const r = range.getBoundingClientRect(), x = r.left - box.left;
+      pen.fillText(m[0], x + PAD, r.top - box.top + PAD + (r.height - high) / 2 + rise);
+      left = Math.min(left, x); right = Math.max(right, x + r.width);
+    }
+    const px = pen.getImageData(0, 0, cv.width, cv.height).data, out = [];
+    for (let i = 3, k = 0; i < px.length; i += 4, k++) { // magic-ok: rgba, alpha last
+      if (px[i] < INKED) continue;
+      const x = (k % cv.width) / FINE - PAD;
+      out.push({ x, y: Math.floor(k / cv.width) / FINE - PAD, at: Math.max(0, Math.min(1, (x - left) / (right - left))) });
+    }
+    return out;
+  };
+
+  L.shapes.foot = {
+    fine: true, // it takes the helix's extra grains
+    init(P, c) {
+      const r = L.rng(SEED), base = P.base || P.n, ink = c.sw ? L.ink() : [], n = ink.length ? Math.floor(base * DUST) : P.n;
+      dust = ink.length ? [base - n, base] : [0, P.n]; along = new Float32Array(P.n); size = new Float32Array(P.n);
+      for (let i = 0; i < P.n; i++) {
+        if (i >= dust[0] && i < dust[1]) { L.ambient(P, r, i); continue; }
+        const s = ink[Math.floor(r() * ink.length)], a = r() * TAU, off = r() < LOOSE ? DRIFT * r() : 0;
+        L.claim(P, i);
+        P.tx[i] = c.sx + s.x + Math.cos(a) * off; P.ty[i] = c.sy + s.y + Math.sin(a) * off;
+        const hue = Math.floor((s.at + (r() - 1 / 2) * BLEND) * L.HUES.length);
+        P.cls[i] = L.hue(L.HUES[Math.max(0, Math.min(L.HUES.length - 1, hue))]);
+        P.lvl[i] = r() < 1 / 2 ? 1 : 2; P.ord[i] = 1 - s.at; along[i] = s.at;
+        P.sz[i] = size[i] = GRAIN[0] + (GRAIN[1] - GRAIN[0]) * r();
+      }
+    },
+    step(P, c, t) {
+      if (dust[1] - dust[0] === P.n) return;
+      if (t - last > AWAY) born = t;
+      last = t;
+      const nib = calm ? 2 : (t - born) / WRITE, glint = calm ? -1 : ((t - born) % SHINE) / WRITE; // 2: long since written
+      for (let i = 0; i < P.n; i++) {
+        if (P.amb[i]) continue;
+        // the page's own dots fly in from the last shape; the extra grains follow the nib
+        P.sz[i] = i < dust[0] ? size[i] : size[i] * Math.max(0, Math.min(1, (nib - along[i]) / NIB));
+        P.lit[i] = t - born > SHINE && Math.abs(along[i] - glint) < BEAM ? 1 : 0;
+      }
+    },
+  };
+  document.documentElement.classList.add("has-ink"); // chapters.css: the text itself goes clear
 })();
 
 /* Points: draws the field's dots on the graphics chip, in one call however many there are. The helix's thousands of
@@ -2045,7 +2130,7 @@ window.LAB = window.LAB || {};
   const BIG = 1.3, DOT = 2, DOT_PHONE = 1.7; // a landed dot, in grid gaps, so they just touch; a flying one, px
   const LUMA = [54, 183, 19]; // Rec. 709 weights, of 256
   const OPAQUE = 255, FAINT = 230; // alpha of a landed dot and of one leaving the strand
-  const GONE = "opacity 500ms 250ms"; // the dots fade once the sharp picture is over them
+  const HOLD = 250, FADE = 500, GONE = `opacity ${FADE}ms ${HOLD}ms`; // ms: the dots fade once the sharp picture is over them
 
   // sizes of the inputs below, in order: from, to (page px), their colours, and two random numbers per dot
   const VS = `#version 300 es
@@ -2137,14 +2222,14 @@ window.LAB = window.LAB || {};
   }
   function fly(done) {
     cancelAnimationFrame(loop); cv.style.transition = "none"; cv.style.opacity = 1;
-    let t0 = 0, told = false;
+    let t0 = 0, told = false, landed = false;
     const step = (ms) => {
       t0 = t0 || ms;
-      const t = Math.min(1, (ms - t0) / 1000 / SECONDS); // magic-ok: ms in a second
+      const past = ms - t0 - SECONDS * 1000, t = Math.min(1, 1 + past / 1000 / SECONDS); // magic-ok: ms in a second; past is ms since the landing
       draw(t);
       if (t >= HANDOVER && !told) { told = true; done(); }
-      if (t < 1) loop = requestAnimationFrame(step);
-      else { cv.style.transition = GONE; cv.style.opacity = 0; }
+      if (t >= 1 && !landed) { landed = true; cv.style.transition = GONE; cv.style.opacity = 0; }
+      if (past < HOLD + FADE) loop = requestAnimationFrame(step); // until they have gone, or a scroll leaves them behind
     };
     loop = requestAnimationFrame(step);
   }
@@ -2170,7 +2255,7 @@ window.LAB = window.LAB || {};
   const L = window.LAB, box = document.querySelector(".games");
   if (!box) return;
   const SWIPE = 40; // px of sideways travel that counts as a swipe, if it is also more than the travel up or down
-  const SEEN = 0.25; // how much of the stage is on screen when the first picture forms
+  const SEEN = 0.5; // how much of the stage is on screen when the first picture forms and the strand's big name steps aside
   const KEYS = { ArrowRight: 1, ArrowLeft: -1 };
   const stage = box.querySelector(".games__stage"), dots = [...box.querySelectorAll(".games__dots button")];
   const arts = [...box.querySelectorAll(".games__art")], cards = [...box.querySelectorAll(".games__card")];
@@ -2207,8 +2292,10 @@ window.LAB = window.LAB || {};
   }, { passive: true });
   mark();
   // scrolling down without picking: the strand pours into the first game's picture as the stage comes into view
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); if (shown < 0) pick(on); } }, { threshold: SEEN });
-  seen.observe(stage);
+  new IntersectionObserver(([e]) => {
+    document.body.classList.toggle("is-playing", e.isIntersecting); // hero.css: over the picture, the strand's name would read as this game's
+    if (e.isIntersecting && shown < 0) pick(on);
+  }, { threshold: SEEN }).observe(stage);
 })();
 
 /* Demos: a chapter's clip starts once it is mostly on screen (--clip-in-view) and scrolling, the page's or a row's, has
@@ -2280,7 +2367,7 @@ window.LAB = window.LAB || {};
   new IntersectionObserver(([e]) => { footSeen = e.isIntersecting; show(); }).observe(foot);
 })();
 
-/* The chapter rail: follows body[data-active] (set by chapters.js) to mark the chapter being read, names it on the
+/* The chapter rail: follows body[data-reading] (set by chapters.js) to mark the chapter being read, names it on the
    phone pill, and opens and closes the pill's list. It also marks html[data-scrolling] while the page moves, until
    --t-chrome-back after it stops, so the phone's corner chrome (this pill, the back-to-top button) can step aside the
    way a phone browser's toolbar does. rail.css and chapters.css keep it shown while open or focused. */
@@ -2291,7 +2378,7 @@ window.LAB = window.LAB || {};
   const label = now.textContent;
 
   const mark = () => {
-    const id = document.body.dataset.active;
+    const id = document.body.dataset.reading;
     let lit = null;
     links.forEach((a) => {
       const on = a.dataset.for === id;
@@ -2336,12 +2423,12 @@ window.LAB = window.LAB || {};
     clearTimeout(still);
     still = setTimeout(() => delete root.dataset.scrolling, back);
   }, { passive: true });
-  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ["data-active"] });
+  new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ["data-reading"] });
   mark();
 })();
 
-/* Chapters: the hero's helix, then one chapter per project. The active one is the last whose motif box (or clip, in
-   a scene) has risen past 62% of the screen height; the field draws that shape inside the box and scrolls it with the page. */
+/* Chapters: the hero's helix, one chapter per project, then the footer, where the dust writes the goodbye. The active one is the
+   last whose motif box (or clip, in a scene) has come into view, past LINE of the screen height; the field draws that shape inside the box and scrolls it with the page. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB;
@@ -2349,12 +2436,16 @@ window.LAB = window.LAB || {};
   if (!hero || !L.field) return;
   const stops = [{ id: "hero", box: hero }].concat(
     [...document.querySelectorAll(".chapter")].map((s) => {
-      const id = s.dataset.stop, box = s.querySelector(".chapter__motif");
+      const id = s.dataset.stop, box = s.querySelector(".chapter__motif"), name = s.querySelector(".chapter__head") || box;
       // a scene's box runs up behind its clip: the clip's own top brings the dots in, and the shape keeps clear of it
-      return s.dataset.scene ? { id, box, cue: s.querySelector(".chapter__shows"), clip: s.querySelector(".chapter__show") } : { id, box, cue: box };
+      return s.dataset.scene ? { id, box, name, cue: s.querySelector(".chapter__shows"), clip: s.querySelector(".chapter__show") } : { id, box, name, cue: box };
     })
   );
-  const LINE = 0.62;
+  const LINE = 0.9; // early, so a shape is ready by the time its place is up the screen, not an empty gap
+  const end = L.shapes && L.shapes.foot && document.querySelector(".foot__bye");
+  const END = 0.75; // of the screen, later than LINE: the last tool's shape is still leaving
+  if (end) stops.push({ id: "foot", box: end, name: end, cue: end, line: END });
+  const READ = 0.6; // the rail waits for a chapter's name to rise this far before it says that is the one being read
   let active = -1, queued = false;
 
   const measure = (el) => { const r = el.getBoundingClientRect(); return { sx: r.left, sy: r.top + scrollY, sw: r.width, sh: r.height }; };
@@ -2362,9 +2453,13 @@ window.LAB = window.LAB || {};
 
   function update(remeasure) {
     queued = false;
-    const line = innerHeight * LINE;
-    let k = 0;
-    stops.forEach((s, i) => { if (i && s.cue.getBoundingClientRect().top < line) k = i; });
+    let k = 0, read = 0;
+    stops.forEach((s, i) => {
+      const past = (el, line) => !i || el.getBoundingClientRect().top < innerHeight * line;
+      if (past(s.cue, s.line || LINE)) k = i;
+      if (past(s.name, READ)) read = i;
+    });
+    if (document.body.dataset.reading !== stops[read].id) document.body.dataset.reading = stops[read].id;
     if (k !== active || remeasure) {
       active = k;
       document.body.dataset.active = stops[k].id;
@@ -2373,7 +2468,7 @@ window.LAB = window.LAB || {};
   }
   const queue = (remeasure) => { if (!queued) { queued = true; requestAnimationFrame(() => update(remeasure === true)); } };
   addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue); // the 62% line moves with the window height; the boxes only move on lab:layout
+  addEventListener("resize", queue); // the line moves with the window height; the boxes only move on lab:layout
   // lab:layout: the boxes moved (field.js once a resize settles, built.js on a toggle). Re-measuring rebuilds the
   // shape, so cancelling the event tells field.js not to rebuild it a second time.
   addEventListener("lab:layout", (e) => { e.preventDefault(); queue(true); });

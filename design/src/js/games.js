@@ -5,7 +5,7 @@
   const L = window.LAB, box = document.querySelector(".games");
   if (!box) return;
   const SWIPE = 40; // px of sideways travel that counts as a swipe, if it is also more than the travel up or down
-  const SEEN = 0.25; // how much of the stage is on screen when the first picture forms
+  const SEEN = 0.5; // how much of the stage is on screen when the first picture forms and the strand's big name steps aside
   const KEYS = { ArrowRight: 1, ArrowLeft: -1 };
   const stage = box.querySelector(".games__stage"), dots = [...box.querySelectorAll(".games__dots button")];
   const arts = [...box.querySelectorAll(".games__art")], cards = [...box.querySelectorAll(".games__card")];
@@ -42,6 +42,8 @@
   }, { passive: true });
   mark();
   // scrolling down without picking: the strand pours into the first game's picture as the stage comes into view
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); if (shown < 0) pick(on); } }, { threshold: SEEN });
-  seen.observe(stage);
+  new IntersectionObserver(([e]) => {
+    document.body.classList.toggle("is-playing", e.isIntersecting); // hero.css: over the picture, the strand's name would read as this game's
+    if (e.isIntersecting && shown < 0) pick(on);
+  }, { threshold: SEEN }).observe(stage);
 })();

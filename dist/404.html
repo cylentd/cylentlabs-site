@@ -61,6 +61,7 @@
   --step-1: 1.125rem;
   --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+  --bye: min(20vw, 7.5rem); /* the goodbye the dust writes: two lines on a phone, one on a wide screen */
 
   /* space */
   --gutter: 16px;
@@ -109,7 +110,7 @@
   --embed-badge-nudge: 4px;
   /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots. base is what every
      shape gets; the rest of count are the helix's extra grains, drawn only while it is the shape on show. */
-  --field-count: 15300;
+  --field-count: 26000;
   --field-count-phone: 9000;
   --field-base: 5200;
   --field-base-phone: 1500;
@@ -166,7 +167,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --bye: min(9.4vw, 8.5rem); --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -285,6 +286,10 @@ body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-
   .helix__stage { min-height: 58svh; } /* the big name sits under it */
 }
 
+/* while a game's picture is forming (games.js), the big name would read as that game's title */
+.hero__now { transition: opacity var(--t-fast), visibility var(--t-fast); }
+.is-playing .hero__now { opacity: 0; visibility: hidden; }
+
 /* once the helix has handed off to a chapter, its names would float over nothing: fade them out quickly
    (chapters.js sets body[data-active]); back at the top they return with the helix */
 body:not([data-active="hero"]) .helix__names { opacity: 0; transition: opacity var(--t-fast); }
@@ -298,7 +303,7 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
    phone size, then the words. The showcase is always the biggest thing; the motif stays smaller than it. */
 .chapter {
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: var(--space-5) var(--gutter) var(--space-6);
+  padding: var(--space-5) var(--gutter); /* the same air at every seam of the page: this under one section, this over the next */
   overflow-x: clip; /* the glow behind the words reaches past a phone's edge; never let it scroll the page sideways */
 }
 .chapter__motif { position: relative; width: min(64vw, var(--motif-w)); aspect-ratio: 18 / 7; }
@@ -419,6 +424,11 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
 .foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
 .foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
+/* the front page's ending: no panel and no rule, the dust runs on, and it gathers into the goodbye (words.js) */
+.foot--dust { padding-block: var(--space-5) var(--space-2); background: none; border: 0; }
+.foot--dust .foot__bye { max-width: var(--bar-max); margin: 0 auto; padding: 0 0 var(--space-5); font-size: var(--bye); line-height: 1; text-wrap: balance; }
+.has-ink .foot__bye { color: transparent; }
+.has-ink .foot__bye::selection { color: var(--bg); }
 .foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }
@@ -656,7 +666,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__point { fill: var(--ember-soft); }
 
 /* the newest note, on the front page under the projects, and the way to the rest */
-.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) var(--gutter); }
 .notes h2 { margin: 0; font: 400 var(--step-2) / 1.1 var(--font-display); }
 .notes__card {
   display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);

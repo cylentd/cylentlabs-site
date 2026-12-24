@@ -88,7 +88,7 @@ global.LAB = { field: { setStop: (id, geo) => { stop = { id, geo }; }, setOffset
 global.requestAnimationFrame = (f) => f();
 load("chapters");
 const at = (y) => { global.scrollY = y; send(root, "scroll"); return stop; };
-const line = 800 * 0.62; // chapters.js LINE on the stub's 800 px screen
+const line = 800 * 0.9; // chapters.js LINE on the stub's 800 px screen
 say({ before: at(2000 - line - 1).id, after: at(2000 - line + 1).id, hole: at(1600).geo.hole });
 """
 

@@ -6,7 +6,7 @@
   font-size: var(--step--1);
   transition: opacity var(--t-fast), visibility var(--t-fast);
 }
-body[data-active="hero"] .rail { opacity: 0; visibility: hidden; }
+body[data-reading="hero"] .rail, .is-playing .rail { opacity: 0; visibility: hidden; } /* nor over a game, which it does not list */
 .rail.is-off { opacity: 0; visibility: hidden; } /* the projects are behind you: the note or the footer is up */
 @media (max-width: 1099px) {
   /* the pill steps aside while the page scrolls (rail.js), never while its list is open or a key has focused it */

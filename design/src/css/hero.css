@@ -69,6 +69,10 @@ body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-
   .helix__stage { min-height: 58svh; } /* the big name sits under it */
 }
 
+/* while a game's picture is forming (games.js), the big name would read as that game's title */
+.hero__now { transition: opacity var(--t-fast), visibility var(--t-fast); }
+.is-playing .hero__now { opacity: 0; visibility: hidden; }
+
 /* once the helix has handed off to a chapter, its names would float over nothing: fade them out quickly
    (chapters.js sets body[data-active]); back at the top they return with the helix */
 body:not([data-active="hero"]) .helix__names { opacity: 0; transition: opacity var(--t-fast); }

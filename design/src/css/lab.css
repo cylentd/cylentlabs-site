@@ -212,7 +212,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__point { fill: var(--ember-soft); }
 
 /* the newest note, on the front page under the projects, and the way to the rest */
-.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) var(--gutter); }
 .notes h2 { margin: 0; font: 400 var(--step-2) / 1.1 var(--font-display); }
 .notes__card {
   display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
