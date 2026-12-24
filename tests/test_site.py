@@ -119,8 +119,6 @@ console.log(JSON.stringify(out));
 
 
 def test_the_rail_leaves_once_the_projects_are_read():
-    if not shutil.which("node"):
-        pytest.skip("node not installed")
     res = subprocess.run(["node", "-", str(SRC / "js")], input=RAIL_HARNESS, capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(res.stdout) == {"reading": False, "note": True, "footOnly": True, "backUp": False}
 
