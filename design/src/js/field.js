@@ -73,7 +73,7 @@ window.LAB = window.LAB || {};
     const prev = new Float32Array(N), ord = P.ord.slice();
     for (let i = 0; i < N; i++) prev[i] = y[i] + (P.amb[i] ? 0 : view.so);
     if (newSo !== undefined) view.so = newSo;
-    const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh };
+    const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh, hole: geo.hole }; // hole: a clip the shape must leave clear, if any
     shape = L.shapes[stopId] || L.shapes.hero;
     L.ctx = c;
     shape.init(P, c);

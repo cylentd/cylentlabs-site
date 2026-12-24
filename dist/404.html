@@ -76,6 +76,11 @@
   /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
   --show-w: 300px;
   --motif-w: 360px;
+  --house-h: 430px; /* Seat Scout's seats: how tall the rows stand, and how much of that runs up behind the phone */
+  --house-lap: 170px;
+  --house-glow-w: min(130vw, 860px); /* the screen's light on them: how wide, how far below the phone, how strong */
+  --house-glow-drop: 34%;
+  --house-glow: 16%;
   /* a bead on the helix, resting and open */
   --bead-rest: 30px;
   --bead-open: 62px;
@@ -157,7 +162,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -313,6 +318,18 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
   border: 1px solid var(--line); border-radius: 22px; background: var(--bg-lift);
 }
 .chapter__show video, .chapter__show img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
+/* Seat Scout's scene: the phone is the cinema's screen, and the dots are its seats (shapes.js), wrapping its lower half
+   and running out past the page's edges below it. Its light falls on the front rows. */
+[data-scene="house"] .chapter__motif {
+  align-self: stretch; width: auto; margin-inline: calc(-1 * var(--gutter)); aspect-ratio: auto;
+  height: var(--house-h); margin-top: calc(-1 * var(--house-lap));
+}
+[data-scene="house"] .chapter__shows { position: relative; z-index: 1; }
+[data-scene="house"] .chapter__shows::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-1 * var(--house-glow-drop)); width: var(--house-glow-w); height: 90%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) var(--house-glow), transparent), transparent);
+}
+[data-scene="house"] .chapter__text { margin-top: var(--space-2); }
 /* pause and play (demos.js shows it; reduced motion keeps it hidden with the still): the whole clip is the button, so
    tapping the screen pauses it, like a video app. Nothing is drawn while it plays; a play mark sits in the middle while
    it is held, and the keyboard's focus ring outlines the clip with the current mark showing */

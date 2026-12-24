@@ -2,6 +2,7 @@
 import re
 
 SHAPE_IDS = {"teamwatch", "tcg", "seat"}  # one per shape in design/src/js/shapes.js
+SCENES = {"house"}  # a chapter whose dots gather round its clip; drawn by its shape, laid out by chapters.css
 COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},
     "hero": {"wordmark", "name", "email_label", "github_label", "linkedin_label", "names_label", "quote"},
@@ -44,6 +45,7 @@ def check_projects(data):
         for u in p["use"]:
             need(str(u.get("href", "")).startswith("https://"), f"projects.json: {pid}.use hrefs must be https")
         need(len(p["use"]) < 2 or all(u.get("label") for u in p["use"]), f"projects.json: {pid} has several use links, so each needs a label")
+        need(p.get("scene") is None or p["scene"] in SCENES, f"projects.json: {pid}.scene must be null or one of {sorted(SCENES)}")
         hl = p.get("headline")
         need(hl is None or {"value", "label"} <= set(hl), f"projects.json: {pid}.headline needs value and label")
         need(1 <= len(p["clips"]) <= 3, f"projects.json: {pid}.clips holds one to three phone clips")

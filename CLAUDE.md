@@ -1,6 +1,6 @@
 # Cylent Labs site: agent notes
 
-Portfolio at cylentlabs.com. One static page: a particle DNA helix in the hero with a bead for each game and tool, a full-screen stage that shows one game at a time (Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer, Black Ice), one chapter per tool (Team Watch, Restock Watch, Seat Scout) with a small particle motif, its phone clips and its links, then the newest lab note. Picking a bead flies the helix's dots into that game's picture; scrolling hands them off to each chapter's motif.
+Portfolio at cylentlabs.com. One static page: a particle DNA helix in the hero with a bead for each game and tool, a full-screen stage that shows one game at a time (Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer, Black Ice), one chapter per tool (Team Watch, Restock Watch, Seat Scout) with a small particle motif, its phone clips and its links, then the newest lab note. Picking a bead flies the helix's dots into that game's picture; scrolling hands them off to each chapter's motif. Seat Scout has a scene (`scene` in `data/projects.json`): its phone is a cinema screen and the dots are the seats around it.
 
 ## Commands
 
@@ -21,7 +21,7 @@ TDD is the default; standards live in the `testing` skill.
 | One test | `python -m pytest tests/test_helix.py::test_a_page_scroll_spins_nothing` |
 | One file | `python -m pytest tests/test_helix.py` |
 | While working | `python -m pytest -x` (stops at the first failure) |
-| Full suite | `python -m pytest` (242 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
+| Full suite | `python -m pytest` (258 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
 | Before land | `python $HOME/.agents/skills/testing/scripts/land_gate.py` |
 | Mutation score | `python $HOME/.agents/skills/testing/scripts/mutate.py` |
 

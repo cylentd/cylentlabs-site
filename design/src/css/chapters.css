@@ -26,6 +26,18 @@
   border: 1px solid var(--line); border-radius: 22px; background: var(--bg-lift);
 }
 .chapter__show video, .chapter__show img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
+/* Seat Scout's scene: the phone is the cinema's screen, and the dots are its seats (shapes.js), wrapping its lower half
+   and running out past the page's edges below it. Its light falls on the front rows. */
+[data-scene="house"] .chapter__motif {
+  align-self: stretch; width: auto; margin-inline: calc(-1 * var(--gutter)); aspect-ratio: auto;
+  height: var(--house-h); margin-top: calc(-1 * var(--house-lap));
+}
+[data-scene="house"] .chapter__shows { position: relative; z-index: 1; }
+[data-scene="house"] .chapter__shows::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-1 * var(--house-glow-drop)); width: var(--house-glow-w); height: 90%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) var(--house-glow), transparent), transparent);
+}
+[data-scene="house"] .chapter__text { margin-top: var(--space-2); }
 /* pause and play (demos.js shows it; reduced motion keeps it hidden with the still): the whole clip is the button, so
    tapping the screen pauses it, like a video app. Nothing is drawn while it plays; a play mark sits in the middle while
    it is held, and the keyboard's focus ring outlines the clip with the current mark showing */

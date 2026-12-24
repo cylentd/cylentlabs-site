@@ -55,6 +55,7 @@
     },
     {
       "id": "seat",
+      "scene": "house",
       "name": "Seat Scout",
       "hook": "Find good seats for the big movies in IMAX and Dolby.",
       "draft": false,

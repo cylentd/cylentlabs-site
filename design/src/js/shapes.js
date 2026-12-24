@@ -77,34 +77,63 @@ window.LAB = window.LAB || {};
     };
   })();
 
-  // seat-scout: a curved auditorium under its screen; the best open block glows, and seats open and close as you watch
+  // Seat Scout: the cinema around the phone, which is its screen. Rows of seats curve round it and grow toward you. Each
+  // seat is a cushion in a U of arms and back, open to the screen, the way a seat map draws one; a taken seat is dim. A
+  // scan runs from the front row to the back every few seconds, and as it passes the best open seats they light up.
   L.shapes.seat = (() => {
-    const COLS = 13, ROWS = 7;
-    let seat, m, H;
+    const SEED = 37, SCAN = 5, SWEEP = 0.4, BAND = 0.7; // seconds between scans; the share of one spent sweeping; rows it lights each way
+    const SHARE = 0.66, TAKEN = 0.4; // the most of the field that sits down, the rest stay dust; how many seats are sold
+    // a phone's house and a desktop's: rows, px between the nearest seats, seats from the middle to the aisle, dot scale
+    const SIZES = { phone: { rows: 8, pitch: 33, aisle: 3, dot: 0.5 }, wide: { rows: 9, pitch: 50, aisle: 5, dot: 0.75 } };
+    const FAR = 0.62, NEARER = 0.5, DOT_GROWS = 0.45; // the back of the room's scale, what the nearest row adds, and what that adds to a dot
+    const TOP = 0.14, DEEP = 0.8, SPREAD = 1.15, CURVE = 0.1; // of the box: the first row, first to last, how rows space out, how far the ends rise
+    const HALF = 520, EDGE = 2, REACH = 30; // px from the middle to the side walls, clear of the chapter list; px kept at a phone's edge; most seats a side
+    const AISLE = 0.8, WIDTH = 0.36, CLEAR = 8; // an aisle, in seats; half a seat, of its pitch; px between a seat and the phone
+    // the seats a scan can find: rows from the back, first seat from the middle, how many together
+    const FINDS = [[2, -1, 3], [1, 1, 2], [3, -2, 2], [1, -3, 3]]; // magic-ok: a table of seats
+    // one seat, in halves of its width: arms down, the back across, then the cushion between them
+    const SEAT = [[-1, -0.5], [-1, 0.05], [-0.85, 0.55], [-0.3, 0.72], [0.3, 0.72], [0.85, 0.55], [1, 0.05], [1, -0.5], [-0.36, -0.1], [0.36, -0.1]]; // magic-ok: a drawing
+    let slot = [], m = 0, H, rows = 0;
+
+    // every seat the box has room for, front row first: its middle on the page, half its width, and who sits there
+    function plan(c, z) {
+      const list = [], r = L.rng(SEED), mid = c.sw / 2, wall = Math.min(mid - EDGE, HALF), h = c.hole;
+      const behind = (x, y, w) => h && x + w > h.sx - CLEAR && x - w < h.sx + h.sw + CLEAR && y - w < h.sy + h.sh + CLEAR;
+      for (let row = 0; row < z.rows; row++) {
+        const k = row / (z.rows - 1), size = FAR + NEARER * k, gap = z.pitch * size, w = gap * WIDTH; // k = 1 is nearest you
+        for (let n = -REACH; n <= REACH; n++) {
+          const dx = (n + (Math.abs(n) > z.aisle ? Math.sign(n) * AISLE : 0)) * gap;
+          if (Math.abs(dx) + w > wall) continue;
+          const x = c.sx + mid + dx, y = c.sy + c.sh * (TOP + DEEP * Math.pow(k, SPREAD) - CURVE * Math.pow(dx / wall, 2));
+          const find = FINDS.findIndex(([back, from, len]) => back === z.rows - 1 - row && n >= from && n < from + len);
+          const taken = r() < TAKEN && find < 0;
+          if (!behind(x, y, w)) list.push({ x, y, w, row, find, taken, size });
+        }
+      }
+      return list;
+    }
     return {
       init(P, c) {
-        const r = L.rng(37); m = motifCount(P); seat = new Int16Array(P.n); H = L.hue("seat");
-        const gap = Math.min(1 / (COLS + 1), (c.sh / c.sw) / (ROWS + 2.5)), rowGap = gap * c.sw / c.sh;
+        const r = L.rng(SEED), z = c.small ? SIZES.phone : SIZES.wide, all = c.sw ? plan(c, z) : [];
+        H = L.hue("seat"); rows = z.rows;
+        const room = Math.floor((P.n * SHARE) / SEAT.length); // whole seats only
+        slot = all.slice(Math.max(0, all.length - room)); // too few dots: the far row goes first
+        m = slot.length * SEAT.length;
         for (let i = 0; i < P.n; i++) {
-          if (i >= m) { L.ambient(P, r, i); continue; }
+          if (i >= m) { L.ambient(P, r, i); P.lvl[i] = 0; continue; } // the dust dims with the house lights
+          const s = slot[Math.floor(i / SEAT.length)], [ax, ay] = SEAT[i % SEAT.length];
           L.claim(P, i);
-          if (i % 9 === 0) { // the screen: a shallow arc across the top
-            const u = r() - 0.5; seat[i] = -1;
-            put(P, i, c, 0.5 + u * gap * COLS, 0.05 + u * u * 0.25, 0); P.cls[i] = 0; P.lvl[i] = 2; continue;
-          }
-          const s = i % (COLS * ROWS), col = s % COLS, row = Math.floor(s / COLS), dx = col - (COLS - 1) / 2;
-          seat[i] = s;
-          put(P, i, c, 0.5 + dx * gap + (r() - 0.5) * gap * 0.15, 0.24 + row * rowGap + dx * dx * rowGap * 0.03 + (r() - 0.5) * rowGap * 0.15, 0);
-          const best = row >= 3 && row <= 4 && col >= 5 && col <= 7, taken = !best && r() < 0.45;
-          P.cls[i] = best ? H : 0; P.lit[i] = best ? 1 : 0; P.lvl[i] = taken ? 0 : 2;
+          P.tx[i] = s.x + ax * s.w; P.ty[i] = s.y + ay * s.w; P.sz[i] = z.dot + DOT_GROWS * s.size;
         }
       },
       step(P, c, t) {
-        // one seat outside the best block flips every 1.6 s
-        const flip = Math.floor(t / 1.6), a = (flip * 7) % (COLS * ROWS), b = (flip * 13 + 5) % (COLS * ROWS);
+        const n = Math.floor(t / SCAN), at = ((t % SCAN) / SCAN / SWEEP) * (rows + 1) - 1; // the row the scan is on
+        const next = n % FINDS.length, before = (n + FINDS.length - 1) % FINDS.length;
+        const best = at >= rows - 1 - FINDS[next][0] ? next : before; // the last find stays lit until the scan reaches the next
         for (let i = 0; i < m; i++) {
-          if (seat[i] === a && !P.lit[i]) P.lvl[i] = 0;
-          if (seat[i] === b && !P.lit[i]) P.lvl[i] = 2;
+          const s = slot[Math.floor(i / SEAT.length)], found = s.find === best;
+          P.cls[i] = found ? H : 0; P.lvl[i] = s.taken ? 0 : 2;
+          P.lit[i] = found || (!s.taken && Math.abs(at - s.row) < BAND) ? 1 : 0;
         }
       },
     };

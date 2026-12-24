@@ -174,15 +174,18 @@ def chapter(p, copy):
     links.append(built_toggle(p, copy))
     pid = esc(p["id"])
     # name first: the motif, the name and the way in read in one glance, then the clips prove the hook
+    motif = f'    <div class="chapter__motif" aria-hidden="true">{motif_labels(p)}</div>\n'
+    scene = p.get("scene")  # a scene's dots gather around the clip, not above the name: Seat Scout's phone is the screen
     return (
-        f'  <section class="chapter" id="{pid}" data-stop="{pid}" {hue(p["id"])}>\n'
-        f'    <div class="chapter__motif" aria-hidden="true">{motif_labels(p)}</div>\n'
+        f'  <section class="chapter" id="{pid}" data-stop="{pid}"{f' data-scene="{esc(scene)}"' if scene else ""} {hue(p["id"])}>\n'
+        f'{"" if scene else motif}'
         f'    <div class="chapter__head">\n'
         f'      <h2>{esc(p["name"])}</h2>\n'
         f'      <p class="chapter__hook">{esc(p["hook"])}</p>\n'
         f'      {main_door(p, copy)}\n'
         f'    </div>\n'
         f'    {shows(p, copy)}\n'
+        f'{motif if scene else ""}'
         f'    <div class="chapter__text">\n'
         f'      {headline(p)}\n'
         f'      <div class="chapter__links">{"".join(links)}</div>\n'

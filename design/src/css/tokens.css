@@ -46,6 +46,11 @@
   /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
   --show-w: 300px;
   --motif-w: 360px;
+  --house-h: 430px; /* Seat Scout's seats: how tall the rows stand, and how much of that runs up behind the phone */
+  --house-lap: 170px;
+  --house-glow-w: min(130vw, 860px); /* the screen's light on them: how wide, how far below the phone, how strong */
+  --house-glow-drop: 34%;
+  --house-glow: 16%;
   /* a bead on the helix, resting and open */
   --bead-rest: 30px;
   --bead-open: 62px;
@@ -127,7 +132,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
