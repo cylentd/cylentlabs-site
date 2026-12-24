@@ -173,5 +173,5 @@ def test_team_watch_carries_the_models_result_and_both_doors():
     assert [u["label"] for u in team["use"]] == ["Team Watch", "Draft War Room"]
 
 
-def test_the_front_page_has_three_tools():
-    assert [p["name"] for p in PROJECTS] == ["Team Watch", "Restock Watch", "Seat Scout"]
+def test_the_front_page_lists_the_tools_in_order():
+    assert [p["name"] for p in PROJECTS] == ["Team Watch", "Flowstate", "Restock Watch", "Seat Scout"]

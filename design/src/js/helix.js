@@ -6,7 +6,7 @@ window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
   const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
-  const TURNS = 2.86; // with eight beads in this order they reach the front at the most even intervals, 25 to 52 degrees apart
+  const TURNS = 2.5; // with nine beads in this order they reach the front evenly, 40 degrees apart
   const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
   const LENS = 1.9; // the viewer's distance, in helix lengths
   const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take

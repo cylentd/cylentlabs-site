@@ -1,7 +1,7 @@
 """Shape checks where data enters the build. A missing field fails the build, not the page."""
 import re
 
-SHAPE_IDS = {"teamwatch", "tcg", "seat"}  # one per shape in design/src/js/shapes.js
+SHAPE_IDS = {"teamwatch", "flowstate", "tcg", "seat"}  # one per shape in design/src/js/shapes.js
 SCENES = {"house"}  # a chapter whose dots gather round its clip; drawn by its shape, laid out by chapters.css
 COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},

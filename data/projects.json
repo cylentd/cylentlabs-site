@@ -36,6 +36,25 @@
       "how": null
     },
     {
+      "id": "flowstate",
+      "name": "Flowstate",
+      "hook": "Tell it what you want. A crew of AI agents builds it and checks in when they need you.",
+      "draft": false,
+      "headline": null,
+      "clips": [{ "src": "assets/demos/flowstate-phone.mp4", "poster": "assets/previews/flowstate-phone.webp", "alt": "Flowstate on a phone, with sample work: three questions about games are answered with a tap each and sent, then the dashboard shows how far along each game is." }],
+      "built": {
+        "stack": ["Python", "Claude Code", "Codex", "Git"],
+        "points": [
+          "You talk to one chat. It plans the work and hands it out to other agents.",
+          "Each builder gets its own copy of the code and writes the tests first.",
+          "A different agent reviews the work before it goes in.",
+          "Questions wait on one page, with pictures, so I can answer from my phone."
+        ]
+      },
+      "use": [{ "label": "See the code", "href": "https://github.com/cylentd/flowstate" }],
+      "how": null
+    },
+    {
       "id": "tcg",
       "name": "Restock Watch",
       "hook": "A price and stock tracker for Pokémon, One Piece and Riftbound cards. Retired now, kept here for the design.",

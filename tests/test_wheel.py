@@ -66,7 +66,7 @@ const at = (more) => ({ pointerId: 1, pointerType: "mouse", button: 0, buttons: 
   const held = turn(); seconds(1);
   out.hover = { id, opened: opened(), name: name(), href: big.href, drift: turn() - held };
   links[id].fire("pointerleave"); seconds(1.2); out.afterShort = opened()[0] === id;
-  seconds(0.8); out.afterLong = opened()[0]; out.front = L.HUES.reduce((a, b) => (near(b) > near(a) ? b : a));
+  seconds(1.2); out.afterLong = opened()[0]; out.front = L.HUES.reduce((a, b) => (near(b) > near(a) ? b : a));
 
   // the big name does what the open bead does
   let clicks = 0; links[opened()[0]].addEventListener("click", () => clicks++); big.fire("click"); out.bigClicks = clicks;
@@ -115,7 +115,7 @@ def test_games_ride_one_strand_and_tools_the_other(wheel):
 
 
 def test_the_tools_sit_between_the_games(wheel):
-    assert [p["tool"] for p in wheel["places"]] == [False, True, False, True, False, True, False, False]
+    assert [p["tool"] for p in wheel["places"]] == [False, True, False, True, False, True, False, True, False]
     heights = [s["y"] for s in wheel["spots"]]
     assert heights == sorted(heights)  # listed from the top down
 
@@ -125,6 +125,13 @@ def test_the_two_strands_are_half_a_turn_apart(wheel):
     n = len(wheel["places"])
     around = [math.tau * wheel["turns"] * k / n + (math.pi if p["tool"] else 0) for k, p in enumerate(wheel["places"])]
     assert [s["near"] for s in wheel["spots"]] == pytest.approx([math.cos(a) for a in around], abs=0.02)
+
+
+def test_the_beads_come_to_the_front_at_even_intervals(wheel):
+    n = len(wheel["places"])
+    around = sorted((math.tau * wheel["turns"] * (k + 0.5) / n + (math.pi if p["tool"] else 0)) % math.tau for k, p in enumerate(wheel["places"]))
+    gaps = [b - a for a, b in zip(around, [*around[1:], around[0] + math.tau])]
+    assert min(gaps) > 0.8 * math.tau / n  # a bead that follows too close opens before the last one has been seen
 
 
 def test_the_first_game_is_open_on_load(wheel):
@@ -150,7 +157,7 @@ def test_resting_on_a_bead_opens_it_and_stops_the_strand(wheel):
 
 def test_letting_go_gives_the_front_bead_the_name_after_a_pause(wheel):
     assert wheel["afterShort"]  # 1.2 s after leaving: still the one the visitor chose
-    assert wheel["afterLong"] == wheel["front"]  # 2 s after
+    assert wheel["afterLong"] == wheel["front"]  # 2.4 s after: at 2 s two beads are level, and the open one keeps its place
 
 
 def test_the_big_name_clicks_the_open_bead(wheel):

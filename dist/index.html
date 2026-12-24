@@ -62,6 +62,7 @@
   --hue-dozer: #ff7fa8;
   --hue-blackice: #d4eeff;
   --hue-teamwatch: #6fa8d8;
+  --hue-flowstate: #d6f05a;
   --hue-tcg: #f2c14e;
   --hue-seat: #4fc3b0;
 
@@ -824,11 +825,11 @@ body:has(.portal.is-entering)::after { opacity: 1; }
   <p class="hero__quote">welcome to my lab. have a look around.</p>
   <div class="helix js-wait">
     <div class="helix__stage" aria-hidden="true"></div>
-    <nav class="helix__names" aria-label="Games and tools"><a href="#games" data-bead="gridblaze" data-sign="assets/beads/gridblaze.svg" data-pic="assets/beads/gridblaze.webp" style="--hue: var(--hue-gridblaze)">Grid Blaze</a><a href="#games" data-bead="rumble" data-sign="assets/beads/rumble.svg" data-pic="assets/beads/rumble.webp" style="--hue: var(--hue-rumble)">Loft Rumble</a><a href="#games" data-bead="valley" data-sign="assets/beads/valley.svg" data-pic="assets/beads/valley.webp" style="--hue: var(--hue-valley)">Plush Valley</a><a href="#games" data-bead="dozer" data-sign="assets/beads/dozer.svg" data-pic="assets/beads/dozer.webp" style="--hue: var(--hue-dozer)">Plush Dozer</a><a href="#games" data-bead="blackice" data-sign="assets/beads/blackice.svg" data-pic="assets/beads/blackice.webp" style="--hue: var(--hue-blackice)">Black Ice</a><a href="#teamwatch" data-bead="teamwatch" data-sign="assets/beads/teamwatch.svg" data-pic="assets/beads/teamwatch.webp" style="--hue: var(--hue-teamwatch)">Team Watch</a><a href="#tcg" data-bead="tcg" data-sign="assets/beads/tcg.svg" data-pic="assets/beads/tcg.webp" style="--hue: var(--hue-tcg)">Restock Watch</a><a href="#seat" data-bead="seat" data-sign="assets/beads/seat.svg" data-pic="assets/beads/seat.webp" style="--hue: var(--hue-seat)">Seat Scout</a></nav>
+    <nav class="helix__names" aria-label="Games and tools"><a href="#games" data-bead="gridblaze" data-sign="assets/beads/gridblaze.svg" data-pic="assets/beads/gridblaze.webp" style="--hue: var(--hue-gridblaze)">Grid Blaze</a><a href="#games" data-bead="rumble" data-sign="assets/beads/rumble.svg" data-pic="assets/beads/rumble.webp" style="--hue: var(--hue-rumble)">Loft Rumble</a><a href="#games" data-bead="valley" data-sign="assets/beads/valley.svg" data-pic="assets/beads/valley.webp" style="--hue: var(--hue-valley)">Plush Valley</a><a href="#games" data-bead="dozer" data-sign="assets/beads/dozer.svg" data-pic="assets/beads/dozer.webp" style="--hue: var(--hue-dozer)">Plush Dozer</a><a href="#games" data-bead="blackice" data-sign="assets/beads/blackice.svg" data-pic="assets/beads/blackice.webp" style="--hue: var(--hue-blackice)">Black Ice</a><a href="#teamwatch" data-bead="teamwatch" data-sign="assets/beads/teamwatch.svg" data-pic="assets/beads/teamwatch.webp" style="--hue: var(--hue-teamwatch)">Team Watch</a><a href="#flowstate" data-bead="flowstate" data-sign="assets/beads/flowstate.svg" data-pic="assets/beads/flowstate.webp" style="--hue: var(--hue-flowstate)">Flowstate</a><a href="#tcg" data-bead="tcg" data-sign="assets/beads/tcg.svg" data-pic="assets/beads/tcg.webp" style="--hue: var(--hue-tcg)">Restock Watch</a><a href="#seat" data-bead="seat" data-sign="assets/beads/seat.svg" data-pic="assets/beads/seat.webp" style="--hue: var(--hue-seat)">Seat Scout</a></nav>
   </div>
   <a class="hero__now" aria-hidden="true" tabindex="-1"></a>
 </header>
-<nav class="rail" aria-label="Projects"><button type="button" class="rail__pill" aria-expanded="false" aria-controls="rail-list"><span class="rail__dot" aria-hidden="true"></span><span class="rail__now">Projects</span></button><ol class="rail__list" id="rail-list"><li><a href="#teamwatch" data-for="teamwatch" style="--hue: var(--hue-teamwatch)">Team Watch</a></li><li><a href="#tcg" data-for="tcg" style="--hue: var(--hue-tcg)">Restock Watch</a></li><li><a href="#seat" data-for="seat" style="--hue: var(--hue-seat)">Seat Scout</a></li></ol></nav>
+<nav class="rail" aria-label="Projects"><button type="button" class="rail__pill" aria-expanded="false" aria-controls="rail-list"><span class="rail__dot" aria-hidden="true"></span><span class="rail__now">Projects</span></button><ol class="rail__list" id="rail-list"><li><a href="#teamwatch" data-for="teamwatch" style="--hue: var(--hue-teamwatch)">Team Watch</a></li><li><a href="#flowstate" data-for="flowstate" style="--hue: var(--hue-flowstate)">Flowstate</a></li><li><a href="#tcg" data-for="tcg" style="--hue: var(--hue-tcg)">Restock Watch</a></li><li><a href="#seat" data-for="seat" style="--hue: var(--hue-seat)">Seat Scout</a></li></ol></nav>
 <canvas id="morph" class="morph" aria-hidden="true"></canvas>
 <main>
   <section class="games" id="games" aria-label="Games"><div class="games__stage">
@@ -849,6 +850,20 @@ body:has(.portal.is-entering)::after { opacity: 1; }
       <p class="chapter__num"><strong>+24 to +55</strong><span>points a season over the usual draft order, in simulated drafts from 2011 to 2025</span></p>
       <div class="chapter__links"><a class="btn" href="https://draft-war-room-livid.vercel.app">Draft War Room</a><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-teamwatch">How it&#x27;s built</button></div>
       <div class="chapter__built" id="built-teamwatch" hidden><ul class="chapter__stack"><li>Python</li><li>Claude</li><li>React</li><li>Canvas 2D</li><li>Vercel</li></ul><ul class="chapter__points"><li>Data from ESPN, Yahoo, Sleeper, betting props and weather, pulled every night.</li><li>The draft board runs on ff-jarvis, my own model, tested in simulated drafts from 2011 to 2025.</li><li>The board re-ranks in your browser after every pick, with no server.</li><li>Claude writes the words, and Python checks the numbers in them.</li><li>The pack tear follows your finger, and the stat sphere is 3D drawn on a 2D canvas.</li></ul></div>
+    </div>
+  </section>
+  <section class="chapter" id="flowstate" data-stop="flowstate" style="--hue: var(--hue-flowstate)">
+    <div class="chapter__motif" aria-hidden="true"></div>
+    <div class="chapter__head">
+      <h2>Flowstate</h2>
+      <p class="chapter__hook">Tell it what you want. A crew of AI agents builds it and checks in when they need you.</p>
+      <a class="btn btn--use" href="https://github.com/cylentd/flowstate" aria-label="See the code: Flowstate">See the code</a>
+    </div>
+    <div class="chapter__shows" data-count="1"><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/flowstate-phone.mp4" poster="assets/previews/flowstate-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Flowstate on a phone, with sample work: three questions about games are answered with a tap each and sent, then the dashboard shows how far along each game is."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure></div>
+    <div class="chapter__text">
+      
+      <div class="chapter__links"><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-flowstate">How it&#x27;s built</button></div>
+      <div class="chapter__built" id="built-flowstate" hidden><ul class="chapter__stack"><li>Python</li><li>Claude Code</li><li>Codex</li><li>Git</li></ul><ul class="chapter__points"><li>You talk to one chat. It plans the work and hands it out to other agents.</li><li>Each builder gets its own copy of the code and writes the tests first.</li><li>A different agent reviews the work before it goes in.</li><li>Questions wait on one page, with pictures, so I can answer from my phone.</li></ul></div>
     </div>
   </section>
   <section class="chapter" id="tcg" data-stop="tcg" style="--hue: var(--hue-tcg)">
@@ -902,7 +917,7 @@ window.LAB = window.LAB || {};
   const L = window.LAB;
   // in the page's order; every one has a hue and a bead on the hero's strand, and each tool a motif below
   L.GAMES = ["gridblaze", "rumble", "valley", "dozer", "blackice"];
-  L.TOOLS = ["teamwatch", "tcg", "seat"];
+  L.TOOLS = ["teamwatch", "flowstate", "tcg", "seat"];
   L.HUES = L.GAMES.concat(L.TOOLS);
   L.hue = (id) => 2 + L.HUES.indexOf(id);
 
@@ -1033,6 +1048,59 @@ window.LAB = window.LAB || {};
     };
   })();
 
+  // Flowstate: one line of dots is what you asked for. It splits into a lane for each agent, their lights run at their
+  // own pace and leave the lane lit behind them, and when the last one is in, the lanes join and the finished work lands.
+  L.shapes.flowstate = (() => {
+    const SEED = 83, EVERY = 6; // seconds for one piece of work
+    const LEFT = 0.05, SPLIT = 0.24, JOIN = 0.76, RIGHT = 0.95, BEND = 0.14; // across the box: the ends, where the lanes leave and meet, how long a bend is
+    const APART = 0.19, MID = 0.5; // of the box's height: between two lanes, and the middle one's place
+    const PACE = [0.42, 0.3, 0.5, 0.36, 0.46]; // each lane's run, as a share of EVERY
+    const DESK = [0.5, 0.42, 0.58, 0.44, 0.54]; // where each agent sits on its lane
+    const ASKED = 0.14, IN = 0.68, LANDED = 0.84; // shares of EVERY: the ask is at the split, the last lane is in, the work has landed
+    const RING = 0.037, RING_DOTS = 14, END_RING = 2, GAP = 1 / 95; // a desk's radius and the ends' next to it, dots round it, space between dots on a line
+    const TAIL = 0.09; // how much of the line glows behind a running light
+    let m = 0, slot = [], H;
+
+    const ease = (k) => { const e = Math.max(0, Math.min(1, k)); return e * e * (3 - 2 * e); }; // magic-ok: smoothstep
+    const lane = (j, x) => MID + (j - (PACE.length - 1) / 2) * APART * ease((x - SPLIT) / BEND) * ease((JOIN - x) / BEND);
+    // how far the light has come on a part of the line, k through one piece of work
+    const head = (part, k) => part < 0 ? LEFT + (SPLIT - LEFT) * ease(k / ASKED)
+      : part < PACE.length ? SPLIT + (JOIN - SPLIT) * ease((k - ASKED) / PACE[part])
+        : JOIN + (RIGHT - JOIN) * ease((k - IN) / (LANDED - IN));
+    return {
+      init(P, c) {
+        const r = L.rng(SEED), list = [], after = PACE.length, unit = Math.min(c.sw, c.sh * 2); // a ring stays round and small in a flat box
+        H = L.hue("flowstate"); m = motifCount(P);
+        const ring = (part, x, y, size) => {
+          for (let k = 0; k < RING_DOTS; k++) {
+            const a = (k / RING_DOTS) * TAU, rad = RING * size * unit;
+            list.push({ part, at: x - rad / c.sw, ring: true, // lit as the light touches its near side
+              x: x + (Math.cos(a) * rad) / c.sw, y: y + (Math.sin(a) * rad) / c.sh, cls: 0, lvl: 1 });
+          }
+        };
+        const line = (part, from, to, y, holes) => {
+          for (let x = from; x <= to; x += GAP) {
+            if (!holes.some(([at, size]) => Math.abs(x - at) < (RING * size * unit) / c.sw + GAP / 2)) list.push({ part, at: x, x, y: y(x), cls: 0, lvl: 1 });
+          }
+        };
+        line(-1, LEFT, SPLIT, () => MID, [[LEFT, END_RING]]);
+        PACE.forEach((_, j) => { line(j, SPLIT + GAP, JOIN - GAP, (x) => lane(j, x), [[DESK[j], 1]]); ring(j, DESK[j], lane(j, DESK[j]), 1); });
+        line(after, JOIN, RIGHT, () => MID, [[RIGHT, END_RING]]);
+        ring(-1, LEFT, MID, END_RING); ring(after, RIGHT, MID, END_RING);
+        slot = fill(P, c, m, list, r);
+        for (let i = m; i < P.n; i++) L.ambient(P, r, i);
+      },
+      step(P, c, t) {
+        const k = (t % EVERY) / EVERY, begun = (part) => part < 0 || k >= (part < PACE.length ? ASKED : IN);
+        for (let i = 0; i < m; i++) {
+          const s = slot[i], h = head(s.part, k), passed = begun(s.part) && s.at <= h;
+          const lit = passed && (s.ring || h - s.at < TAIL) && !(s.part < 0 && k > IN); // your end goes quiet once the work is in
+          P.cls[i] = passed ? H : 0; P.lit[i] = lit ? 1 : 0; P.lvl[i] = passed ? 2 : 1;
+        }
+      },
+    };
+  })();
+
   // Team Watch: its two signature screens. Left, this week's roster as a fanned pack of cards, the lit card cycling
   // like the rip. Right, a player's stat sphere unfolded into its radar: a six-spoke web with the player's season
   // ranks as a shape in the paper's hue, morphing between two players.
@@ -1097,7 +1165,7 @@ window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
   const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
-  const TURNS = 2.86; // with eight beads in this order they reach the front at the most even intervals, 25 to 52 degrees apart
+  const TURNS = 2.5; // with nine beads in this order they reach the front evenly, 40 degrees apart
   const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
   const LENS = 1.9; // the viewer's distance, in helix lengths
   const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take

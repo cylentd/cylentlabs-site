@@ -8,7 +8,7 @@ window.LAB = window.LAB || {};
   const L = window.LAB;
   // in the page's order; every one has a hue and a bead on the hero's strand, and each tool a motif below
   L.GAMES = ["gridblaze", "rumble", "valley", "dozer", "blackice"];
-  L.TOOLS = ["teamwatch", "tcg", "seat"];
+  L.TOOLS = ["teamwatch", "flowstate", "tcg", "seat"];
   L.HUES = L.GAMES.concat(L.TOOLS);
   L.hue = (id) => 2 + L.HUES.indexOf(id);
 
@@ -134,6 +134,59 @@ window.LAB = window.LAB || {};
           const s = slot[Math.floor(i / SEAT.length)], found = s.find === best;
           P.cls[i] = found ? H : 0; P.lvl[i] = s.taken ? 0 : 2;
           P.lit[i] = found || (!s.taken && Math.abs(at - s.row) < BAND) ? 1 : 0;
+        }
+      },
+    };
+  })();
+
+  // Flowstate: one line of dots is what you asked for. It splits into a lane for each agent, their lights run at their
+  // own pace and leave the lane lit behind them, and when the last one is in, the lanes join and the finished work lands.
+  L.shapes.flowstate = (() => {
+    const SEED = 83, EVERY = 6; // seconds for one piece of work
+    const LEFT = 0.05, SPLIT = 0.24, JOIN = 0.76, RIGHT = 0.95, BEND = 0.14; // across the box: the ends, where the lanes leave and meet, how long a bend is
+    const APART = 0.19, MID = 0.5; // of the box's height: between two lanes, and the middle one's place
+    const PACE = [0.42, 0.3, 0.5, 0.36, 0.46]; // each lane's run, as a share of EVERY
+    const DESK = [0.5, 0.42, 0.58, 0.44, 0.54]; // where each agent sits on its lane
+    const ASKED = 0.14, IN = 0.68, LANDED = 0.84; // shares of EVERY: the ask is at the split, the last lane is in, the work has landed
+    const RING = 0.037, RING_DOTS = 14, END_RING = 2, GAP = 1 / 95; // a desk's radius and the ends' next to it, dots round it, space between dots on a line
+    const TAIL = 0.09; // how much of the line glows behind a running light
+    let m = 0, slot = [], H;
+
+    const ease = (k) => { const e = Math.max(0, Math.min(1, k)); return e * e * (3 - 2 * e); }; // magic-ok: smoothstep
+    const lane = (j, x) => MID + (j - (PACE.length - 1) / 2) * APART * ease((x - SPLIT) / BEND) * ease((JOIN - x) / BEND);
+    // how far the light has come on a part of the line, k through one piece of work
+    const head = (part, k) => part < 0 ? LEFT + (SPLIT - LEFT) * ease(k / ASKED)
+      : part < PACE.length ? SPLIT + (JOIN - SPLIT) * ease((k - ASKED) / PACE[part])
+        : JOIN + (RIGHT - JOIN) * ease((k - IN) / (LANDED - IN));
+    return {
+      init(P, c) {
+        const r = L.rng(SEED), list = [], after = PACE.length, unit = Math.min(c.sw, c.sh * 2); // a ring stays round and small in a flat box
+        H = L.hue("flowstate"); m = motifCount(P);
+        const ring = (part, x, y, size) => {
+          for (let k = 0; k < RING_DOTS; k++) {
+            const a = (k / RING_DOTS) * TAU, rad = RING * size * unit;
+            list.push({ part, at: x - rad / c.sw, ring: true, // lit as the light touches its near side
+              x: x + (Math.cos(a) * rad) / c.sw, y: y + (Math.sin(a) * rad) / c.sh, cls: 0, lvl: 1 });
+          }
+        };
+        const line = (part, from, to, y, holes) => {
+          for (let x = from; x <= to; x += GAP) {
+            if (!holes.some(([at, size]) => Math.abs(x - at) < (RING * size * unit) / c.sw + GAP / 2)) list.push({ part, at: x, x, y: y(x), cls: 0, lvl: 1 });
+          }
+        };
+        line(-1, LEFT, SPLIT, () => MID, [[LEFT, END_RING]]);
+        PACE.forEach((_, j) => { line(j, SPLIT + GAP, JOIN - GAP, (x) => lane(j, x), [[DESK[j], 1]]); ring(j, DESK[j], lane(j, DESK[j]), 1); });
+        line(after, JOIN, RIGHT, () => MID, [[RIGHT, END_RING]]);
+        ring(-1, LEFT, MID, END_RING); ring(after, RIGHT, MID, END_RING);
+        slot = fill(P, c, m, list, r);
+        for (let i = m; i < P.n; i++) L.ambient(P, r, i);
+      },
+      step(P, c, t) {
+        const k = (t % EVERY) / EVERY, begun = (part) => part < 0 || k >= (part < PACE.length ? ASKED : IN);
+        for (let i = 0; i < m; i++) {
+          const s = slot[i], h = head(s.part, k), passed = begun(s.part) && s.at <= h;
+          const lit = passed && (s.ring || h - s.at < TAIL) && !(s.part < 0 && k > IN); // your end goes quiet once the work is in
+          P.cls[i] = passed ? H : 0; P.lit[i] = lit ? 1 : 0; P.lvl[i] = passed ? 2 : 1;
         }
       },
     };
