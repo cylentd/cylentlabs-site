@@ -38,7 +38,7 @@
     {
       "id": "flowstate",
       "name": "Flowstate",
-      "hook": "Run a whole team of coding agents, across all your projects, from one chat.",
+      "hook": "You bring the idea. A team of coding agents does the rest.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/flowstate-phone.mp4", "poster": "assets/previews/flowstate-phone.webp", "alt": "Flowstate on a phone, with sample work: three questions about games are answered with a tap each and sent, then the dashboard shows how far along each game is." }],
