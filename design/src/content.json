@@ -1,8 +1,8 @@
 {
   "site": {
     "title": "cylent labs",
-    "description": "Tools that watch fantasy football, trading card restocks and movie seats, by David Luu. ff-jarvis, Restock Watch, Seat Scout, Team Watch, Team Lock.",
-    "skip": "Skip to projects",
+    "description": "Browser games and live tools by David Luu. Play Grid Blaze, Loft Rumble, Plush Valley and Plush Dozer, or see Team Watch, Restock Watch and Seat Scout.",
+    "skip": "Skip to the games",
     "preview_alt": "cylent labs: a glowing particle helix beside the line welcome to my lab. have a look around."
   },
   "hero": {
@@ -11,8 +11,15 @@
     "email_label": "Email",
     "github_label": "GitHub",
     "linkedin_label": "LinkedIn",
-    "names_label": "Projects",
+    "names_label": "Games and tools",
     "quote": "welcome to my lab. have a look around."
+  },
+  "games": {
+    "label": "Games",
+    "play": "Play",
+    "soon": "Coming soon",
+    "soon_short": "soon",
+    "hub": "Visit the Loft"
   },
   "rail": {
     "label": "Projects"
@@ -27,6 +34,8 @@
     "home": "cylent labs",
     "draft": "Draft",
     "read": "min read",
+    "newest": "Newest lab note",
+    "all": "All lab notes",
     "feed": "RSS feed",
     "feed_title": "cylent labs: lab notes",
     "tree_branches": "Branches",

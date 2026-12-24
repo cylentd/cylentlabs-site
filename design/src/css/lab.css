@@ -210,3 +210,16 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
 .bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .bow__point { fill: var(--ember-soft); }
+
+/* the newest note, on the front page under the projects, and the way to the rest */
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes__card {
+  display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-lift); text-decoration: none; transition: border-color var(--t-fast);
+}
+.notes__card:hover { border-color: var(--ember); }
+.notes__card img { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.notes__words { display: grid; align-content: center; gap: var(--space-1); padding: var(--space-3); }
+.notes__words strong { font: 400 1.75rem / 1.1 var(--font-display); }
+.notes__words span { color: var(--ink-dim); }
+@media (min-width: 700px) { .notes__card:has(img) { grid-template-columns: 1fr 1fr; } }

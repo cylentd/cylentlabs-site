@@ -325,6 +325,28 @@ def index(posts, copy):
     )
 
 
+def cover(body):
+    """A note's first photo, as a path from the site's root. A drawing (svg) loses its labels when cropped to a card."""
+    shots = (IMAGE.fullmatch(line) for line in body.splitlines())
+    return next((m[2].replace("../", "") for m in shots if m and not m[2].endswith(".svg")), None)
+
+
+def newest(posts, copy):
+    """The front page's one card, for the newest published note, and a link to the rest. Nothing until one is published."""
+    published = newest_first([p for p in posts if not p["draft"]])
+    if not published:
+        return ""
+    p = published[0]
+    pic = cover(p["body"])
+    img = f'<img src="{esc(pic)}" alt="" loading="lazy">' if pic else ""  # the title beside it says what it is
+    return (
+        f'<section class="notes" aria-label="{esc(copy["newest"])}">'
+        f'<a class="notes__card" href="/lab/{esc(p["slug"])}/">{img}<span class="notes__words"><strong>{esc(p["title"])}</strong>'
+        f'<span>{esc(p["summary"])}</span>{when(p, copy)}</span></a>'
+        f'<a class="btn" href="/lab/">{esc(copy["all"])}</a></section>'
+    )
+
+
 def missing(copy, lab_copy):
     """The not-found page's body: one line, then home and the notes. `copy` is content.json's missing group."""
     return (

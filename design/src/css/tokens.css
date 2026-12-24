@@ -12,12 +12,15 @@
   /* how much of the glow behind a chapter's words is solid night before it fades out over the dust */
   --scrim-solid: 60%;
 
-  /* one hue per project: its rungs on the helix, its motif, its name. Order matches shapes.js L.HUES */
-  --hue-jarvis: #ff7a3d;
+  /* one hue per game and project: its bead and rungs on the helix, its name, its stage or motif. Listed in shapes.js */
+  --hue-gridblaze: #ff7a3d;
+  --hue-rumble: #b48cf0;
+  --hue-valley: #8bd46a;
+  --hue-dozer: #ff7fa8;
+  --hue-blackice: #d4eeff;
   --hue-teamwatch: #6fa8d8;
   --hue-tcg: #f2c14e;
   --hue-seat: #4fc3b0;
-  --hue-lock: #b48cf0;
 
   /* type */
   --font-display: "Instrument Serif", Georgia, serif;
@@ -43,6 +46,14 @@
   /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
   --show-w: 300px;
   --motif-w: 360px;
+  /* a bead on the helix, resting and open */
+  --bead-rest: 30px;
+  --bead-open: 62px;
+  /* the games stage: the room under a game's words for the row of dots; on a tall screen, the room under its picture for
+     the words, and how far the words reach up over the picture's faded edge */
+  --games-lift: 72px;
+  --games-words: 210px;
+  --games-overlap: 48px;
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -102,7 +113,8 @@
      3 s after a hover sweep stops: 4.3 at the old shared damping, 1.4 at 1.5, 1.25 at 2 (1 is a single glide home). */
   --dust-damping: 2;
   /* flick to spin the helix (helix.js). sens: rad/s for a swipe of one stage width per second, so a phone and a
-     desktop feel alike; 12 keeps the near side about under the pointer (the helix's radius is ~1/15 of the stage).
+     desktop feel alike; 12 was set when the helix's radius was ~1/15 of the stage, to keep the near side about under
+     the pointer.
      cap: the fastest spin, rad/s. Screenshots 2026-10-03, worst moment just after a flick: desktop 4 thick strands,
      6 a cloud; the sparser phone helix 2.5 crisp, 3.2 loose but a helix, 4 a cloud.
      coast: the released spin's decay time constant; from the cap it fades into the resting turn in about 5 s
@@ -115,7 +127,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 48px; }
+  :root { --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back

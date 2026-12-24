@@ -37,7 +37,7 @@ window.LAB = window.LAB || {};
   // `small` picks the phone layout and is re-read on every resize; the dot count is fixed at load
   let small = innerWidth < 700;
   const N = Math.round(small ? num("--field-count-phone") : num("--field-count"));
-  // ink, signal, then one hue per project in shapes.js order
+  // ink, signal, then one hue per game and project in shapes.js order
   const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => rgb(hex(tok(n))));
   const LEVEL = [0.5, 0.75, 0.95, 1], DUST = num("--dust");
 
@@ -72,7 +72,7 @@ window.LAB = window.LAB || {};
   function build(newSo, handoff) {
     const prev = new Float32Array(N), ord = P.ord.slice();
     for (let i = 0; i < N; i++) prev[i] = y[i] + (P.amb[i] ? 0 : view.so);
-    if (newSo !== undefined && !reduce) view.so = newSo;
+    if (newSo !== undefined) view.so = newSo;
     const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh };
     shape = L.shapes[stopId] || L.shapes.hero;
     L.ctx = c;
@@ -296,7 +296,11 @@ window.LAB = window.LAB || {};
   L.field = {
     // a new stop hands off (the old shape lets go in order); the same stop re-measured just re-forms
     setStop(id, g, so) { const handoff = id !== stopId; stopId = id; if (g) geo = g; build(so, handoff); if (reduce) { snap(); render(); } },
-    setOffset(v) { if (!reduce && v !== view.so) { view.so = v; wake(); } }, // scroll the shape with its stage
+    // scroll the shape with its stage; a still field runs no frames, so it draws the one it needs
+    setOffset(v) { if (v === view.so) return; view.so = v; if (reduce) render(); else wake(); },
+    POUR, // seconds the hero takes to draw itself on load; wheel.js brings its beads in with it
+    // the dots as they stand, for morph.js: page positions (dust: screen), colour class, whether dust, each class's colour
+    dots: () => ({ x, y, cls: P.cls, amb: P.amb, rgb: CLS.map((s) => s.match(/\d+/g).map(Number)) }),
     wakeCount: () => wakes.length, // for tests
     bowRadius: () => (bow.on ? bow.R : 0), // for tests
     distances(px, py, ids) { // for tests: each listed dot's screen distance from a point, or every dot's if no list

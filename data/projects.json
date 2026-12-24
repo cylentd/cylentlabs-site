@@ -9,40 +9,24 @@
   },
   "projects": [
     {
-      "id": "jarvis",
-      "name": "ff-jarvis",
-      "hook": "A fantasy football model that tests popular draft narratives against 15 seasons of data and keeps only the ones that win. Powers the Draft War Room and Team Watch.",
+      "id": "teamwatch",
+      "name": "Team Watch",
+      "hook": "Your fantasy season in one place: a draft board that re-ranks after every pick, then stats, start/sit calls and player breakdowns every week. ff-jarvis, a model tested on 15 seasons, runs underneath.",
       "draft": false,
       "headline": { "value": "+24 to +55", "label": "points a season over drafting by ADP, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons" },
       "clips": [
-        { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." }
+        { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." },
+        { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: Jahmyr Gibbs's profile, where tapping his stat sphere opens it into a radar of his RB ranks." },
+        { "src": "assets/demos/teamwatch-pack-phone.mp4", "poster": "assets/previews/teamwatch-pack-phone.webp", "alt": "Team Watch on a phone: the week's roster pack tears open and the cards come out, worst first, best last." }
       ],
       "built": {
-        "stack": ["Python", "pandas", "React", "Vite", "Tailwind", "Vercel"],
+        "stack": ["Python", "pandas", "Claude", "React", "Vite", "Tailwind", "Vanilla JS", "Canvas 2D", "CSS", "Vercel"],
         "points": [
           "Data from ESPN, Yahoo, Sleeper, nflverse, betting props and weather, pulled nightly.",
           "Backtested in simulated 12-team drafts on the 2011 to 2025 seasons.",
           "A Python pipeline turns 15 seasons of draft and stat data into one JSON file the React board loads.",
           "The pick engine is pure JavaScript, so the board re-ranks in the browser after every pick, no server.",
-          "The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws."
-        ]
-      },
-      "use": [{ "label": "Draft War Room", "href": "https://draft-war-room-livid.vercel.app" }],
-      "how": null
-    },
-    {
-      "id": "teamwatch",
-      "name": "Team Watch",
-      "hook": "Your fantasy stats, start/sit calls and player breakdowns in one place, powered by ff-jarvis.",
-      "draft": false,
-      "headline": null,
-      "clips": [
-        { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: Jahmyr Gibbs's profile, where tapping his stat sphere opens it into a radar of his RB ranks." },
-        { "src": "assets/demos/teamwatch-pack-phone.mp4", "poster": "assets/previews/teamwatch-pack-phone.webp", "alt": "Team Watch on a phone: the week's roster pack tears open and the cards come out, worst first, best last." }
-      ],
-      "built": {
-        "stack": ["Claude", "Python", "Vanilla JS", "Canvas 2D", "CSS", "Vercel"],
-        "points": [
+          "The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws.",
           "Claude writes the words and Python checks them. A number that isn't in the data sends the reply back once, then it's replaced with plain facts.",
           "For game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.",
           "For highlights, Claude picks from a shortlist Python builds, and each line is checked against that player's numbers.",
@@ -51,7 +35,10 @@
           "The stat crystal is hand-rolled 3D on a 2D canvas, and a tap tilts it flat into a radar chart."
         ]
       },
-      "use": [{ "href": "https://teamwatch.cylentlabs.com" }],
+      "use": [
+        { "label": "Team Watch", "href": "https://teamwatch.cylentlabs.com" },
+        { "label": "Draft War Room", "href": "https://draft-war-room-livid.vercel.app" }
+      ],
       "how": null
     },
     {
@@ -90,29 +77,6 @@
         ]
       },
       "use": [{ "href": "https://seat-scout-tan.vercel.app" }],
-      "how": null
-    },
-    {
-      "id": "lock",
-      "name": "Team Lock",
-      "hook": "A fantasy football auto-battler. Build a roster, call plays, and lead your team to the championship.",
-      "draft": false,
-      "headline": null,
-      "clips": [
-        { "poster": "assets/previews/lock.webp", "focus": "58% 30%", "alt": "Team Lock: the wide receiver, falling right, reaches one-handed for the ball." },
-        { "src": "assets/demos/lock-locked-phone.mp4", "poster": "assets/previews/lock-locked-phone.webp", "alt": "Team Lock storyboard: the whole lineup lights up and links, then LOCKED IN over the roll call." }
-      ],
-      "built": {
-        "stack": ["Python", "PixiJS", "WebGL", "ComfyUI"],
-        "points": [
-          "A Python simulator plays out each down from seeded rules that switch on and off.",
-          "The animation runs on a Spine-style 2D rigging engine built from scratch, where each drawing is cut into parts and each part is a PixiJS mesh bent every frame.",
-          "Springs give soft parts follow-through, and two-bone IK keeps planted feet on the ground.",
-          "Motion is layered pulses with smoothstep easing, not keyframes.",
-          "Character art comes from a ComfyUI pipeline."
-        ]
-      },
-      "use": [],
       "how": null
     }
   ]

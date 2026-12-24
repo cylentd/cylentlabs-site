@@ -19,6 +19,7 @@ import build  # noqa: E402
 
 SRC = REPO / "design" / "src"
 DATA = json.loads((REPO / "data" / "projects.json").read_text(encoding="utf-8"))
+GAMES = json.loads((REPO / "data" / "games.json").read_text(encoding="utf-8"))["games"]
 COPY = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
 
 
@@ -119,15 +120,15 @@ def test_no_colour_literals_outside_tokens():
     assert not bad, f"colour literals outside tokens.css: {bad}"
 
 
-# the shape ids the page uses exist in the JS, each with a hue token in the same order as L.HUES
+# every project has a motif in the JS, and the JS lists the games and the projects in the page's order, each with a hue
 def test_every_project_has_a_shape_and_a_hue():
     js = (SRC / "js" / "shapes.js").read_text(encoding="utf-8")
     tokens = (SRC / "css" / "tokens.css").read_text(encoding="utf-8")
-    unwired = [pid for pid in checks.SHAPE_IDS if f"L.shapes.{pid}" not in js or f"--hue-{pid}:" not in tokens]
-    assert unwired == []
+    assert [pid for pid in checks.SHAPE_IDS if f"L.shapes.{pid}" not in js] == []
     assert "L.shapes.hero" in (SRC / "js" / "helix.js").read_text(encoding="utf-8")
-    order = re.search(r"L\.HUES = \[([^\]]+)\]", js).group(1)
-    assert set(re.findall(r'"(\w+)"', order)) == checks.SHAPE_IDS
+    listed = [re.findall(r'"(\w+)"', re.search(rf"L\.{name} = \[([^\]]+)\]", js).group(1)) for name in ("GAMES", "TOOLS")]
+    assert listed == [[g["id"] for g in GAMES], [p["id"] for p in DATA["projects"]]]
+    assert [i for ids in listed for i in ids if f"--hue-{i}:" not in tokens] == []
 
 
 # golden skeleton: the built page keeps its landmarks

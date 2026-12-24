@@ -1,12 +1,13 @@
 """Shape checks where data enters the build. A missing field fails the build, not the page."""
 import re
 
-SHAPE_IDS = {"jarvis", "teamwatch", "tcg", "seat", "lock"}  # one per shape in design/src/js/shapes.js
+SHAPE_IDS = {"teamwatch", "tcg", "seat"}  # one per shape in design/src/js/shapes.js
 COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},
     "hero": {"wordmark", "name", "email_label", "github_label", "linkedin_label", "names_label", "quote"},
+    "games": {"label", "play", "soon", "soon_short", "hub"},
     "rail": {"label"},
-    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "feed", "feed_title", "tree_branches", "tree_puffs", "tree_seed", "tree_new", "tree_hint",
+    "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "newest", "all", "feed", "feed_title", "tree_branches", "tree_puffs", "tree_seed", "tree_new", "tree_hint",
             "puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint"},
     "card": {"use", "how", "in_design", "pause"},
     "missing": {"title", "line", "home"},
@@ -55,6 +56,29 @@ def check_projects(data):
         if bt:
             need(isinstance(bt["stack"], list) and all(isinstance(s, str) for s in bt["stack"]), f"projects.json: {pid}.built.stack is a list of tags")
             need(all(isinstance(x, str) for x in bt["points"]), f"projects.json: {pid}.built.points are plain sentences")
+
+
+GAME_ID = re.compile(r"[a-z]+")  # it names a hue token, a bead and three files
+FOCUS = re.compile(r"\d{1,3}% \d{1,3}%")  # morph.js reads it as two percentages
+
+
+def check_games(data):
+    """The games on the strand and their stage. `href` is null until a game can be played; `hub` marks the ones that live
+    in the hub site."""
+    need({"hub", "games"} <= set(data), "games.json: needs hub and games")
+    need(str(data["hub"]).startswith("https://"), "games.json: hub must be https")
+    seen = set()
+    for g in data["games"]:
+        gid = g.get("id")
+        need(isinstance(gid, str) and GAME_ID.fullmatch(gid), f"games.json: {gid}.id must be lowercase letters")
+        need(gid not in SHAPE_IDS, f"games.json: {gid}.id must not be a project's id")
+        need(gid not in seen, f"games.json: {gid}.id must be its own, got a duplicate")
+        seen.add(gid)
+        for k in ("name", "hook"):
+            need(isinstance(g.get(k), str) and g[k], f"games.json: {gid}.{k} must be text")
+        need("href" in g and (g["href"] is None or str(g["href"]).startswith("https://")), f"games.json: {gid}.href must be null or https")
+        need(isinstance(g.get("hub"), bool), f"games.json: {gid}.hub must be true or false")
+        need(FOCUS.fullmatch(str(g.get("focus"))), f"games.json: {gid}.focus must be like 50% 12%")
 
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

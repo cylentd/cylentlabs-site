@@ -14,10 +14,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 def test_every_shape_lands_in_its_stage():
     res = subprocess.run(["node", str(HERE / "shapes_harness.js")], capture_output=True, text=True, timeout=30, check=True)
     stats = json.loads(res.stdout)
-    assert {k.split("/")[0] for k in stats} >= {"hero", "jarvis", "teamwatch", "tcg", "seat", "lock"}
+    assert {k.split("/")[0] for k in stats} >= {"hero", "teamwatch", "tcg", "seat"}
     # each shape claims more than 100 dots and keeps over 95% of them inside its stage
     assert [k for k, s in stats.items() if s["claimed"] <= 100 or s["inside"] / s["claimed"] <= 0.95] == []
     # the hero's helix stands upright and fills its stage's height (2026-10-03: a lying helix sat at 40-50% of it),
-    # and only lit rung groups and the fork's glow wear a project's hue (2026-10-03: stale colours speckled the helix)
+    # and only lit dots, the rungs and the glow at the open bead, wear a hue (2026-10-03: stale colours speckled the helix)
     assert [k for k in ("hero/wide", "hero/phone")
             if not (stats[k]["fillH"] > 0.6 and stats[k]["fillW"] > 0.15) or stats[k]["stray"] != 0] == []

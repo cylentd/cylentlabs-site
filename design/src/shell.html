@@ -16,10 +16,14 @@
 <style>
 {{css}}
 </style>
-<noscript><style>.helix.js-wait .helix__names { visibility: visible; }</style></noscript>
+<noscript><style>
+.helix.js-wait .helix__names { visibility: visible; }
+.games__stage { display: grid; gap: 40px; height: auto; } .games__art, .games__dots, .games__stage::after { display: none; }
+.games__card { position: static; margin-bottom: 40px; visibility: visible; opacity: 1; transform: none; }
+</style></noscript>
 </head>
 <body data-active="hero">
-<a class="skip" href="#projects">{{site.skip}}</a>
+<a class="skip" href="#games">{{site.skip}}</a>
 <canvas id="field" class="field" aria-hidden="true"></canvas>
 <header class="hero" id="top" data-stop="hero">
   <div class="hero__bar">
@@ -34,12 +38,16 @@
     <div class="helix__stage" aria-hidden="true"></div>
     {{names}}
   </div>
+  <a class="hero__now" aria-hidden="true" tabindex="-1"></a>
 </header>
 {{rail}}
+<canvas id="morph" class="morph" aria-hidden="true"></canvas>
 <main>
+{{stage}}
   <div id="projects">
 {{chapters}}
   </div>
+{{newest}}
 </main>
 <footer class="foot">
   <div class="foot__row">

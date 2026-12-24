@@ -1,0 +1,66 @@
+/* The games stage: one full screen under the hero that shows one game at a time. games.js marks the picked game's
+   picture, words and dot .is-on; morph.js flies the strand's dots into the picture first. */
+.morph { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; } /* over the hero, under the words */
+
+.games__stage { position: relative; height: 100svh; min-height: 480px; touch-action: pan-y; }
+.games__art {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  transition: opacity 260ms linear; /* it lands exactly on the dots, so it only fades */
+  --soft: linear-gradient(to bottom, transparent, black 9%, black 60%, transparent 99%); /* morph.js EDGE holds the same edges */
+  -webkit-mask-image: var(--soft); mask-image: var(--soft);
+}
+.games__art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); }
+.games__art.is-on { opacity: 1; }
+/* the night rises behind the words, so they read on any picture */
+.games__stage::after {
+  content: ""; position: absolute; inset: 40% 0 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 84%, transparent) 55%, transparent);
+}
+
+.games__card {
+  position: absolute; z-index: 2; inset: auto var(--gutter) var(--games-lift);
+  display: grid; justify-items: center; gap: var(--space-1); text-align: center;
+  visibility: hidden; opacity: 0; transform: translateY(8px);
+}
+.games__card:focus { outline: none; } /* a bead's pick moves the focus here; Tab then goes to Play, which shows it */
+.games__card.is-on { visibility: visible; opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) 120ms, transform 400ms var(--ease-out) 120ms; }
+.games__card h2 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
+.games__card p { margin: 0; max-width: 34ch; line-height: 1.4; text-wrap: balance; }
+.games__go { display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
+.games__go .btn { min-height: 48px; }
+.games__go .btn--use { padding-inline: 36px; font-size: var(--step-0); font-weight: 600; }
+.games__go .btn:not(.btn--use) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.games__soon { color: var(--hue); }
+
+/* the other games: one dot each, in its bead's colour; the names join them where there is room */
+.games__dots { position: absolute; z-index: 2; inset: auto 0 var(--space-2); display: flex; justify-content: center; }
+.games__dots button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--ink-dim); font: var(--step--1) / 1 var(--font-body); cursor: pointer;
+}
+.games__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--hue); opacity: 0.6; transition: transform var(--t-fast), opacity var(--t-fast); }
+.games__dots button:hover { color: var(--ink); }
+.games__dots button[aria-pressed="true"] { color: var(--hue); }
+.games__dots button[aria-pressed="true"] i { opacity: 1; transform: scale(1.6); }
+.games__dots span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 700px) {
+  .games__card h2 { font-size: clamp(3rem, 5.6vw, 5rem); }
+  .games__card p { font-size: var(--step-1); }
+  .games__dots { gap: var(--space-3); }
+  .games__dots span { position: static; width: auto; height: auto; clip-path: none; }
+}
+
+/* a tall screen: filling it with a wide picture showed only a quarter of it, so the picture gets a wide frame of its own
+   and the words start on its faded lower edge */
+@media (max-aspect-ratio: 1/1) {
+  .games { --art: calc(100vw * 5 / 6); }
+  .games__stage { height: calc(var(--art) + var(--games-words)); min-height: 0; }
+  .games__stage::after { display: none; }
+  .games__art { inset: 0 0 auto; height: var(--art); }
+  .games__card { inset: calc(var(--art) - var(--games-overlap)) var(--gutter) auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games__art, .games__card.is-on, .games__dots i { transition: none; }
+}

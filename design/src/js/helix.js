@@ -1,187 +1,219 @@
-/* Hero: a turning double helix in 3D, standing upright and tilted. It is yawed, pitched and rolled, then projected
-   with perspective, so its near end is larger and brighter than its far end. One rung group per project glows in its
-   hue, and each project's name sits to the right of its group. A sideways drag or flick, by mouse or finger, spins it.
-   Every CYCLE seconds a replication fork runs its length; on the way to the first chapter it unzips, far end first. */
+/* Hero: a turning double helix in 3D, standing upright. Games ride one of its strands and tools the other, one bead
+   each, and every rung wears the colours of the two beads nearest its ends. One bead is open at a time: the one at the
+   front, or the one a visitor points at, and the strands part and glow beside it. A sideways drag or flick, by mouse or
+   finger, spins it all. This file owns the helix's turn, its dots and which bead is open; wheel.js shows the beads. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
-  // yaw turns the axis away from the viewer, pitch tips its top back, roll tilts it on screen
-  const POSE = { yaw: 0.18, pitch: 0.42, roll: 0.1, turns: 3.4 };
-  const LEN = 1000, R = 125, SPREAD = 0.2; // model units; the fit scales them to the stage
-  // replication: every CYCLE seconds a fork runs the length of the helix in RUN seconds. Ahead of it the helix is
-  // whole; at it the strands peel apart and the rungs pull back into them; behind it they zip up again.
-  const CYCLE = 16, RUN = 9, FORK = 0.09;
-  let m = 0, u, side, frac, jx, nR = 1, phase = 0, spin = 0, last = 0, view = null;
-  // spin: extra turn in rad per wall-clock second, positive turns the near side to the right
-  let held = null, FLICK = null, wall = 0; // the press spinning it now; the flick tokens; the last step's wall clock
+  const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
+  const TURNS = 2.86; // with eight beads in this order they reach the front at the most even intervals, 25 to 52 degrees apart
+  const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
+  const LENS = 1.9; // the viewer's distance, in helix lengths
+  const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take
+  const BESIDE = 0.36, WIDE_SCREEN = 900; // on a wide screen it stands left of centre, beside the words; px, as in hero.css
+  const REST = 0.3; // rad/s before --field-pace: a new bead at the front every 4 to 5 s
+  const RESUME = 1500; // ms after a visitor lets go before the front bead takes over again
+  const LEAD = 0.04; // how much nearer a bead must be to take the front, so two level ones don't swap back and forth
+  const GLIDE = 0.3, STOP = 0.25; // s, time constants: the glow's move between beads, the strand's stop and start
+  const FORK = 0.09, SWELL = 0.7; // the glow's half-length along the strand, and how far the strands part there
+  const SEED = 11, SHARE = 0.84; // of the field's dots; the rest stay dust
+  const OF = 10, BACKBONE = 6; // of every ten dots, six draw the strands and four the rungs
+  const RUNGS = 10, GAP = 0.1; // rungs per turn; the gap between a rung's two halves, of its width
+  const NEVER = 0.01, STEP_MAX = 0.05; // rad/s below which a spin has ended; the longest step in s, after a stalled frame
+  const POINTS = 32; // of a drag's path kept
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // pure rules, kept apart from the DOM so tests can run them
   L.helixRules = {
+    rest: REST,
     // the pointer's sideways speed in px/s over its last `win` ms, up to `now`: a pointer that stopped reads 0
     velocity(pts, now, win) {
       const recent = pts.filter((p) => p.t >= now - win);
       if (recent.length < 2) return 0;
-      const a = recent[0], b = recent[recent.length - 1], ms = Math.max(now - a.t, 8);
-      return ((b.x - a.x) / ms) * 1000;
+      const a = recent[0], b = recent[recent.length - 1], ms = Math.max(now - a.t, 8); // magic-ok: ms, half a frame, so one late event can't divide by nothing
+      return ((b.x - a.x) / ms) * 1000; // magic-ok: ms in a second
     },
     // px/s to rad/s: a swipe across the whole stage in one second turns it `sens` radians, on any screen size,
     // capped so the dots' springs never lag into a cloud
     spinRate: (pxPerS, width, sens, cap) => (width > 0 ? Math.max(-cap, Math.min(cap, (pxPerS / width) * sens)) : 0),
     // a released spin decays exponentially with time constant `tau` seconds
     coast: (w, dt, tau) => w * Math.exp(-dt / tau),
+    // the beads from the top down: a game, a tool, a game, until the shorter list runs out. `at` is the place along the
+    // axis, 0 to 1, and `turn` the angle around it; the tools' strand is half a turn from the games'
+    places(games, tools) {
+      const lists = [games.slice(), tools.slice()], n = games.length + tools.length;
+      return Array.from({ length: n }, (_, k) => {
+        const tool = !lists[0].length || (k % 2 === 1 && lists[1].length > 0), at = (k + 0.5) / n; // magic-ok: the middle of its share
+        return { id: lists[+tool].shift(), tool, at, turn: at * TAU * TURNS + (tool ? Math.PI : 0) };
+      });
+    },
+    // which place is at the front; `on`, the one there now, keeps it until another is clearly nearer
+    front(places, phase, on) {
+      const near = (k) => Math.cos(places[k].turn + phase) + (k === on ? LEAD : 0);
+      return places.reduce((best, _, k) => (near(k) > near(best) ? k : best), on);
+    },
   };
+
+  const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
+  let m = 0, u, strand, frac, jx, view = null; // the helix's dots: how many, and each one's place on it
+  let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
+  let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
+  let held = null, FLICK = null; // the press spinning it now; the flick tokens
   const rate = (h, now) => L.helixRules.spinRate(L.helixRules.velocity(h.pts, now, FLICK.win), h.w, FLICK.sens, FLICK.cap);
+  const ease = (v, to, dt, tau) => v + (to - v) * (1 - Math.exp(-dt / tau));
 
-  // local coordinates: `along` the axis (top to bottom), `across` it, `deep` toward the viewer
-  function rotate(v, along, across, deep) {
-    const x = across, y = along, z = deep;
-    const x1 = x * v.cy + z * v.sy, z1 = -x * v.sy + z * v.cy;
-    const y1 = y * v.cp - z1 * v.sp, z2 = y * v.sp + z1 * v.cp;
-    return [x1 * v.cr - y1 * v.sr, x1 * v.sr + y1 * v.cr, z2];
+  // `along` the axis (top to bottom), `across` it, `deep` toward the viewer, to a page position; k is the perspective
+  function project(v, along, across, deep) {
+    const x = across * v.cy + deep * v.sy, z1 = -across * v.sy + deep * v.cy;
+    const y = along * v.cp - z1 * v.sp, z = along * v.sp + z1 * v.cp;
+    const k = v.eye / (v.eye - z);
+    return { x: v.ox + x * k * v.s, y: v.oy + y * k * v.s, k };
   }
-  // perspective, then the fit that places the whole helix in its stage
-  function project(v, p) {
-    const k = v.F / (v.F - p[2]);
-    return { x: v.ox + p[0] * k * v.s, y: v.oy + p[1] * k * v.s, k };
-  }
-  // the projected outline of the cylinder the helix turns inside, widened so the fork's open strands still fit
-  function outline(v) {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const a of [-LEN / 2, 0, LEN / 2]) for (let k = 0; k < 24; k++) {
-      const th = (k / 24) * TAU, q = project(v, rotate(v, a, R * (1 + SPREAD) * Math.sin(th), R * Math.cos(th)));
-      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+  // the largest helix whose turning outline, strands parted, stays inside the stage
+  const RIM = 24; // points sampled around it
+  function fit(c) {
+    const v = { eye: LEN * LENS, s: 1, ox: 0, oy: 0, cy: Math.cos(YAW), sy: Math.sin(YAW), cp: Math.cos(TIP), sp: Math.sin(TIP) };
+    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+    for (const along of [-LEN / 2, 0, LEN / 2]) for (let k = 0; k < RIM; k++) {
+      const th = (k / RIM) * TAU, q = project(v, along, RADIUS * (1 + SPREAD) * Math.sin(th), RADIUS * Math.cos(th));
+      l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y);
     }
-    return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0 };
-  }
-
-  // phones: the helix left of centre, names to its right. Wide screens: the same, with the line on the far right.
-  function layout(c) {
-    const room = c.small ? { w: c.sw * 0.62, h: c.sh * 0.96, cx: c.sx + c.sw * 0.34 } : { w: c.sw * 0.5, h: c.sh * 0.96, cx: c.sx + c.sw * 0.36 };
-    const v = { len: LEN, R, F: LEN * 1.9, s: 1, ox: 0, oy: 0, turns: POSE.turns,
-      cy: Math.cos(POSE.yaw), sy: Math.sin(POSE.yaw), cp: Math.cos(POSE.pitch), sp: Math.sin(POSE.pitch), cr: Math.cos(POSE.roll), sr: Math.sin(POSE.roll) };
-    const o = outline(v);
-    v.s = Math.min(room.w / o.w, room.h / o.h);
-    v.ox = room.cx - ((o.x0 + o.x1) / 2) * v.s; v.oy = c.sy + c.sh / 2 - ((o.y0 + o.y1) / 2) * v.s;
+    v.s = Math.min((c.sw * WIDE) / (r - l), (c.sh * TALL) / (b - t));
+    v.ox = c.sx + (innerWidth < WIDE_SCREEN ? c.sw / 2 : c.sw * BESIDE) - ((l + r) / 2) * v.s;
+    v.oy = c.sy + c.sh / 2 - ((t + b) / 2) * v.s;
     return v;
   }
 
-  // each name sits just right of its rung group's ring, level with the group's middle
-  function placeNames(c, v) {
-    const box = document.querySelector(".helix"), nav = document.querySelector(".helix__names");
-    if (!box || !nav) return;
-    const r = box.getBoundingClientRect(), bx = r.left, by = r.top + scrollY, links = nav.querySelectorAll("a"), G = links.length;
-    links.forEach((a, g) => {
-      const along = ((g + 0.5) / G - 0.5) * LEN, mid = project(v, rotate(v, along, 0, 0));
-      let edge = -Infinity;
-      for (let k = 0; k < 16; k++) {
-        const th = (k / 16) * TAU;
-        edge = Math.max(edge, project(v, rotate(v, along, R * Math.sin(th), R * Math.cos(th))).x);
-      }
-      a.style.left = `${edge + 10 - bx}px`;
-      a.style.top = `${mid.y - by}px`;
-    });
-    box.classList.add("is-placed");
-    box.classList.remove("js-wait");
+  function open(k) {
+    if (k === on) return;
+    on = k;
+    if (L.helix.wheel) L.helix.wheel.opened(k);
+  }
+  L.helix = {
+    places, turns: TURNS,
+    wheel: null, // wheel.js: { layout(), place(dt) -> the beads that hide dots, opened(k) }
+    size: () => ({ x: view.ox, y: view.oy, radius: RADIUS * view.s, length: LEN * view.s }), // on the page, in px
+    // where bead k is now: on the page, how deep in model units, and near, 1 at the front to -1 at the back
+    spot(k) {
+      const p = places[k], th = p.turn + phase, deep = RADIUS * Math.cos(th), q = project(view, (p.at - 0.5) * LEN, RADIUS * Math.sin(th), deep); // magic-ok: from the middle
+      return { x: q.x, y: q.y, deep, near: Math.cos(th) };
+    },
+    on: () => on,
+    // a visitor points at bead k, or (with no k) at the big name: the strand stops, so a bead never slides from under them
+    pin(k) { if (held) return; pinned = true; if (k !== undefined) open(k); },
+    letGo() { if (pinned) { pinned = false; free = performance.now() + RESUME; } },
+    calm, grab: null, drag: null, release: null, // the spin's three handlers, set below unless motion is reduced
+  };
+
+  // one dot's place on the helix: a strand's dot has strand 0 or 1; a rung's has -1 and how far across it sits
+  function lay(P, r, i) {
+    L.claim(P, i);
+    jx[i] = (r() - 0.5) * 2; u[i] = r(); // magic-ok: -1 to 1, a fixed offset, so the strands have thickness without shimmering
+    if (i % OF < BACKBONE) strand[i] = (i >> 1) & 1;
+    else {
+      const n = Math.round(TURNS * RUNGS), f = r() * (1 - GAP);
+      strand[i] = -1; u[i] = (1 + Math.floor(r() * (n - 1))) / n; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
+      P.cls[i] = nearest(u[i], frac[i] >= 1 / 2); P.lit[i] = 1;
+    }
+    P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // magic-ok: leaving, the bottom lets go first, a tenth of it at random
+    P.enter[i] = u[i]; // arriving: it fills from the top down
+  }
+  // the hue of a place on one strand: its nearest bead there
+  function nearest(at, tool) {
+    let best = -1;
+    places.forEach((p, k) => { if (p.tool === tool && (best < 0 || Math.abs(p.at - at) < Math.abs(places[best].at - at))) best = k; });
+    return hues[best];
   }
 
-  // the name of the project the fork is passing is marked, so the helix reads the projects one by one
-  let names = null, readingNow = -2;
-  function reading(fork, G) {
-    const g = fork > 0 && fork < 1 ? Math.floor(fork * G) : -1;
-    if (g === readingNow) return;
-    readingNow = g;
-    names = names || document.querySelectorAll(".helix__names a");
-    names.forEach((a, k) => a.classList.toggle("is-reading", k === g));
+  // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near)
+  const SMALL = 0.6, LARGE = 1.6, DEPTH = 4, LIT_MIN = 0.9; // dot scales: the limits, how fast it grows with q.k, a lit dot's smallest
+  const DIM_BELOW = 0.96, BRIGHT_FROM = 1.04; // q.k
+  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a strand's dot takes its hue
+  const SHELL = 0.3; // of the radius: how far in front of a bead a strand must pass to be seen over it
+  function move(P, i, solid) {
+    const th = u[i] * TAU * TURNS + phase, d = (u[i] - glow) / FORK, near = Math.exp(-d * d), part = near * SWELL;
+    let across, deep;
+    if (strand[i] >= 0) {
+      const s = th + strand[i] * Math.PI, lit = near > GLOWS;
+      across = RADIUS * Math.sin(s) + jx[i] + (strand[i] ? -1 : 1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(s);
+      P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? hues[on] : 0;
+    } else { // each half-rung pulls back toward its own strand as they part
+      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = 1 - 2 * f;
+      across = RADIUS * Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(th) * w;
+    }
+    const q = project(view, (u[i] - 0.5) * LEN, across, deep), size = Math.max(SMALL, Math.min(LARGE, 1 + (q.k - 1) * DEPTH)); // magic-ok: from the middle
+    P.tx[i] = q.x; P.ty[i] = q.y;
+    P.sz[i] = hidden(q, deep, solid) ? 0 : P.lit[i] ? Math.max(LIT_MIN, size) : size;
+    if (!P.lit[i]) P.lvl[i] = q.k < DIM_BELOW ? 0 : q.k < BRIGHT_FROM ? 1 : 2;
+  }
+  // a bead at the back is solid: it hides the dots beside and behind it, and the near strand still passes in front
+  function hidden(q, deep, solid) {
+    for (const b of solid) {
+      const x = q.x - b.x, y = q.y - b.y;
+      if (x * x + y * y < b.r * b.r && deep < b.deep + RADIUS * SHELL) return true;
+    }
+    return false;
   }
 
   L.shapes.hero = {
     init(P, c) {
-      const r = L.rng(11);
-      m = c.sw ? Math.floor(P.n * 0.8) : 0; // no stage measured yet: dust only
-      u = new Float32Array(P.n); side = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
-      view = m ? layout(c) : null;
-      nR = Math.round(view ? view.turns * 10 : 5);
-      const G = L.HUES.length, lit = (k) => { const g = Math.floor((k / nR) * G); return Math.abs(k - (g + 0.5) * nR / G) <= 1.2 ? g : -1; };
-      for (let i = 0; i < P.n; i++) {
-        if (i >= m) { L.ambient(P, r, i); continue; }
-        L.claim(P, i);
-        jx[i] = (r() - 0.5) * 2; // a fixed offset, so the backbones have thickness without shimmering
-        if (i % 10 < 7) { side[i] = i & 1 ? 1 : -1; u[i] = r(); } // the two backbones carry the shape, so most dots go there
-        else { // a base pair: two half-rungs meeting with a small gap in the middle
-          const k = 1 + Math.floor(r() * (nR - 1)), g = lit(k), f = r() * 0.9;
-          side[i] = 0; u[i] = k / nR; frac[i] = f < 0.45 ? f : f + 0.1;
-          if (g >= 0) { P.cls[i] = 2 + g; P.lit[i] = 1; }
-          else if ((k & 1) === (frac[i] < 0.5 ? 1 : 0)) P.cls[i] = 1; // alternate the halves' tone, like paired bases
-        }
-        P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // leaving: the bottom lets go first
-        P.enter[i] = u[i]; // arriving: it fills from the top down
-      }
-      if (view) placeNames(c, view);
+      const r = L.rng(SEED);
+      m = c.sw ? Math.floor(P.n * SHARE) : 0; // no stage measured yet: dust only
+      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
+      for (let i = 0; i < P.n; i++) { if (i < m) lay(P, r, i); else L.ambient(P, r, i); }
+      if (!m) return;
+      view = fit(c);
+      if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {
       if (!m) return;
-      const dt = Math.min(0.05, Math.max(0, t - last)); last = t;
-      const now = performance.now(), dw = Math.min(0.05, Math.max(0, (now - wall) / 1000)); wall = now;
+      const limit = (s) => Math.min(STEP_MAX, Math.max(0, s)), now = performance.now();
+      const dt = limit(t - last), dw = limit((now - wall) / 1000); last = t; wall = now; // magic-ok: ms in a second
       if (held) spin = rate(held, now); // held: it follows the pointer
-      else if (spin) spin = Math.abs(spin) < 0.01 ? 0 : L.helixRules.coast(spin, dw, FLICK.tau);
-      phase += 0.2 * dt + spin * dw;
-      const v = view, k = TAU * v.turns / v.len, G = L.HUES.length;
-      const fork = -0.15 + ((t % CYCLE) / RUN) * 1.3; // past 1.15 it has left the helix until the next cycle
-      reading(fork, G);
-      for (let i = 0; i < m; i++) {
-        const a = (u[i] - 0.5) * v.len, th = (u[i] * v.len) * k + phase;
-        const d = (u[i] - fork) / FORK, open = Math.exp(-d * d); // 1 at the fork, 0 away from it
-        let across, deep;
-        if (side[i]) {
-          const s = th + (side[i] < 0 ? Math.PI : 0);
-          across = R * Math.sin(s) + jx[i] + side[i] * open * R * SPREAD; deep = R * Math.cos(s) * (1 - 0.6 * open);
-          // while open, the strands glow in the colour of the project they are passing
-          const lit = open > 0.35; P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? 2 + Math.min(G - 1, Math.floor(u[i] * G)) : 0;
-        } else { // each half-rung pulls back into its own strand as the fork opens it
-          const f = frac[i] < 0.5 ? frac[i] * (1 - open) : 1 - (1 - frac[i]) * (1 - open), w = 1 - 2 * f;
-          across = R * Math.sin(th) * w + (f < 0.5 ? 1 : -1) * open * R * SPREAD; deep = R * Math.cos(th) * w * (1 - 0.6 * open);
-        }
-        const q = project(v, rotate(v, a, across, deep));
-        P.tx[i] = q.x; P.ty[i] = q.y;
-        // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near). Lit rungs never shrink,
-        // so the far end's project still reads.
-        const sz = Math.max(0.6, Math.min(1.6, 1 + (q.k - 1) * 4));
-        P.sz[i] = P.lit[i] ? Math.max(1, sz) : sz;
-        if (!P.lit[i]) P.lvl[i] = side[i] ? (q.k < 0.96 ? 0 : q.k < 1.04 ? 1 : 2) : (q.k < 1 ? 0 : 1);
-      }
+      else if (spin) spin = Math.abs(spin) < NEVER ? 0 : L.helixRules.coast(spin, dw, FLICK.tau);
+      pace = ease(pace, pinned ? 0 : 1, dw, STOP);
+      if (!calm) phase += REST * dt * pace + spin * dw;
+      const solid = L.helix.wheel ? L.helix.wheel.place(dw) : [];
+      if (!calm && !pinned && now > free) open(L.helixRules.front(places, phase, on));
+      glow = ease(glow, places[on].at, dw, GLIDE);
+      for (let i = 0; i < m; i++) move(P, i, solid);
     },
   };
 
   // Flick to spin. While held, the helix turns at the pointer's sideways speed (its last FLICK.win ms), so it feels
   // attached; on release it keeps that speed and coasts down like a fidget spinner. On a touch screen the stage is
   // pan-y, so an up-or-down swipe goes to the browser to scroll (pointercancel) and only a sideways swipe spins it.
-  L.helixState = () => ({ spin, phase, held: !!held }); // read-only, for tests and the browser checks
+  // wheel.js hands over a press that starts on a bead and then travels.
+  L.helixState = () => ({ spin, phase, held: !!held }); // read-only, for wheel.js, tests and the browser checks
   const stage = document.querySelector(".helix__stage");
-  if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const css = getComputedStyle(document.documentElement), num = (n) => parseFloat(css.getPropertyValue(n));
-  FLICK = { sens: num("--spin-sens"), cap: num("--spin-cap"), tau: num("--spin-coast") / 1000, win: num("--spin-window") };
-  const root = document.documentElement, noSelect = (e) => e.preventDefault();
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.button) return; // the main button or a finger only
-    held = { id: e.pointerId, w: stage.clientWidth, pts: [{ t: e.timeStamp, x: e.clientX }] };
-    if (e.pointerType === "mouse") { // a mouse drag must not select text or start a native drag on the names
-      e.preventDefault(); stage.setPointerCapture(e.pointerId);
+  if (!stage || calm) return;
+  const root = document.documentElement, css = getComputedStyle(root), num = (n) => parseFloat(css.getPropertyValue(n));
+  FLICK = { sens: num("--spin-sens"), cap: num("--spin-cap"), tau: num("--spin-coast") / 1000, win: num("--spin-window") }; // magic-ok: ms in a second
+  const noSelect = (e) => e.preventDefault();
+  Object.assign(L.helix, {
+    grab(e, el) {
+      held = { id: e.pointerId, w: stage.clientWidth, pts: [{ t: e.timeStamp, x: e.clientX }] };
+      pinned = false; free = 0;
+      if (e.pointerType !== "mouse") return;
+      e.preventDefault(); el.setPointerCapture(e.pointerId); // a mouse drag must not select text or start a native drag
       root.classList.add("is-spinning"); addEventListener("selectstart", noSelect);
-    }
+    },
+    drag(e) {
+      if (!held || e.pointerId !== held.id) return;
+      held.pts.push({ t: e.timeStamp, x: e.clientX });
+      if (held.pts.length > POINTS) held.pts.shift();
+    },
+    release(e) {
+      if (!held || e.pointerId !== held.id) return;
+      // a flick keeps the speed it was released at; a held-still release, none; a cancel (the page scrolled), none
+      if (e.type === "pointerup") held.pts.push({ t: e.timeStamp, x: e.clientX });
+      spin = e.type === "pointerup" ? rate(held, e.timeStamp) : 0;
+      held = null;
+      root.classList.remove("is-spinning"); removeEventListener("selectstart", noSelect);
+    },
   });
-  stage.addEventListener("pointermove", (e) => {
-    if (!held || e.pointerId !== held.id) return;
-    held.pts.push({ t: e.timeStamp, x: e.clientX });
-    if (held.pts.length > 32) held.pts.shift();
-  }, { passive: true });
-  const release = (e) => {
-    if (!held || e.pointerId !== held.id) return;
-    // a flick keeps the speed it was released at; a held-still release, none; a cancel (the page scrolled), none
-    if (e.type === "pointerup") held.pts.push({ t: e.timeStamp, x: e.clientX });
-    spin = e.type === "pointerup" ? rate(held, e.timeStamp) : 0;
-    held = null;
-    root.classList.remove("is-spinning"); removeEventListener("selectstart", noSelect);
-  };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("pointerdown", (e) => { if (!e.button) L.helix.grab(e, stage); }); // the main button or a finger only
+  stage.addEventListener("pointermove", L.helix.drag, { passive: true });
+  stage.addEventListener("pointerup", L.helix.release);
+  stage.addEventListener("pointercancel", L.helix.release);
 })();

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- the hero's helix at icon size: two strands crossing, two rungs in project hues (ff-jarvis, seat-scout) -->
+  <!-- the hero's helix at icon size: two strands crossing, two rungs in project hues (grid blaze, seat scout) -->
   <rect width="32" height="32" rx="7" fill="#07090c"/>
   <path d="M11 9.2H21" stroke="#ff7a3d" stroke-width="2.6" stroke-linecap="round"/>
   <path d="M11 22.8H21" stroke="#4fc3b0" stroke-width="2.6" stroke-linecap="round"/>

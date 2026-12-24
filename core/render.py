@@ -67,10 +67,21 @@ def link(href, label, cls):
     return f'<a class="btn {cls}" href="{esc(href)}">{esc(label)}</a>'
 
 
-def names(projects, copy):
-    """The helix's labels: one link per project, lined up with its glowing rungs."""
-    items = "".join(f'<a href="#{esc(p["id"])}" {hue(p["id"])}>{esc(p["name"])}</a>' for p in projects)
-    return f'<nav class="helix__names" style="--n: {len(projects)}" aria-label="{esc(copy["names_label"])}">{items}</nav>'
+def faces(bead):
+    """The two pictures of a bead on the helix: its sign, a black disc with holes, and the picture it opens into."""
+    return f"assets/beads/{bead}.svg", f"assets/beads/{bead}.webp"
+
+
+def bead(item, href, mark=""):
+    sign, pic = faces(esc(item["id"]))
+    return f'<a href="{href}" data-bead="{esc(item["id"])}" data-sign="{sign}" data-pic="{pic}" {hue(item["id"])}>{esc(item["name"])}{mark}</a>'
+
+
+def names(games, projects, copy):
+    """The helix's links, one per game and project: wheel.js puts each on its bead. `copy` is all of content.json."""
+    soon = f'<small>{esc(copy["games"]["soon_short"])}</small>'
+    items = [bead(g, "#games", "" if g["href"] else soon) for g in games] + [bead(p, f'#{esc(p["id"])}') for p in projects]
+    return f'<nav class="helix__names" aria-label="{esc(copy["hero"]["names_label"])}">{"".join(items)}</nav>'
 
 
 def section_nav(projects, copy):

@@ -1,12 +1,15 @@
 /* Shapes: where the particles go. Each shape fills a stage box c = {sx, sy, sw, sh} (page coordinates; the field
    scrolls it with the page) and has init() (once per switch) and an optional step(t) that moves targets or lights dots.
-   Classes: 0 ink, 1 signal, then one per project hue in L.HUES order. P.lvl is brightness 0-2; lit dots draw largest.
+   Classes: 0 ink, 1 signal, then one per hue in L.HUES order. P.lvl is brightness 0-2; lit dots draw largest.
    P.ord is when a dot lets go on the way to the next shape, in fractions of the hand-off (0 = first). */
 window.LAB = window.LAB || {};
 (() => {
   const TAU = Math.PI * 2;
   const L = window.LAB;
-  L.HUES = ["jarvis", "teamwatch", "tcg", "seat", "lock"]; // page order: the helix lights one rung group per project
+  // in the page's order; every one has a hue and a bead on the hero's strand, and each tool a motif below
+  L.GAMES = ["gridblaze", "rumble", "valley", "dozer", "blackice"];
+  L.TOOLS = ["teamwatch", "tcg", "seat"];
+  L.HUES = L.GAMES.concat(L.TOOLS);
   L.hue = (id) => 2 + L.HUES.indexOf(id);
 
   // seeded so a shape looks the same every visit
@@ -40,42 +43,6 @@ window.LAB = window.LAB || {};
   };
 
   L.shapes = {};
-
-  // ff-jarvis: the model's season totals (its hue) above plain ADP (ink) over 15 backtested seasons; it wins 12.
-  // A bright head runs along the model line, season by season.
-  L.shapes.jarvis = (() => {
-    const N = 15, LOSE = [3, 8, 13];
-    let m, kind, fx;
-    return {
-      init(P, c) {
-        const r = L.rng(23), H = L.hue("jarvis"); m = motifCount(P); kind = new Uint8Array(P.n); fx = new Float32Array(P.n);
-        const rs = L.rng(3), xs = [], ya = [], ym = [];
-        let base = 0.62;
-        for (let k = 0; k < N; k++) {
-          base = Math.min(0.8, Math.max(0.5, base + (rs() - 0.5) * 0.14));
-          xs.push(0.04 + 0.92 * k / (N - 1)); ya.push(base);
-          ym.push(base - (LOSE.includes(k) ? -(0.05 + 0.06 * rs()) : 0.14 + 0.26 * rs()));
-        }
-        for (let i = 0; i < P.n; i++) {
-          if (i >= m) { L.ambient(P, r, i); continue; }
-          L.claim(P, i);
-          const roll = i % 10;
-          if (roll === 9) { // a season marker on the model line
-            const k = i % N; kind[i] = 2; fx[i] = xs[k];
-            put(P, i, c, xs[k], ym[k], 4); P.cls[i] = LOSE.includes(k) ? 0 : H; P.lvl[i] = 2; continue;
-          }
-          const ys = roll < 4 ? ya : ym, t = r() * (N - 1), k = Math.floor(t), f = t - k;
-          kind[i] = roll < 4 ? 0 : 1; fx[i] = xs[k] + (xs[k + 1] - xs[k]) * f;
-          put(P, i, c, fx[i], ys[k] + (ys[k + 1] - ys[k]) * f, 2);
-          P.cls[i] = kind[i] ? H : 0; P.lvl[i] = kind[i] ? 2 : 0;
-        }
-      },
-      step(P, c, t) {
-        const head = ((t % 5) / 5) * 1.2 - 0.05;
-        for (let i = 0; i < m; i++) if (kind[i]) P.lit[i] = fx[i] <= head && fx[i] > head - 0.12 ? 1 : 0;
-      },
-    };
-  })();
 
   // Restock Watch: a shelf of sealed boxes. One at a time a box comes back in stock: its outline lights in the
   // watcher's hue and the alert's ping ripples out above it.
@@ -193,42 +160,6 @@ window.LAB = window.LAB || {};
           } else if (s.card !== undefined) {
             const on = s.card === lit; P.cls[i] = on ? H : 0; P.lit[i] = on ? 1 : 0;
           }
-        }
-      },
-    };
-  })();
-
-  // Team Lock: a play call, drawn the way a coach draws one. Offence as O's under the line of scrimmage, the defence
-  // as dim X's (the reads you can't see), the receiver's route in the game's hue, and the ball thrown down it.
-  L.shapes.lock = (() => {
-    const QB = { x: 0.5, y: 0.84 }, CATCH = { x: 0.66, y: 0.1 };
-    let slot, m;
-    // the right receiver's route: up the sideline, then breaking in toward the middle
-    const route = (k) => k < 0.6 ? { x: 0.88, y: 0.58 - (k / 0.6) * 0.36 } : { x: 0.88 - ((k - 0.6) / 0.4) * 0.22, y: 0.22 - ((k - 0.6) / 0.4) * 0.12 };
-    return {
-      init(P, c) {
-        const r = L.rng(63), H = L.hue("lock"), list = []; m = motifCount(P);
-        const sp = Math.max(4, c.sw / 85), dx = sp / c.sw, asp = c.sh / c.sw, rad = 0.028; // rad in box widths
-        for (let x = 0.03; x < 0.97; x += dx) if ((x / dx) % 4 < 2.6) list.push({ x, y: 0.5, cls: 0, lvl: 0 }); // the line, dashed
-        const O = (cx, cy) => { for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; list.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad / asp, cls: 0, lvl: 2 }); } };
-        const X = (cx, cy) => { for (let k = -4; k <= 4; k++) { const d = k / 4 * rad; list.push({ x: cx + d, y: cy + d / asp, cls: 0, lvl: 0 }, { x: cx + d, y: cy - d / asp, cls: 0, lvl: 0 }); } };
-        for (const x of [0.38, 0.44, 0.5, 0.56, 0.62]) O(x, 0.62);
-        O(QB.x, QB.y); O(0.12, 0.6); O(0.88, 0.6);
-        for (const [x, y] of [[0.2, 0.36], [0.38, 0.38], [0.5, 0.34], [0.62, 0.38], [0.8, 0.36], [0.35, 0.14], [0.65, 0.16]]) X(x, y);
-        for (let k = 0; k <= 1; k += 0.025) { const p = route(k); list.push({ x: p.x, y: p.y, cls: H, lvl: 2 }); }
-        for (let k = 0; k < 18; k++) list.push({ ball: true, cls: H, lvl: 2 });
-        for (let i = m; i < P.n; i++) L.ambient(P, r, i);
-        slot = fill(P, c, m, list, r);
-        for (let i = 0; i < m; i++) if (slot[i].ball) { P.fast[i] = 1; P.lit[i] = 1; }
-      },
-      step(P, c, t) {
-        // the ball leaves the QB, arcs to the catch point, and rests there before the next snap
-        const k = Math.min((t * 0.45) % 1.6, 1), lift = Math.sin(k * Math.PI) * 0.25;
-        const bx = c.sx + (QB.x + (CATCH.x - QB.x) * k) * c.sw, by = c.sy + (QB.y + (CATCH.y - QB.y) * k - lift) * c.sh;
-        for (let i = 0; i < m; i++) {
-          if (!slot[i].ball) continue;
-          const a = (i * 2.4) % TAU, d = Math.sqrt((i % 18) / 18) * 3.5; // a small blob, not a trail
-          P.tx[i] = bx + Math.cos(a) * d; P.ty[i] = by + Math.sin(a) * d;
         }
       },
     };

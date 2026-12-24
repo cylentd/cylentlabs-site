@@ -51,6 +51,7 @@ out.rateFast = R.spinRate(5000, 1000, 12, 3.2);
 out.rateLeft = R.spinRate(-5000, 1000, 12, 3.2);
 out.rateNoStage = R.spinRate(100, 0, 12, 3.2);
 out.coast = R.coast(2, 0.75, 0.75);
+out.rest = R.rest;
 
 // a drag through the stage's own handlers: x moves `step` px every 16 ms for `n` moves, then waits `hold` ms
 const drag = (type, step, n, hold, end = "pointerup") => {
@@ -104,7 +105,7 @@ def test_spin_scales_with_the_stage_and_is_capped(flick):
 def test_a_released_spin_coasts_down_in_about_5_seconds(flick):
     assert flick["coast"] == pytest.approx(2 / math.e)
     cap, tau = token("--spin-cap"), token("--spin-coast") / 1000
-    resting = 0.2 * token("--field-pace")  # the helix's own turn, rad/s
+    resting = flick["rest"] * token("--field-pace")  # the helix's own turn, rad/s
     fade = tau * math.log(cap / resting)  # seconds from the cap to the resting turn
     assert 4 <= fade <= 6, fade
 

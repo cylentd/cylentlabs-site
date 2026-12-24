@@ -42,12 +42,15 @@
   /* how much of the glow behind a chapter's words is solid night before it fades out over the dust */
   --scrim-solid: 60%;
 
-  /* one hue per project: its rungs on the helix, its motif, its name. Order matches shapes.js L.HUES */
-  --hue-jarvis: #ff7a3d;
+  /* one hue per game and project: its bead and rungs on the helix, its name, its stage or motif. Listed in shapes.js */
+  --hue-gridblaze: #ff7a3d;
+  --hue-rumble: #b48cf0;
+  --hue-valley: #8bd46a;
+  --hue-dozer: #ff7fa8;
+  --hue-blackice: #d4eeff;
   --hue-teamwatch: #6fa8d8;
   --hue-tcg: #f2c14e;
   --hue-seat: #4fc3b0;
-  --hue-lock: #b48cf0;
 
   /* type */
   --font-display: "Instrument Serif", Georgia, serif;
@@ -73,6 +76,14 @@
   /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
   --show-w: 300px;
   --motif-w: 360px;
+  /* a bead on the helix, resting and open */
+  --bead-rest: 30px;
+  --bead-open: 62px;
+  /* the games stage: the room under a game's words for the row of dots; on a tall screen, the room under its picture for
+     the words, and how far the words reach up over the picture's faded edge */
+  --games-lift: 72px;
+  --games-words: 210px;
+  --games-overlap: 48px;
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -132,7 +143,8 @@
      3 s after a hover sweep stops: 4.3 at the old shared damping, 1.4 at 1.5, 1.25 at 2 (1 is a single glide home). */
   --dust-damping: 2;
   /* flick to spin the helix (helix.js). sens: rad/s for a swipe of one stage width per second, so a phone and a
-     desktop feel alike; 12 keeps the near side about under the pointer (the helix's radius is ~1/15 of the stage).
+     desktop feel alike; 12 was set when the helix's radius was ~1/15 of the stage, to keep the near side about under
+     the pointer.
      cap: the fastest spin, rad/s. Screenshots 2026-10-03, worst moment just after a flick: desktop 4 thick strands,
      6 a cloud; the sparser phone helix 2.5 crisp, 3.2 loose but a helix, 4 a cloud.
      coast: the released spin's decay time constant; from the cap it fades into the resting turn in about 5 s
@@ -145,7 +157,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 48px; }
+  :root { --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -193,8 +205,9 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 }
 .skip:focus { top: var(--space-2); }
 
-/* The hero: a header, then the helix and its project names, filling the screen. The field draws the helix inside
-   .helix__stage; helix.js places each name beside its rung group and marks the box .is-placed. */
+/* The hero: a header, then the helix with a bead for each game and project, then the open bead's name, filling the
+   screen. The field draws the helix inside .helix__stage; beads.js draws the beads, and wheel.js keeps each one's link
+   on it and marks the box .is-placed. */
 .hero { min-height: 94svh; display: flex; flex-direction: column; padding: var(--space-3) var(--gutter) var(--space-2); }
 .hero__bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--space-2);
@@ -228,18 +241,39 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 .is-spinning, .is-spinning * { cursor: grabbing !important; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .helix__stage { cursor: auto; } } /* it stays still, so nothing to grab */
 .helix__names { font-size: var(--step--1); }
-.helix__names a { padding: 12px 4px; color: var(--hue); text-decoration: none; white-space: nowrap; }
-.helix__names a:hover, .helix__names a.is-reading { text-decoration: underline; text-underline-offset: 4px; }
-/* before helix.js places them (or without JS): one row of equal cells under the helix */
-.helix:not(.is-placed) .helix__names { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; }
+.helix__names a { padding: 12px 8px; color: var(--hue); text-decoration: none; white-space: nowrap; }
+.helix__names small, .hero__now small { margin-left: 0.4em; color: var(--ink-dim); }
+.helix__names a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* without JS, or if the beads' pictures never load: the names as text, wrapped under the helix */
+.helix:not(.is-placed) .helix__names { display: flex; flex-wrap: wrap; justify-content: center; }
 .helix.is-placed .helix__names { position: absolute; inset: 0; pointer-events: none; }
-/* the helix stands upright, so each name sits to the right of its group, level with its middle. (Leader lines were
-   tried 2026-10-03 and dropped: the helix turns, so a fixed line's end floats in space most of the time.) */
-.helix.is-placed .helix__names a { position: absolute; transform: translate(0, -50%); pointer-events: auto; }
+/* each link rides on its bead as a clear round target, a full tap wide however small the bead is drawn. Its name is not
+   shown but stays in it for screen readers */
+.helix.is-placed .helix__names a {
+  position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 0;
+  pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-drag: none; will-change: transform;
+}
+.helix.is-placed .helix__names a.is-reading { z-index: 1; width: var(--bead-open); height: var(--bead-open); }
+.helix__names a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* the beads' two canvases (beads.js), behind the strand's dots and in front of them */
+.beads { position: absolute; z-index: 0; pointer-events: none; }
+body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-fast); }
+
+/* the open bead's name, once, large: under the helix, or beside it where there is room */
+.hero__now {
+  display: flex; align-items: baseline; justify-content: center; min-height: 64px;
+  font: 400 clamp(2.75rem, 5.4vw, 5rem) / 1.2 var(--font-display); color: var(--hue); text-decoration: none; white-space: nowrap;
+}
+.hero__now:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+.hero__now small { font: var(--step-0) / 1 var(--font-body); }
+@media (min-width: 900px) {
+  /* clear of the welcome line above it, which takes three rows at 900px */
+  .hero__now { position: absolute; z-index: 2; left: 66%; top: calc(42% + 11rem); justify-content: flex-start; }
+}
 
 @media (max-width: 699px) {
   .helix { margin-top: var(--space-2); }
-  .helix__stage { min-height: 70svh; }
+  .helix__stage { min-height: 58svh; } /* the big name sits under it */
 }
 
 /* once the helix has handed off to a chapter, its names would float over nothing: fade them out quickly
@@ -247,8 +281,8 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 body:not([data-active="hero"]) .helix__names { opacity: 0; transition: opacity var(--t-fast); }
 body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events: none; }
 
-/* the text is there from the first frame; only the helix draws in. The names wait only until helix.js has placed them,
-   so they never flash in the fallback row first. */
+/* the text is there from the first frame; only the helix draws in. The names wait only until their beads have loaded, so
+   they never flash as a row of text first. */
 .helix.js-wait .helix__names { visibility: hidden; }
 
 /* One chapter per project, all in one centred column: its motif (drawn by the field), the project's own screen at
@@ -590,6 +624,19 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__tick { stroke: var(--ember-soft); stroke-width: 2; }
 .bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .bow__point { fill: var(--ember-soft); }
+
+/* the newest note, on the front page under the projects, and the way to the rest */
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes__card {
+  display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-lift); text-decoration: none; transition: border-color var(--t-fast);
+}
+.notes__card:hover { border-color: var(--ember); }
+.notes__card img { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.notes__words { display: grid; align-content: center; gap: var(--space-1); padding: var(--space-3); }
+.notes__words strong { font: 400 1.75rem / 1.1 var(--font-display); }
+.notes__words span { color: var(--ink-dim); }
+@media (min-width: 700px) { .notes__card:has(img) { grid-template-columns: 1fr 1fr; } }
 
 </style>
 </head>

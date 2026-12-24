@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cylent labs</title>
-<meta name="description" content="Tools that watch fantasy football, trading card restocks and movie seats, by David Luu. ff-jarvis, Restock Watch, Seat Scout, Team Watch, Team Lock.">
+<meta name="description" content="Browser games and live tools by David Luu. Play Grid Blaze, Loft Rumble, Plush Valley and Plush Dozer, or see Team Watch, Restock Watch and Seat Scout.">
 <link rel="canonical" href="https://www.cylentlabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cylent labs">
 <meta property="og:title" content="cylent labs">
-<meta property="og:description" content="Tools that watch fantasy football, trading card restocks and movie seats, by David Luu. ff-jarvis, Restock Watch, Seat Scout, Team Watch, Team Lock.">
+<meta property="og:description" content="Browser games and live tools by David Luu. Play Grid Blaze, Loft Rumble, Plush Valley and Plush Dozer, or see Team Watch, Restock Watch and Seat Scout.">
 <meta property="og:url" content="https://www.cylentlabs.com/">
 <meta property="og:image" content="https://www.cylentlabs.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -55,12 +55,15 @@
   /* how much of the glow behind a chapter's words is solid night before it fades out over the dust */
   --scrim-solid: 60%;
 
-  /* one hue per project: its rungs on the helix, its motif, its name. Order matches shapes.js L.HUES */
-  --hue-jarvis: #ff7a3d;
+  /* one hue per game and project: its bead and rungs on the helix, its name, its stage or motif. Listed in shapes.js */
+  --hue-gridblaze: #ff7a3d;
+  --hue-rumble: #b48cf0;
+  --hue-valley: #8bd46a;
+  --hue-dozer: #ff7fa8;
+  --hue-blackice: #d4eeff;
   --hue-teamwatch: #6fa8d8;
   --hue-tcg: #f2c14e;
   --hue-seat: #4fc3b0;
-  --hue-lock: #b48cf0;
 
   /* type */
   --font-display: "Instrument Serif", Georgia, serif;
@@ -86,6 +89,14 @@
   /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
   --show-w: 300px;
   --motif-w: 360px;
+  /* a bead on the helix, resting and open */
+  --bead-rest: 30px;
+  --bead-open: 62px;
+  /* the games stage: the room under a game's words for the row of dots; on a tall screen, the room under its picture for
+     the words, and how far the words reach up over the picture's faded edge */
+  --games-lift: 72px;
+  --games-words: 210px;
+  --games-overlap: 48px;
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -145,7 +156,8 @@
      3 s after a hover sweep stops: 4.3 at the old shared damping, 1.4 at 1.5, 1.25 at 2 (1 is a single glide home). */
   --dust-damping: 2;
   /* flick to spin the helix (helix.js). sens: rad/s for a swipe of one stage width per second, so a phone and a
-     desktop feel alike; 12 keeps the near side about under the pointer (the helix's radius is ~1/15 of the stage).
+     desktop feel alike; 12 was set when the helix's radius was ~1/15 of the stage, to keep the near side about under
+     the pointer.
      cap: the fastest spin, rad/s. Screenshots 2026-10-03, worst moment just after a flick: desktop 4 thick strands,
      6 a cloud; the sparser phone helix 2.5 crisp, 3.2 loose but a helix, 4 a cloud.
      coast: the released spin's decay time constant; from the cap it fades into the resting turn in about 5 s
@@ -158,7 +170,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 48px; }
+  :root { --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
 }
 
 /* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
@@ -206,8 +218,9 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 }
 .skip:focus { top: var(--space-2); }
 
-/* The hero: a header, then the helix and its project names, filling the screen. The field draws the helix inside
-   .helix__stage; helix.js places each name beside its rung group and marks the box .is-placed. */
+/* The hero: a header, then the helix with a bead for each game and project, then the open bead's name, filling the
+   screen. The field draws the helix inside .helix__stage; beads.js draws the beads, and wheel.js keeps each one's link
+   on it and marks the box .is-placed. */
 .hero { min-height: 94svh; display: flex; flex-direction: column; padding: var(--space-3) var(--gutter) var(--space-2); }
 .hero__bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--space-2);
@@ -241,18 +254,39 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 .is-spinning, .is-spinning * { cursor: grabbing !important; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .helix__stage { cursor: auto; } } /* it stays still, so nothing to grab */
 .helix__names { font-size: var(--step--1); }
-.helix__names a { padding: 12px 4px; color: var(--hue); text-decoration: none; white-space: nowrap; }
-.helix__names a:hover, .helix__names a.is-reading { text-decoration: underline; text-underline-offset: 4px; }
-/* before helix.js places them (or without JS): one row of equal cells under the helix */
-.helix:not(.is-placed) .helix__names { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; }
+.helix__names a { padding: 12px 8px; color: var(--hue); text-decoration: none; white-space: nowrap; }
+.helix__names small, .hero__now small { margin-left: 0.4em; color: var(--ink-dim); }
+.helix__names a:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* without JS, or if the beads' pictures never load: the names as text, wrapped under the helix */
+.helix:not(.is-placed) .helix__names { display: flex; flex-wrap: wrap; justify-content: center; }
 .helix.is-placed .helix__names { position: absolute; inset: 0; pointer-events: none; }
-/* the helix stands upright, so each name sits to the right of its group, level with its middle. (Leader lines were
-   tried 2026-10-03 and dropped: the helix turns, so a fixed line's end floats in space most of the time.) */
-.helix.is-placed .helix__names a { position: absolute; transform: translate(0, -50%); pointer-events: auto; }
+/* each link rides on its bead as a clear round target, a full tap wide however small the bead is drawn. Its name is not
+   shown but stays in it for screen readers */
+.helix.is-placed .helix__names a {
+  position: absolute; left: 0; top: 0; width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 0;
+  pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-drag: none; will-change: transform;
+}
+.helix.is-placed .helix__names a.is-reading { z-index: 1; width: var(--bead-open); height: var(--bead-open); }
+.helix__names a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* the beads' two canvases (beads.js), behind the strand's dots and in front of them */
+.beads { position: absolute; z-index: 0; pointer-events: none; }
+body:not([data-active="hero"]) .beads { opacity: 0; transition: opacity var(--t-fast); }
+
+/* the open bead's name, once, large: under the helix, or beside it where there is room */
+.hero__now {
+  display: flex; align-items: baseline; justify-content: center; min-height: 64px;
+  font: 400 clamp(2.75rem, 5.4vw, 5rem) / 1.2 var(--font-display); color: var(--hue); text-decoration: none; white-space: nowrap;
+}
+.hero__now:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+.hero__now small { font: var(--step-0) / 1 var(--font-body); }
+@media (min-width: 900px) {
+  /* clear of the welcome line above it, which takes three rows at 900px */
+  .hero__now { position: absolute; z-index: 2; left: 66%; top: calc(42% + 11rem); justify-content: flex-start; }
+}
 
 @media (max-width: 699px) {
   .helix { margin-top: var(--space-2); }
-  .helix__stage { min-height: 70svh; }
+  .helix__stage { min-height: 58svh; } /* the big name sits under it */
 }
 
 /* once the helix has handed off to a chapter, its names would float over nothing: fade them out quickly
@@ -260,9 +294,76 @@ body > header, main, body > footer { position: relative; z-index: 1; }
 body:not([data-active="hero"]) .helix__names { opacity: 0; transition: opacity var(--t-fast); }
 body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events: none; }
 
-/* the text is there from the first frame; only the helix draws in. The names wait only until helix.js has placed them,
-   so they never flash in the fallback row first. */
+/* the text is there from the first frame; only the helix draws in. The names wait only until their beads have loaded, so
+   they never flash as a row of text first. */
 .helix.js-wait .helix__names { visibility: hidden; }
+
+/* The games stage: one full screen under the hero that shows one game at a time. games.js marks the picked game's
+   picture, words and dot .is-on; morph.js flies the strand's dots into the picture first. */
+.morph { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; } /* over the hero, under the words */
+
+.games__stage { position: relative; height: 100svh; min-height: 480px; touch-action: pan-y; }
+.games__art {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  transition: opacity 260ms linear; /* it lands exactly on the dots, so it only fades */
+  --soft: linear-gradient(to bottom, transparent, black 9%, black 60%, transparent 99%); /* morph.js EDGE holds the same edges */
+  -webkit-mask-image: var(--soft); mask-image: var(--soft);
+}
+.games__art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); }
+.games__art.is-on { opacity: 1; }
+/* the night rises behind the words, so they read on any picture */
+.games__stage::after {
+  content: ""; position: absolute; inset: 40% 0 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 84%, transparent) 55%, transparent);
+}
+
+.games__card {
+  position: absolute; z-index: 2; inset: auto var(--gutter) var(--games-lift);
+  display: grid; justify-items: center; gap: var(--space-1); text-align: center;
+  visibility: hidden; opacity: 0; transform: translateY(8px);
+}
+.games__card:focus { outline: none; } /* a bead's pick moves the focus here; Tab then goes to Play, which shows it */
+.games__card.is-on { visibility: visible; opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) 120ms, transform 400ms var(--ease-out) 120ms; }
+.games__card h2 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
+.games__card p { margin: 0; max-width: 34ch; line-height: 1.4; text-wrap: balance; }
+.games__go { display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
+.games__go .btn { min-height: 48px; }
+.games__go .btn--use { padding-inline: 36px; font-size: var(--step-0); font-weight: 600; }
+.games__go .btn:not(.btn--use) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.games__soon { color: var(--hue); }
+
+/* the other games: one dot each, in its bead's colour; the names join them where there is room */
+.games__dots { position: absolute; z-index: 2; inset: auto 0 var(--space-2); display: flex; justify-content: center; }
+.games__dots button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--ink-dim); font: var(--step--1) / 1 var(--font-body); cursor: pointer;
+}
+.games__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--hue); opacity: 0.6; transition: transform var(--t-fast), opacity var(--t-fast); }
+.games__dots button:hover { color: var(--ink); }
+.games__dots button[aria-pressed="true"] { color: var(--hue); }
+.games__dots button[aria-pressed="true"] i { opacity: 1; transform: scale(1.6); }
+.games__dots span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 700px) {
+  .games__card h2 { font-size: clamp(3rem, 5.6vw, 5rem); }
+  .games__card p { font-size: var(--step-1); }
+  .games__dots { gap: var(--space-3); }
+  .games__dots span { position: static; width: auto; height: auto; clip-path: none; }
+}
+
+/* a tall screen: filling it with a wide picture showed only a quarter of it, so the picture gets a wide frame of its own
+   and the words start on its faded lower edge */
+@media (max-aspect-ratio: 1/1) {
+  .games { --art: calc(100vw * 5 / 6); }
+  .games__stage { height: calc(var(--art) + var(--games-words)); min-height: 0; }
+  .games__stage::after { display: none; }
+  .games__art { inset: 0 0 auto; height: var(--art); }
+  .games__card { inset: calc(var(--art) - var(--games-overlap)) var(--gutter) auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games__art, .games__card.is-on, .games__dots i { transition: none; }
+}
 
 /* One chapter per project, all in one centred column: its motif (drawn by the field), the project's own screen at
    phone size, then the words. The showcase is always the biggest thing; the motif stays smaller than it. */
@@ -662,11 +763,28 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 .bow__branch { fill: none; stroke: color-mix(in srgb, var(--ember) 40%, var(--bg)); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
 .bow__point { fill: var(--ember-soft); }
 
+/* the newest note, on the front page under the projects, and the way to the rest */
+.notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes__card {
+  display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-lift); text-decoration: none; transition: border-color var(--t-fast);
+}
+.notes__card:hover { border-color: var(--ember); }
+.notes__card img { width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.notes__words { display: grid; align-content: center; gap: var(--space-1); padding: var(--space-3); }
+.notes__words strong { font: 400 1.75rem / 1.1 var(--font-display); }
+.notes__words span { color: var(--ink-dim); }
+@media (min-width: 700px) { .notes__card:has(img) { grid-template-columns: 1fr 1fr; } }
+
 </style>
-<noscript><style>.helix.js-wait .helix__names { visibility: visible; }</style></noscript>
+<noscript><style>
+.helix.js-wait .helix__names { visibility: visible; }
+.games__stage { display: grid; gap: 40px; height: auto; } .games__art, .games__dots, .games__stage::after { display: none; }
+.games__card { position: static; margin-bottom: 40px; visibility: visible; opacity: 1; transform: none; }
+</style></noscript>
 </head>
 <body data-active="hero">
-<a class="skip" href="#projects">Skip to projects</a>
+<a class="skip" href="#games">Skip to the games</a>
 <canvas id="field" class="field" aria-hidden="true"></canvas>
 <header class="hero" id="top" data-stop="hero">
   <div class="hero__bar">
@@ -679,36 +797,30 @@ body:has(.portal.is-entering)::after { opacity: 1; }
   <p class="hero__quote">welcome to my lab. have a look around.</p>
   <div class="helix js-wait">
     <div class="helix__stage" aria-hidden="true"></div>
-    <nav class="helix__names" style="--n: 5" aria-label="Projects"><a href="#jarvis" style="--hue: var(--hue-jarvis)">ff-jarvis</a><a href="#teamwatch" style="--hue: var(--hue-teamwatch)">Team Watch</a><a href="#tcg" style="--hue: var(--hue-tcg)">Restock Watch</a><a href="#seat" style="--hue: var(--hue-seat)">Seat Scout</a><a href="#lock" style="--hue: var(--hue-lock)">Team Lock</a></nav>
+    <nav class="helix__names" aria-label="Games and tools"><a href="#games" data-bead="gridblaze" data-sign="assets/beads/gridblaze.svg" data-pic="assets/beads/gridblaze.webp" style="--hue: var(--hue-gridblaze)">Grid Blaze</a><a href="#games" data-bead="rumble" data-sign="assets/beads/rumble.svg" data-pic="assets/beads/rumble.webp" style="--hue: var(--hue-rumble)">Loft Rumble</a><a href="#games" data-bead="valley" data-sign="assets/beads/valley.svg" data-pic="assets/beads/valley.webp" style="--hue: var(--hue-valley)">Plush Valley</a><a href="#games" data-bead="dozer" data-sign="assets/beads/dozer.svg" data-pic="assets/beads/dozer.webp" style="--hue: var(--hue-dozer)">Plush Dozer</a><a href="#games" data-bead="blackice" data-sign="assets/beads/blackice.svg" data-pic="assets/beads/blackice.webp" style="--hue: var(--hue-blackice)">Black Ice<small>soon</small></a><a href="#teamwatch" data-bead="teamwatch" data-sign="assets/beads/teamwatch.svg" data-pic="assets/beads/teamwatch.webp" style="--hue: var(--hue-teamwatch)">Team Watch</a><a href="#tcg" data-bead="tcg" data-sign="assets/beads/tcg.svg" data-pic="assets/beads/tcg.webp" style="--hue: var(--hue-tcg)">Restock Watch</a><a href="#seat" data-bead="seat" data-sign="assets/beads/seat.svg" data-pic="assets/beads/seat.webp" style="--hue: var(--hue-seat)">Seat Scout</a></nav>
   </div>
+  <a class="hero__now" aria-hidden="true" tabindex="-1"></a>
 </header>
-<nav class="rail" aria-label="Projects"><button type="button" class="rail__pill" aria-expanded="false" aria-controls="rail-list"><span class="rail__dot" aria-hidden="true"></span><span class="rail__now">Projects</span></button><ol class="rail__list" id="rail-list"><li><a href="#jarvis" data-for="jarvis" style="--hue: var(--hue-jarvis)">ff-jarvis</a></li><li><a href="#teamwatch" data-for="teamwatch" style="--hue: var(--hue-teamwatch)">Team Watch</a></li><li><a href="#tcg" data-for="tcg" style="--hue: var(--hue-tcg)">Restock Watch</a></li><li><a href="#seat" data-for="seat" style="--hue: var(--hue-seat)">Seat Scout</a></li><li><a href="#lock" data-for="lock" style="--hue: var(--hue-lock)">Team Lock</a></li></ol></nav>
+<nav class="rail" aria-label="Projects"><button type="button" class="rail__pill" aria-expanded="false" aria-controls="rail-list"><span class="rail__dot" aria-hidden="true"></span><span class="rail__now">Projects</span></button><ol class="rail__list" id="rail-list"><li><a href="#teamwatch" data-for="teamwatch" style="--hue: var(--hue-teamwatch)">Team Watch</a></li><li><a href="#tcg" data-for="tcg" style="--hue: var(--hue-tcg)">Restock Watch</a></li><li><a href="#seat" data-for="seat" style="--hue: var(--hue-seat)">Seat Scout</a></li></ol></nav>
+<canvas id="morph" class="morph" aria-hidden="true"></canvas>
 <main>
+  <section class="games" id="games" aria-label="Games"><div class="games__stage">
+    <div class="games__art"><img src="assets/games/gridblaze.webp" alt="" style="--focus: 50% 12%" loading="lazy"></div><div class="games__art"><img src="assets/games/rumble.webp" alt="" style="--focus: 66% 30%" loading="lazy"></div><div class="games__art"><img src="assets/games/valley.webp" alt="" style="--focus: 66% 40%" loading="lazy"></div><div class="games__art"><img src="assets/games/dozer.webp" alt="" style="--focus: 50% 60%" loading="lazy"></div><div class="games__art"><img src="assets/games/blackice.webp" alt="" style="--focus: 50% 60%" loading="lazy"></div>
+    <div aria-live="polite"><article class="games__card" tabindex="-1" style="--hue: var(--hue-gridblaze)"><h2>Grid Blaze</h2><p>Anime football. Call the play, throw on the run and beat the clock to the end zone.</p><div class="games__go"><a class="btn btn--use" href="https://gridblaze.cylentlabs.com/" target="_blank" rel="noopener" aria-label="Play Grid Blaze">Play</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-rumble)"><h2>Loft Rumble</h2><p>Fling your crew off the bumpers and into one very angry boss.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/rumble/" target="_blank" rel="noopener" aria-label="Play Loft Rumble">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-valley)"><h2>Plush Valley</h2><p>Explore a 3D valley of waterfalls and hidden gems, and fight what lives there.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/valley/" target="_blank" rel="noopener" aria-label="Play Plush Valley">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-dozer)"><h2>Plush Dozer</h2><p>A coin pusher with a cannon. Break into the vault solo or co-op.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/dozer/" target="_blank" rel="noopener" aria-label="Play Plush Dozer">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-blackice)"><h2>Black Ice</h2><p>Practice snow, ice and whiteout pileups before you drive the real thing.</p><div class="games__go"><span class="games__soon">Coming soon</span></div></article></div>
+    <div class="games__dots" role="group" aria-label="Games"><button type="button" aria-pressed="false" style="--hue: var(--hue-gridblaze)"><i></i><span>Grid Blaze</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-rumble)"><i></i><span>Loft Rumble</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-valley)"><i></i><span>Plush Valley</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-dozer)"><i></i><span>Plush Dozer</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-blackice)"><i></i><span>Black Ice</span></button></div>
+  </div></section>
   <div id="projects">
-  <section class="chapter" id="jarvis" data-stop="jarvis" style="--hue: var(--hue-jarvis)">
-    <div class="chapter__motif" aria-hidden="true"></div>
-    <div class="chapter__head">
-      <h2>ff-jarvis</h2>
-      <p class="chapter__hook">A fantasy football model that tests popular draft narratives against 15 seasons of data and keeps only the ones that win. Powers the Draft War Room and Team Watch.</p>
-    </div>
-    <div class="chapter__shows" data-count="1"><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/jarvis-phone.mp4" poster="assets/previews/jarvis-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="The draft board on a phone: a pick lands and the board re-ranks."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure></div>
-    <div class="chapter__text">
-      <p class="chapter__num"><strong>+24 to +55</strong><span>points a season over drafting by ADP, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons</span></p>
-      <div class="chapter__links"><a class="btn btn--use" href="https://draft-war-room-livid.vercel.app">Draft War Room</a><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-jarvis">How it&#x27;s built</button></div>
-      <div class="chapter__built" id="built-jarvis" hidden><ul class="chapter__stack"><li>Python</li><li>pandas</li><li>React</li><li>Vite</li><li>Tailwind</li><li>Vercel</li></ul><ul class="chapter__points"><li>Data from ESPN, Yahoo, Sleeper, nflverse, betting props and weather, pulled nightly.</li><li>Backtested in simulated 12-team drafts on the 2011 to 2025 seasons.</li><li>A Python pipeline turns 15 seasons of draft and stat data into one JSON file the React board loads.</li><li>The pick engine is pure JavaScript, so the board re-ranks in the browser after every pick, no server.</li><li>The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws.</li></ul></div>
-    </div>
-  </section>
   <section class="chapter" id="teamwatch" data-stop="teamwatch" style="--hue: var(--hue-teamwatch)">
     <div class="chapter__motif" aria-hidden="true"></div>
     <div class="chapter__head">
       <h2>Team Watch</h2>
-      <p class="chapter__hook">Your fantasy stats, start/sit calls and player breakdowns in one place, powered by ff-jarvis.</p>
+      <p class="chapter__hook">Your fantasy season in one place: a draft board that re-ranks after every pick, then stats, start/sit calls and player breakdowns every week. ff-jarvis, a model tested on 15 seasons, runs underneath.</p>
     </div>
-    <div class="chapter__shows" data-count="2"><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/teamwatch-phone.mp4" poster="assets/previews/teamwatch-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Team Watch on a phone: Jahmyr Gibbs&#x27;s profile, where tapping his stat sphere opens it into a radar of his RB ranks."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/teamwatch-pack-phone.mp4" poster="assets/previews/teamwatch-pack-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Team Watch on a phone: the week&#x27;s roster pack tears open and the cards come out, worst first, best last."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure></div>
+    <div class="chapter__shows" data-count="3"><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/jarvis-phone.mp4" poster="assets/previews/jarvis-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="The draft board on a phone: a pick lands and the board re-ranks."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/teamwatch-phone.mp4" poster="assets/previews/teamwatch-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Team Watch on a phone: Jahmyr Gibbs&#x27;s profile, where tapping his stat sphere opens it into a radar of his RB ranks."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/teamwatch-pack-phone.mp4" poster="assets/previews/teamwatch-pack-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Team Watch on a phone: the week&#x27;s roster pack tears open and the cards come out, worst first, best last."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure></div>
     <div class="chapter__text">
-      
-      <div class="chapter__links"><a class="btn btn--use" href="https://teamwatch.cylentlabs.com">Use it</a><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-teamwatch">How it&#x27;s built</button></div>
-      <div class="chapter__built" id="built-teamwatch" hidden><ul class="chapter__stack"><li>Claude</li><li>Python</li><li>Vanilla JS</li><li>Canvas 2D</li><li>CSS</li><li>Vercel</li></ul><ul class="chapter__points"><li>Claude writes the words and Python checks them. A number that isn&#x27;t in the data sends the reply back once, then it&#x27;s replaced with plain facts.</li><li>For game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.</li><li>For highlights, Claude picks from a shortlist Python builds, and each line is checked against that player&#x27;s numbers.</li><li>For the league roast, one Claude pass drafts and a second ranks, and the best draft that passes the checks ships.</li><li>The pack tear follows your finger, with drag progress driving the CSS variables that peel the foil.</li><li>The stat crystal is hand-rolled 3D on a 2D canvas, and a tap tilts it flat into a radar chart.</li></ul></div>
+      <p class="chapter__num"><strong>+24 to +55</strong><span>points a season over drafting by ADP, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons</span></p>
+      <div class="chapter__links"><a class="btn btn--use" href="https://teamwatch.cylentlabs.com">Team Watch</a><a class="btn btn--use" href="https://draft-war-room-livid.vercel.app">Draft War Room</a><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-teamwatch">How it&#x27;s built</button></div>
+      <div class="chapter__built" id="built-teamwatch" hidden><ul class="chapter__stack"><li>Python</li><li>pandas</li><li>Claude</li><li>React</li><li>Vite</li><li>Tailwind</li><li>Vanilla JS</li><li>Canvas 2D</li><li>CSS</li><li>Vercel</li></ul><ul class="chapter__points"><li>Data from ESPN, Yahoo, Sleeper, nflverse, betting props and weather, pulled nightly.</li><li>Backtested in simulated 12-team drafts on the 2011 to 2025 seasons.</li><li>A Python pipeline turns 15 seasons of draft and stat data into one JSON file the React board loads.</li><li>The pick engine is pure JavaScript, so the board re-ranks in the browser after every pick, no server.</li><li>The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws.</li><li>Claude writes the words and Python checks them. A number that isn&#x27;t in the data sends the reply back once, then it&#x27;s replaced with plain facts.</li><li>For game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.</li><li>For highlights, Claude picks from a shortlist Python builds, and each line is checked against that player&#x27;s numbers.</li><li>For the league roast, one Claude pass drafts and a second ranks, and the best draft that passes the checks ships.</li><li>The pack tear follows your finger, with drag progress driving the CSS variables that peel the foil.</li><li>The stat crystal is hand-rolled 3D on a 2D canvas, and a tap tilts it flat into a radar chart.</li></ul></div>
     </div>
   </section>
   <section class="chapter" id="tcg" data-stop="tcg" style="--hue: var(--hue-tcg)">
@@ -737,20 +849,8 @@ body:has(.portal.is-entering)::after { opacity: 1; }
       <div class="chapter__built" id="built-seat" hidden><ul class="chapter__stack"><li>Node.js</li><li>Chrome DevTools Protocol</li><li>Discord</li><li>Vercel</li></ul><ul class="chapter__points"><li>Reads seat maps from inside a real Chrome session over the DevTools protocol.</li><li>Seats are tiered Center, Mid-back or Edge by depth and side; the front 30% of rows never count.</li><li>A run of n open seats together yields floor(n/2) pairs, each rated by its worse seat.</li><li>The public page shows counts only, sorted by distance from you. A Discord bot scans when @mentioned.</li></ul></div>
     </div>
   </section>
-  <section class="chapter" id="lock" data-stop="lock" style="--hue: var(--hue-lock)">
-    <div class="chapter__motif" aria-hidden="true"></div>
-    <div class="chapter__head">
-      <h2>Team Lock</h2>
-      <p class="chapter__hook">A fantasy football auto-battler. Build a roster, call plays, and lead your team to the championship.</p>
-    </div>
-    <div class="chapter__shows" data-count="2"><figure class="chapter__show"><img src="assets/previews/lock.webp" alt="Team Lock: the wide receiver, falling right, reaches one-handed for the ball." width="390" height="844" loading="lazy" style="object-position: 58% 30%"></figure><figure class="chapter__show"><video class="chapter__demo" src="assets/demos/lock-locked-phone.mp4" poster="assets/previews/lock-locked-phone.webp" width="390" height="844" muted loop playsinline preload="none" aria-label="Team Lock storyboard: the whole lineup lights up and links, then LOCKED IN over the roll call."></video><button type="button" class="chapter__pause" aria-pressed="false" aria-label="Pause clip" hidden><span aria-hidden="true"></span></button></figure></div>
-    <div class="chapter__text">
-      
-      <div class="chapter__links"><span class="chapter__status">In design</span><button type="button" class="btn chapter__how" aria-expanded="false" aria-controls="built-lock">How it&#x27;s built</button></div>
-      <div class="chapter__built" id="built-lock" hidden><ul class="chapter__stack"><li>Python</li><li>PixiJS</li><li>WebGL</li><li>ComfyUI</li></ul><ul class="chapter__points"><li>A Python simulator plays out each down from seeded rules that switch on and off.</li><li>The animation runs on a Spine-style 2D rigging engine built from scratch, where each drawing is cut into parts and each part is a PixiJS mesh bent every frame.</li><li>Springs give soft parts follow-through, and two-bone IK keeps planted feet on the ground.</li><li>Motion is layered pulses with smoothstep easing, not keyframes.</li><li>Character art comes from a ComfyUI pipeline.</li></ul></div>
-    </div>
-  </section>
   </div>
+<section class="notes" aria-label="Newest lab note"><a class="notes__card" href="/lab/no-trees-in-my-forest/"><img src="assets/lab/valley.webp" alt="" loading="lazy"><span class="notes__words"><strong>There are no trees in my forest</strong><span>A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.</span><span class="lab__when"><time datetime="2026-11-29">Nov 29, 2026</time> · 7 min read</span></span></a><a class="btn" href="/lab/">All lab notes</a></section>
 </main>
 <footer class="foot">
   <div class="foot__row">
@@ -763,13 +863,16 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <script>
 /* Shapes: where the particles go. Each shape fills a stage box c = {sx, sy, sw, sh} (page coordinates; the field
    scrolls it with the page) and has init() (once per switch) and an optional step(t) that moves targets or lights dots.
-   Classes: 0 ink, 1 signal, then one per project hue in L.HUES order. P.lvl is brightness 0-2; lit dots draw largest.
+   Classes: 0 ink, 1 signal, then one per hue in L.HUES order. P.lvl is brightness 0-2; lit dots draw largest.
    P.ord is when a dot lets go on the way to the next shape, in fractions of the hand-off (0 = first). */
 window.LAB = window.LAB || {};
 (() => {
   const TAU = Math.PI * 2;
   const L = window.LAB;
-  L.HUES = ["jarvis", "teamwatch", "tcg", "seat", "lock"]; // page order: the helix lights one rung group per project
+  // in the page's order; every one has a hue and a bead on the hero's strand, and each tool a motif below
+  L.GAMES = ["gridblaze", "rumble", "valley", "dozer", "blackice"];
+  L.TOOLS = ["teamwatch", "tcg", "seat"];
+  L.HUES = L.GAMES.concat(L.TOOLS);
   L.hue = (id) => 2 + L.HUES.indexOf(id);
 
   // seeded so a shape looks the same every visit
@@ -803,42 +906,6 @@ window.LAB = window.LAB || {};
   };
 
   L.shapes = {};
-
-  // ff-jarvis: the model's season totals (its hue) above plain ADP (ink) over 15 backtested seasons; it wins 12.
-  // A bright head runs along the model line, season by season.
-  L.shapes.jarvis = (() => {
-    const N = 15, LOSE = [3, 8, 13];
-    let m, kind, fx;
-    return {
-      init(P, c) {
-        const r = L.rng(23), H = L.hue("jarvis"); m = motifCount(P); kind = new Uint8Array(P.n); fx = new Float32Array(P.n);
-        const rs = L.rng(3), xs = [], ya = [], ym = [];
-        let base = 0.62;
-        for (let k = 0; k < N; k++) {
-          base = Math.min(0.8, Math.max(0.5, base + (rs() - 0.5) * 0.14));
-          xs.push(0.04 + 0.92 * k / (N - 1)); ya.push(base);
-          ym.push(base - (LOSE.includes(k) ? -(0.05 + 0.06 * rs()) : 0.14 + 0.26 * rs()));
-        }
-        for (let i = 0; i < P.n; i++) {
-          if (i >= m) { L.ambient(P, r, i); continue; }
-          L.claim(P, i);
-          const roll = i % 10;
-          if (roll === 9) { // a season marker on the model line
-            const k = i % N; kind[i] = 2; fx[i] = xs[k];
-            put(P, i, c, xs[k], ym[k], 4); P.cls[i] = LOSE.includes(k) ? 0 : H; P.lvl[i] = 2; continue;
-          }
-          const ys = roll < 4 ? ya : ym, t = r() * (N - 1), k = Math.floor(t), f = t - k;
-          kind[i] = roll < 4 ? 0 : 1; fx[i] = xs[k] + (xs[k + 1] - xs[k]) * f;
-          put(P, i, c, fx[i], ys[k] + (ys[k + 1] - ys[k]) * f, 2);
-          P.cls[i] = kind[i] ? H : 0; P.lvl[i] = kind[i] ? 2 : 0;
-        }
-      },
-      step(P, c, t) {
-        const head = ((t % 5) / 5) * 1.2 - 0.05;
-        for (let i = 0; i < m; i++) if (kind[i]) P.lit[i] = fx[i] <= head && fx[i] > head - 0.12 ? 1 : 0;
-      },
-    };
-  })();
 
   // Restock Watch: a shelf of sealed boxes. One at a time a box comes back in stock: its outline lights in the
   // watcher's hue and the alert's ping ripples out above it.
@@ -960,230 +1027,226 @@ window.LAB = window.LAB || {};
       },
     };
   })();
-
-  // Team Lock: a play call, drawn the way a coach draws one. Offence as O's under the line of scrimmage, the defence
-  // as dim X's (the reads you can't see), the receiver's route in the game's hue, and the ball thrown down it.
-  L.shapes.lock = (() => {
-    const QB = { x: 0.5, y: 0.84 }, CATCH = { x: 0.66, y: 0.1 };
-    let slot, m;
-    // the right receiver's route: up the sideline, then breaking in toward the middle
-    const route = (k) => k < 0.6 ? { x: 0.88, y: 0.58 - (k / 0.6) * 0.36 } : { x: 0.88 - ((k - 0.6) / 0.4) * 0.22, y: 0.22 - ((k - 0.6) / 0.4) * 0.12 };
-    return {
-      init(P, c) {
-        const r = L.rng(63), H = L.hue("lock"), list = []; m = motifCount(P);
-        const sp = Math.max(4, c.sw / 85), dx = sp / c.sw, asp = c.sh / c.sw, rad = 0.028; // rad in box widths
-        for (let x = 0.03; x < 0.97; x += dx) if ((x / dx) % 4 < 2.6) list.push({ x, y: 0.5, cls: 0, lvl: 0 }); // the line, dashed
-        const O = (cx, cy) => { for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; list.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad / asp, cls: 0, lvl: 2 }); } };
-        const X = (cx, cy) => { for (let k = -4; k <= 4; k++) { const d = k / 4 * rad; list.push({ x: cx + d, y: cy + d / asp, cls: 0, lvl: 0 }, { x: cx + d, y: cy - d / asp, cls: 0, lvl: 0 }); } };
-        for (const x of [0.38, 0.44, 0.5, 0.56, 0.62]) O(x, 0.62);
-        O(QB.x, QB.y); O(0.12, 0.6); O(0.88, 0.6);
-        for (const [x, y] of [[0.2, 0.36], [0.38, 0.38], [0.5, 0.34], [0.62, 0.38], [0.8, 0.36], [0.35, 0.14], [0.65, 0.16]]) X(x, y);
-        for (let k = 0; k <= 1; k += 0.025) { const p = route(k); list.push({ x: p.x, y: p.y, cls: H, lvl: 2 }); }
-        for (let k = 0; k < 18; k++) list.push({ ball: true, cls: H, lvl: 2 });
-        for (let i = m; i < P.n; i++) L.ambient(P, r, i);
-        slot = fill(P, c, m, list, r);
-        for (let i = 0; i < m; i++) if (slot[i].ball) { P.fast[i] = 1; P.lit[i] = 1; }
-      },
-      step(P, c, t) {
-        // the ball leaves the QB, arcs to the catch point, and rests there before the next snap
-        const k = Math.min((t * 0.45) % 1.6, 1), lift = Math.sin(k * Math.PI) * 0.25;
-        const bx = c.sx + (QB.x + (CATCH.x - QB.x) * k) * c.sw, by = c.sy + (QB.y + (CATCH.y - QB.y) * k - lift) * c.sh;
-        for (let i = 0; i < m; i++) {
-          if (!slot[i].ball) continue;
-          const a = (i * 2.4) % TAU, d = Math.sqrt((i % 18) / 18) * 3.5; // a small blob, not a trail
-          P.tx[i] = bx + Math.cos(a) * d; P.ty[i] = by + Math.sin(a) * d;
-        }
-      },
-    };
-  })();
 })();
 
-/* Hero: a turning double helix in 3D, standing upright and tilted. It is yawed, pitched and rolled, then projected
-   with perspective, so its near end is larger and brighter than its far end. One rung group per project glows in its
-   hue, and each project's name sits to the right of its group. A sideways drag or flick, by mouse or finger, spins it.
-   Every CYCLE seconds a replication fork runs its length; on the way to the first chapter it unzips, far end first. */
+/* Hero: a turning double helix in 3D, standing upright. Games ride one of its strands and tools the other, one bead
+   each, and every rung wears the colours of the two beads nearest its ends. One bead is open at a time: the one at the
+   front, or the one a visitor points at, and the strands part and glow beside it. A sideways drag or flick, by mouse or
+   finger, spins it all. This file owns the helix's turn, its dots and which bead is open; wheel.js shows the beads. */
 window.LAB = window.LAB || {};
 (() => {
   const L = window.LAB, TAU = Math.PI * 2;
-  // yaw turns the axis away from the viewer, pitch tips its top back, roll tilts it on screen
-  const POSE = { yaw: 0.18, pitch: 0.42, roll: 0.1, turns: 3.4 };
-  const LEN = 1000, R = 125, SPREAD = 0.2; // model units; the fit scales them to the stage
-  // replication: every CYCLE seconds a fork runs the length of the helix in RUN seconds. Ahead of it the helix is
-  // whole; at it the strands peel apart and the rungs pull back into them; behind it they zip up again.
-  const CYCLE = 16, RUN = 9, FORK = 0.09;
-  let m = 0, u, side, frac, jx, nR = 1, phase = 0, spin = 0, last = 0, view = null;
-  // spin: extra turn in rad per wall-clock second, positive turns the near side to the right
-  let held = null, FLICK = null, wall = 0; // the press spinning it now; the flick tokens; the last step's wall clock
+  const LEN = 1000, RADIUS = 160, SPREAD = 0.2; // model units; the fit scales them to the stage. SPREAD: how far the strands part
+  const TURNS = 2.86; // with eight beads in this order they reach the front at the most even intervals, 25 to 52 degrees apart
+  const YAW = 0.18, TIP = 0.12; // rad: the axis turned from the viewer, and tipped back only a little, so an open bead clears its neighbours
+  const LENS = 1.9; // the viewer's distance, in helix lengths
+  const WIDE = 0.62, TALL = 0.97; // the most of the stage's width and height it may take
+  const BESIDE = 0.36, WIDE_SCREEN = 900; // on a wide screen it stands left of centre, beside the words; px, as in hero.css
+  const REST = 0.3; // rad/s before --field-pace: a new bead at the front every 4 to 5 s
+  const RESUME = 1500; // ms after a visitor lets go before the front bead takes over again
+  const LEAD = 0.04; // how much nearer a bead must be to take the front, so two level ones don't swap back and forth
+  const GLIDE = 0.3, STOP = 0.25; // s, time constants: the glow's move between beads, the strand's stop and start
+  const FORK = 0.09, SWELL = 0.7; // the glow's half-length along the strand, and how far the strands part there
+  const SEED = 11, SHARE = 0.84; // of the field's dots; the rest stay dust
+  const OF = 10, BACKBONE = 6; // of every ten dots, six draw the strands and four the rungs
+  const RUNGS = 10, GAP = 0.1; // rungs per turn; the gap between a rung's two halves, of its width
+  const NEVER = 0.01, STEP_MAX = 0.05; // rad/s below which a spin has ended; the longest step in s, after a stalled frame
+  const POINTS = 32; // of a drag's path kept
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // pure rules, kept apart from the DOM so tests can run them
   L.helixRules = {
+    rest: REST,
     // the pointer's sideways speed in px/s over its last `win` ms, up to `now`: a pointer that stopped reads 0
     velocity(pts, now, win) {
       const recent = pts.filter((p) => p.t >= now - win);
       if (recent.length < 2) return 0;
-      const a = recent[0], b = recent[recent.length - 1], ms = Math.max(now - a.t, 8);
-      return ((b.x - a.x) / ms) * 1000;
+      const a = recent[0], b = recent[recent.length - 1], ms = Math.max(now - a.t, 8); // magic-ok: ms, half a frame, so one late event can't divide by nothing
+      return ((b.x - a.x) / ms) * 1000; // magic-ok: ms in a second
     },
     // px/s to rad/s: a swipe across the whole stage in one second turns it `sens` radians, on any screen size,
     // capped so the dots' springs never lag into a cloud
     spinRate: (pxPerS, width, sens, cap) => (width > 0 ? Math.max(-cap, Math.min(cap, (pxPerS / width) * sens)) : 0),
     // a released spin decays exponentially with time constant `tau` seconds
     coast: (w, dt, tau) => w * Math.exp(-dt / tau),
+    // the beads from the top down: a game, a tool, a game, until the shorter list runs out. `at` is the place along the
+    // axis, 0 to 1, and `turn` the angle around it; the tools' strand is half a turn from the games'
+    places(games, tools) {
+      const lists = [games.slice(), tools.slice()], n = games.length + tools.length;
+      return Array.from({ length: n }, (_, k) => {
+        const tool = !lists[0].length || (k % 2 === 1 && lists[1].length > 0), at = (k + 0.5) / n; // magic-ok: the middle of its share
+        return { id: lists[+tool].shift(), tool, at, turn: at * TAU * TURNS + (tool ? Math.PI : 0) };
+      });
+    },
+    // which place is at the front; `on`, the one there now, keeps it until another is clearly nearer
+    front(places, phase, on) {
+      const near = (k) => Math.cos(places[k].turn + phase) + (k === on ? LEAD : 0);
+      return places.reduce((best, _, k) => (near(k) > near(best) ? k : best), on);
+    },
   };
+
+  const places = L.helixRules.places(L.GAMES, L.TOOLS), hues = places.map((p) => L.hue(p.id));
+  let m = 0, u, strand, frac, jx, view = null; // the helix's dots: how many, and each one's place on it
+  let phase = -places[0].turn, spin = 0, pace = 1, last = 0, wall = 0; // spin: extra turn in rad per wall-clock second, positive to the right
+  let on = 0, glow = places[0].at, pinned = false, free = 0; // the open bead; pinned: a visitor chose it; free: when the front takes over again
+  let held = null, FLICK = null; // the press spinning it now; the flick tokens
   const rate = (h, now) => L.helixRules.spinRate(L.helixRules.velocity(h.pts, now, FLICK.win), h.w, FLICK.sens, FLICK.cap);
+  const ease = (v, to, dt, tau) => v + (to - v) * (1 - Math.exp(-dt / tau));
 
-  // local coordinates: `along` the axis (top to bottom), `across` it, `deep` toward the viewer
-  function rotate(v, along, across, deep) {
-    const x = across, y = along, z = deep;
-    const x1 = x * v.cy + z * v.sy, z1 = -x * v.sy + z * v.cy;
-    const y1 = y * v.cp - z1 * v.sp, z2 = y * v.sp + z1 * v.cp;
-    return [x1 * v.cr - y1 * v.sr, x1 * v.sr + y1 * v.cr, z2];
+  // `along` the axis (top to bottom), `across` it, `deep` toward the viewer, to a page position; k is the perspective
+  function project(v, along, across, deep) {
+    const x = across * v.cy + deep * v.sy, z1 = -across * v.sy + deep * v.cy;
+    const y = along * v.cp - z1 * v.sp, z = along * v.sp + z1 * v.cp;
+    const k = v.eye / (v.eye - z);
+    return { x: v.ox + x * k * v.s, y: v.oy + y * k * v.s, k };
   }
-  // perspective, then the fit that places the whole helix in its stage
-  function project(v, p) {
-    const k = v.F / (v.F - p[2]);
-    return { x: v.ox + p[0] * k * v.s, y: v.oy + p[1] * k * v.s, k };
-  }
-  // the projected outline of the cylinder the helix turns inside, widened so the fork's open strands still fit
-  function outline(v) {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const a of [-LEN / 2, 0, LEN / 2]) for (let k = 0; k < 24; k++) {
-      const th = (k / 24) * TAU, q = project(v, rotate(v, a, R * (1 + SPREAD) * Math.sin(th), R * Math.cos(th)));
-      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+  // the largest helix whose turning outline, strands parted, stays inside the stage
+  const RIM = 24; // points sampled around it
+  function fit(c) {
+    const v = { eye: LEN * LENS, s: 1, ox: 0, oy: 0, cy: Math.cos(YAW), sy: Math.sin(YAW), cp: Math.cos(TIP), sp: Math.sin(TIP) };
+    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+    for (const along of [-LEN / 2, 0, LEN / 2]) for (let k = 0; k < RIM; k++) {
+      const th = (k / RIM) * TAU, q = project(v, along, RADIUS * (1 + SPREAD) * Math.sin(th), RADIUS * Math.cos(th));
+      l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y);
     }
-    return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0 };
-  }
-
-  // phones: the helix left of centre, names to its right. Wide screens: the same, with the line on the far right.
-  function layout(c) {
-    const room = c.small ? { w: c.sw * 0.62, h: c.sh * 0.96, cx: c.sx + c.sw * 0.34 } : { w: c.sw * 0.5, h: c.sh * 0.96, cx: c.sx + c.sw * 0.36 };
-    const v = { len: LEN, R, F: LEN * 1.9, s: 1, ox: 0, oy: 0, turns: POSE.turns,
-      cy: Math.cos(POSE.yaw), sy: Math.sin(POSE.yaw), cp: Math.cos(POSE.pitch), sp: Math.sin(POSE.pitch), cr: Math.cos(POSE.roll), sr: Math.sin(POSE.roll) };
-    const o = outline(v);
-    v.s = Math.min(room.w / o.w, room.h / o.h);
-    v.ox = room.cx - ((o.x0 + o.x1) / 2) * v.s; v.oy = c.sy + c.sh / 2 - ((o.y0 + o.y1) / 2) * v.s;
+    v.s = Math.min((c.sw * WIDE) / (r - l), (c.sh * TALL) / (b - t));
+    v.ox = c.sx + (innerWidth < WIDE_SCREEN ? c.sw / 2 : c.sw * BESIDE) - ((l + r) / 2) * v.s;
+    v.oy = c.sy + c.sh / 2 - ((t + b) / 2) * v.s;
     return v;
   }
 
-  // each name sits just right of its rung group's ring, level with the group's middle
-  function placeNames(c, v) {
-    const box = document.querySelector(".helix"), nav = document.querySelector(".helix__names");
-    if (!box || !nav) return;
-    const r = box.getBoundingClientRect(), bx = r.left, by = r.top + scrollY, links = nav.querySelectorAll("a"), G = links.length;
-    links.forEach((a, g) => {
-      const along = ((g + 0.5) / G - 0.5) * LEN, mid = project(v, rotate(v, along, 0, 0));
-      let edge = -Infinity;
-      for (let k = 0; k < 16; k++) {
-        const th = (k / 16) * TAU;
-        edge = Math.max(edge, project(v, rotate(v, along, R * Math.sin(th), R * Math.cos(th))).x);
-      }
-      a.style.left = `${edge + 10 - bx}px`;
-      a.style.top = `${mid.y - by}px`;
-    });
-    box.classList.add("is-placed");
-    box.classList.remove("js-wait");
+  function open(k) {
+    if (k === on) return;
+    on = k;
+    if (L.helix.wheel) L.helix.wheel.opened(k);
+  }
+  L.helix = {
+    places, turns: TURNS,
+    wheel: null, // wheel.js: { layout(), place(dt) -> the beads that hide dots, opened(k) }
+    size: () => ({ x: view.ox, y: view.oy, radius: RADIUS * view.s, length: LEN * view.s }), // on the page, in px
+    // where bead k is now: on the page, how deep in model units, and near, 1 at the front to -1 at the back
+    spot(k) {
+      const p = places[k], th = p.turn + phase, deep = RADIUS * Math.cos(th), q = project(view, (p.at - 0.5) * LEN, RADIUS * Math.sin(th), deep); // magic-ok: from the middle
+      return { x: q.x, y: q.y, deep, near: Math.cos(th) };
+    },
+    on: () => on,
+    // a visitor points at bead k, or (with no k) at the big name: the strand stops, so a bead never slides from under them
+    pin(k) { if (held) return; pinned = true; if (k !== undefined) open(k); },
+    letGo() { if (pinned) { pinned = false; free = performance.now() + RESUME; } },
+    calm, grab: null, drag: null, release: null, // the spin's three handlers, set below unless motion is reduced
+  };
+
+  // one dot's place on the helix: a strand's dot has strand 0 or 1; a rung's has -1 and how far across it sits
+  function lay(P, r, i) {
+    L.claim(P, i);
+    jx[i] = (r() - 0.5) * 2; u[i] = r(); // magic-ok: -1 to 1, a fixed offset, so the strands have thickness without shimmering
+    if (i % OF < BACKBONE) strand[i] = (i >> 1) & 1;
+    else {
+      const n = Math.round(TURNS * RUNGS), f = r() * (1 - GAP);
+      strand[i] = -1; u[i] = (1 + Math.floor(r() * (n - 1))) / n; frac[i] = f < (1 - GAP) / 2 ? f : f + GAP;
+      P.cls[i] = nearest(u[i], frac[i] >= 1 / 2); P.lit[i] = 1;
+    }
+    P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // magic-ok: leaving, the bottom lets go first, a tenth of it at random
+    P.enter[i] = u[i]; // arriving: it fills from the top down
+  }
+  // the hue of a place on one strand: its nearest bead there
+  function nearest(at, tool) {
+    let best = -1;
+    places.forEach((p, k) => { if (p.tool === tool && (best < 0 || Math.abs(p.at - at) < Math.abs(places[best].at - at))) best = k; });
+    return hues[best];
   }
 
-  // the name of the project the fork is passing is marked, so the helix reads the projects one by one
-  let names = null, readingNow = -2;
-  function reading(fork, G) {
-    const g = fork > 0 && fork < 1 ? Math.floor(fork * G) : -1;
-    if (g === readingNow) return;
-    readingNow = g;
-    names = names || document.querySelectorAll(".helix__names a");
-    names.forEach((a, k) => a.classList.toggle("is-reading", k === g));
+  // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near)
+  const SMALL = 0.6, LARGE = 1.6, DEPTH = 4, LIT_MIN = 0.9; // dot scales: the limits, how fast it grows with q.k, a lit dot's smallest
+  const DIM_BELOW = 0.96, BRIGHT_FROM = 1.04; // q.k
+  const GLOWS = 0.35; // how close to the open bead, 0 to 1, a strand's dot takes its hue
+  const SHELL = 0.3; // of the radius: how far in front of a bead a strand must pass to be seen over it
+  function move(P, i, solid) {
+    const th = u[i] * TAU * TURNS + phase, d = (u[i] - glow) / FORK, near = Math.exp(-d * d), part = near * SWELL;
+    let across, deep;
+    if (strand[i] >= 0) {
+      const s = th + strand[i] * Math.PI, lit = near > GLOWS;
+      across = RADIUS * Math.sin(s) + jx[i] + (strand[i] ? -1 : 1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(s);
+      P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? hues[on] : 0;
+    } else { // each half-rung pulls back toward its own strand as they part
+      const f = frac[i] < 1 / 2 ? frac[i] * (1 - part) : 1 - (1 - frac[i]) * (1 - part), w = 1 - 2 * f;
+      across = RADIUS * Math.sin(th) * w + (f < 1 / 2 ? 1 : -1) * part * RADIUS * SPREAD; deep = RADIUS * Math.cos(th) * w;
+    }
+    const q = project(view, (u[i] - 0.5) * LEN, across, deep), size = Math.max(SMALL, Math.min(LARGE, 1 + (q.k - 1) * DEPTH)); // magic-ok: from the middle
+    P.tx[i] = q.x; P.ty[i] = q.y;
+    P.sz[i] = hidden(q, deep, solid) ? 0 : P.lit[i] ? Math.max(LIT_MIN, size) : size;
+    if (!P.lit[i]) P.lvl[i] = q.k < DIM_BELOW ? 0 : q.k < BRIGHT_FROM ? 1 : 2;
+  }
+  // a bead at the back is solid: it hides the dots beside and behind it, and the near strand still passes in front
+  function hidden(q, deep, solid) {
+    for (const b of solid) {
+      const x = q.x - b.x, y = q.y - b.y;
+      if (x * x + y * y < b.r * b.r && deep < b.deep + RADIUS * SHELL) return true;
+    }
+    return false;
   }
 
   L.shapes.hero = {
     init(P, c) {
-      const r = L.rng(11);
-      m = c.sw ? Math.floor(P.n * 0.8) : 0; // no stage measured yet: dust only
-      u = new Float32Array(P.n); side = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
-      view = m ? layout(c) : null;
-      nR = Math.round(view ? view.turns * 10 : 5);
-      const G = L.HUES.length, lit = (k) => { const g = Math.floor((k / nR) * G); return Math.abs(k - (g + 0.5) * nR / G) <= 1.2 ? g : -1; };
-      for (let i = 0; i < P.n; i++) {
-        if (i >= m) { L.ambient(P, r, i); continue; }
-        L.claim(P, i);
-        jx[i] = (r() - 0.5) * 2; // a fixed offset, so the backbones have thickness without shimmering
-        if (i % 10 < 7) { side[i] = i & 1 ? 1 : -1; u[i] = r(); } // the two backbones carry the shape, so most dots go there
-        else { // a base pair: two half-rungs meeting with a small gap in the middle
-          const k = 1 + Math.floor(r() * (nR - 1)), g = lit(k), f = r() * 0.9;
-          side[i] = 0; u[i] = k / nR; frac[i] = f < 0.45 ? f : f + 0.1;
-          if (g >= 0) { P.cls[i] = 2 + g; P.lit[i] = 1; }
-          else if ((k & 1) === (frac[i] < 0.5 ? 1 : 0)) P.cls[i] = 1; // alternate the halves' tone, like paired bases
-        }
-        P.ord[i] = (1 - u[i]) * 0.9 + r() * 0.1; // leaving: the bottom lets go first
-        P.enter[i] = u[i]; // arriving: it fills from the top down
-      }
-      if (view) placeNames(c, view);
+      const r = L.rng(SEED);
+      m = c.sw ? Math.floor(P.n * SHARE) : 0; // no stage measured yet: dust only
+      u = new Float32Array(P.n); strand = new Int8Array(P.n); frac = new Float32Array(P.n); jx = new Float32Array(P.n);
+      for (let i = 0; i < P.n; i++) { if (i < m) lay(P, r, i); else L.ambient(P, r, i); }
+      if (!m) return;
+      view = fit(c);
+      if (L.helix.wheel) L.helix.wheel.layout();
     },
     step(P, c, t) {
       if (!m) return;
-      const dt = Math.min(0.05, Math.max(0, t - last)); last = t;
-      const now = performance.now(), dw = Math.min(0.05, Math.max(0, (now - wall) / 1000)); wall = now;
+      const limit = (s) => Math.min(STEP_MAX, Math.max(0, s)), now = performance.now();
+      const dt = limit(t - last), dw = limit((now - wall) / 1000); last = t; wall = now; // magic-ok: ms in a second
       if (held) spin = rate(held, now); // held: it follows the pointer
-      else if (spin) spin = Math.abs(spin) < 0.01 ? 0 : L.helixRules.coast(spin, dw, FLICK.tau);
-      phase += 0.2 * dt + spin * dw;
-      const v = view, k = TAU * v.turns / v.len, G = L.HUES.length;
-      const fork = -0.15 + ((t % CYCLE) / RUN) * 1.3; // past 1.15 it has left the helix until the next cycle
-      reading(fork, G);
-      for (let i = 0; i < m; i++) {
-        const a = (u[i] - 0.5) * v.len, th = (u[i] * v.len) * k + phase;
-        const d = (u[i] - fork) / FORK, open = Math.exp(-d * d); // 1 at the fork, 0 away from it
-        let across, deep;
-        if (side[i]) {
-          const s = th + (side[i] < 0 ? Math.PI : 0);
-          across = R * Math.sin(s) + jx[i] + side[i] * open * R * SPREAD; deep = R * Math.cos(s) * (1 - 0.6 * open);
-          // while open, the strands glow in the colour of the project they are passing
-          const lit = open > 0.35; P.lit[i] = lit ? 1 : 0; P.cls[i] = lit ? 2 + Math.min(G - 1, Math.floor(u[i] * G)) : 0;
-        } else { // each half-rung pulls back into its own strand as the fork opens it
-          const f = frac[i] < 0.5 ? frac[i] * (1 - open) : 1 - (1 - frac[i]) * (1 - open), w = 1 - 2 * f;
-          across = R * Math.sin(th) * w + (f < 0.5 ? 1 : -1) * open * R * SPREAD; deep = R * Math.cos(th) * w * (1 - 0.6 * open);
-        }
-        const q = project(v, rotate(v, a, across, deep));
-        P.tx[i] = q.x; P.ty[i] = q.y;
-        // nearer is larger and brighter; q.k runs from about 0.88 (far) to 1.15 (near). Lit rungs never shrink,
-        // so the far end's project still reads.
-        const sz = Math.max(0.6, Math.min(1.6, 1 + (q.k - 1) * 4));
-        P.sz[i] = P.lit[i] ? Math.max(1, sz) : sz;
-        if (!P.lit[i]) P.lvl[i] = side[i] ? (q.k < 0.96 ? 0 : q.k < 1.04 ? 1 : 2) : (q.k < 1 ? 0 : 1);
-      }
+      else if (spin) spin = Math.abs(spin) < NEVER ? 0 : L.helixRules.coast(spin, dw, FLICK.tau);
+      pace = ease(pace, pinned ? 0 : 1, dw, STOP);
+      if (!calm) phase += REST * dt * pace + spin * dw;
+      const solid = L.helix.wheel ? L.helix.wheel.place(dw) : [];
+      if (!calm && !pinned && now > free) open(L.helixRules.front(places, phase, on));
+      glow = ease(glow, places[on].at, dw, GLIDE);
+      for (let i = 0; i < m; i++) move(P, i, solid);
     },
   };
 
   // Flick to spin. While held, the helix turns at the pointer's sideways speed (its last FLICK.win ms), so it feels
   // attached; on release it keeps that speed and coasts down like a fidget spinner. On a touch screen the stage is
   // pan-y, so an up-or-down swipe goes to the browser to scroll (pointercancel) and only a sideways swipe spins it.
-  L.helixState = () => ({ spin, phase, held: !!held }); // read-only, for tests and the browser checks
+  // wheel.js hands over a press that starts on a bead and then travels.
+  L.helixState = () => ({ spin, phase, held: !!held }); // read-only, for wheel.js, tests and the browser checks
   const stage = document.querySelector(".helix__stage");
-  if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const css = getComputedStyle(document.documentElement), num = (n) => parseFloat(css.getPropertyValue(n));
-  FLICK = { sens: num("--spin-sens"), cap: num("--spin-cap"), tau: num("--spin-coast") / 1000, win: num("--spin-window") };
-  const root = document.documentElement, noSelect = (e) => e.preventDefault();
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.button) return; // the main button or a finger only
-    held = { id: e.pointerId, w: stage.clientWidth, pts: [{ t: e.timeStamp, x: e.clientX }] };
-    if (e.pointerType === "mouse") { // a mouse drag must not select text or start a native drag on the names
-      e.preventDefault(); stage.setPointerCapture(e.pointerId);
+  if (!stage || calm) return;
+  const root = document.documentElement, css = getComputedStyle(root), num = (n) => parseFloat(css.getPropertyValue(n));
+  FLICK = { sens: num("--spin-sens"), cap: num("--spin-cap"), tau: num("--spin-coast") / 1000, win: num("--spin-window") }; // magic-ok: ms in a second
+  const noSelect = (e) => e.preventDefault();
+  Object.assign(L.helix, {
+    grab(e, el) {
+      held = { id: e.pointerId, w: stage.clientWidth, pts: [{ t: e.timeStamp, x: e.clientX }] };
+      pinned = false; free = 0;
+      if (e.pointerType !== "mouse") return;
+      e.preventDefault(); el.setPointerCapture(e.pointerId); // a mouse drag must not select text or start a native drag
       root.classList.add("is-spinning"); addEventListener("selectstart", noSelect);
-    }
+    },
+    drag(e) {
+      if (!held || e.pointerId !== held.id) return;
+      held.pts.push({ t: e.timeStamp, x: e.clientX });
+      if (held.pts.length > POINTS) held.pts.shift();
+    },
+    release(e) {
+      if (!held || e.pointerId !== held.id) return;
+      // a flick keeps the speed it was released at; a held-still release, none; a cancel (the page scrolled), none
+      if (e.type === "pointerup") held.pts.push({ t: e.timeStamp, x: e.clientX });
+      spin = e.type === "pointerup" ? rate(held, e.timeStamp) : 0;
+      held = null;
+      root.classList.remove("is-spinning"); removeEventListener("selectstart", noSelect);
+    },
   });
-  stage.addEventListener("pointermove", (e) => {
-    if (!held || e.pointerId !== held.id) return;
-    held.pts.push({ t: e.timeStamp, x: e.clientX });
-    if (held.pts.length > 32) held.pts.shift();
-  }, { passive: true });
-  const release = (e) => {
-    if (!held || e.pointerId !== held.id) return;
-    // a flick keeps the speed it was released at; a held-still release, none; a cancel (the page scrolled), none
-    if (e.type === "pointerup") held.pts.push({ t: e.timeStamp, x: e.clientX });
-    spin = e.type === "pointerup" ? rate(held, e.timeStamp) : 0;
-    held = null;
-    root.classList.remove("is-spinning"); removeEventListener("selectstart", noSelect);
-  };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("pointerdown", (e) => { if (!e.button) L.helix.grab(e, stage); }); // the main button or a finger only
+  stage.addEventListener("pointermove", L.helix.drag, { passive: true });
+  stage.addEventListener("pointerup", L.helix.release);
+  stage.addEventListener("pointercancel", L.helix.release);
 })();
 
 /* Field: one canvas and a few thousand particles. Particles spring toward the targets the active shape sets.
@@ -1225,7 +1288,7 @@ window.LAB = window.LAB || {};
   // `small` picks the phone layout and is re-read on every resize; the dot count is fixed at load
   let small = innerWidth < 700;
   const N = Math.round(small ? num("--field-count-phone") : num("--field-count"));
-  // ink, signal, then one hue per project in shapes.js order
+  // ink, signal, then one hue per game and project in shapes.js order
   const CLS = ["--ink", "--signal", ...L.HUES.map((h) => `--hue-${h}`)].map((n) => rgb(hex(tok(n))));
   const LEVEL = [0.5, 0.75, 0.95, 1], DUST = num("--dust");
 
@@ -1260,7 +1323,7 @@ window.LAB = window.LAB || {};
   function build(newSo, handoff) {
     const prev = new Float32Array(N), ord = P.ord.slice();
     for (let i = 0; i < N; i++) prev[i] = y[i] + (P.amb[i] ? 0 : view.so);
-    if (newSo !== undefined && !reduce) view.so = newSo;
+    if (newSo !== undefined) view.so = newSo;
     const c = { w: P.w, h: P.h, small, sx: geo.sx, sy: geo.sy, sw: geo.sw, sh: geo.sh };
     shape = L.shapes[stopId] || L.shapes.hero;
     L.ctx = c;
@@ -1484,7 +1547,11 @@ window.LAB = window.LAB || {};
   L.field = {
     // a new stop hands off (the old shape lets go in order); the same stop re-measured just re-forms
     setStop(id, g, so) { const handoff = id !== stopId; stopId = id; if (g) geo = g; build(so, handoff); if (reduce) { snap(); render(); } },
-    setOffset(v) { if (!reduce && v !== view.so) { view.so = v; wake(); } }, // scroll the shape with its stage
+    // scroll the shape with its stage; a still field runs no frames, so it draws the one it needs
+    setOffset(v) { if (v === view.so) return; view.so = v; if (reduce) render(); else wake(); },
+    POUR, // seconds the hero takes to draw itself on load; wheel.js brings its beads in with it
+    // the dots as they stand, for morph.js: page positions (dust: screen), colour class, whether dust, each class's colour
+    dots: () => ({ x, y, cls: P.cls, amb: P.amb, rgb: CLS.map((s) => s.match(/\d+/g).map(Number)) }),
     wakeCount: () => wakes.length, // for tests
     bowRadius: () => (bow.on ? bow.R : 0), // for tests
     distances(px, py, ids) { // for tests: each listed dot's screen distance from a point, or every dot's if no list
@@ -1555,6 +1622,353 @@ window.LAB = window.LAB || {};
   // until chapters.js measures the hero and pour() runs, every dot waits just above the screen
   for (let i = 0; i < N; i++) { x[i] = Math.random() * P.w; y[i] = -60; hold[i] = 0.5; }
   if (reduce) { snap(); render(); }
+})();
+
+/* Beads: draws the strand's beads as flat discs, each one a larger dot of the strand with its sign cut out. No shading:
+   like the strand's own dots they show depth by size, by dimming toward the back and by passing behind the near strand.
+   The open one swells and shows its picture. (Glossy and dotted 3D balls were tried 2026-12-23 and dropped: they fought
+   the helix's own pixels.) Two canvases, one behind the field's dots and one in front. wheel.js says where the beads are. */
+window.LAB = window.LAB || {};
+(() => {
+  const SIDE = 256; // px each sign is kept at, about twice the largest it is drawn
+  const RING = 2; // CSS px of the open picture's edge, in its bead's colour
+  const DIM = 0.5; // how much of its colour a bead keeps at the very back
+  const MAX_DPR = 3;
+  const OPENING = 0.05; // how far open a bead is when it comes to the front layer, wherever it is
+  const FADE = [0.15, 0.6]; // how far open it is while its sign turns into its picture
+  const TAU = Math.PI * 2;
+  const layer = (cls) => {
+    const cv = document.createElement("canvas");
+    cv.className = `beads ${cls}`; cv.setAttribute("aria-hidden", "true");
+    return cv;
+  };
+  const back = layer("beads--back"), fore = layer("beads--fore"), pens = [back, fore].map((cv) => cv.getContext("2d"));
+  let dpr = 1, x0 = 0, y0 = 0, art = [], night = "";
+
+  const smooth = (v, [a, b]) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; // magic-ok: smoothstep
+  const load = async (url) => { const im = new Image(); im.src = url; await im.decode(); return im; };
+  // the sign file is a black disc with holes: fill what is there with the bead's colour
+  function tint(im, hue) {
+    const cv = document.createElement("canvas"), pen = cv.getContext("2d");
+    cv.width = cv.height = SIDE; pen.drawImage(im, 0, 0, SIDE, SIDE);
+    pen.globalCompositeOperation = "source-in"; pen.fillStyle = hue; pen.fillRect(0, 0, SIDE, SIDE);
+    return cv;
+  }
+  const disc = (pen, x, y, r) => { pen.beginPath(); pen.arc(x, y, r, 0, TAU); };
+  const square = (pen, im, { x, y, r }) => pen.drawImage(im, x - r, y - r, r * 2, r * 2);
+  function bead(pen, b, { sign, pic, hue }) {
+    const open = smooth(b.open, FADE), { x, y, r } = b;
+    pen.globalAlpha = 1; pen.fillStyle = night; disc(pen, x, y, r - 0.5); pen.fill(); // magic-ok: px inside the sign's edge. Solid, so nothing shows through it
+    if (open < 1) { pen.globalAlpha = (DIM + (1 - DIM) * b.near) * (1 - open); square(pen, sign, b); }
+    if (open <= 0) return;
+    pen.globalAlpha = open; pen.fillStyle = hue; disc(pen, x, y, r); pen.fill();
+    pen.save(); disc(pen, x, y, r - RING); pen.clip(); square(pen, pic, b); pen.restore();
+  }
+
+  window.LAB.beads = {
+    back, fore, ready: false,
+    behind: (b) => b.near < 1 / 2 && b.open <= OPENING, // the far half of the turn, unless it is opening
+    // faces: [{ sign, pic, hue }], file paths and a colour per bead, in the order draw() gets them
+    async setup(faces, dark) {
+      art = await Promise.all(faces.map(async (f) => {
+        const [sign, pic] = await Promise.all([load(f.sign), load(f.pic)]);
+        return { sign: tint(sign, f.hue), pic, hue: f.hue };
+      }));
+      night = dark; this.ready = true;
+    },
+    // the page area the beads move in, in CSS px; `box` is the page position of the element holding the front canvas
+    layout(area, box) {
+      dpr = Math.min(MAX_DPR, devicePixelRatio || 1); x0 = area.x; y0 = area.y;
+      for (const [cv, x, y] of [[back, x0, y0], [fore, x0 - box.x, y0 - box.y]]) {
+        cv.width = Math.round(area.w * dpr); cv.height = Math.round(area.h * dpr);
+        Object.assign(cv.style, { width: `${area.w}px`, height: `${area.h}px`, left: `${x}px`, top: `${y}px` });
+      }
+    },
+    // balls: [{ x, y, r, open, near }] in page px; near runs from 0 at the back to 1 at the front
+    draw(balls) {
+      if (!this.ready) return;
+      const all = balls.map((b, i) => ({ b, face: art[i], front: this.behind(b) ? 0 : 1 })).filter((o) => o.b.r > RING);
+      all.sort((p, q) => p.b.open - q.b.open || p.b.near - q.b.near); // the open one last, on top
+      pens.forEach((pen, front) => {
+        pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, pen.canvas.width, pen.canvas.height);
+        pen.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr); pen.imageSmoothingQuality = "high";
+        for (const o of all) if (o.front === front) bead(pen, o.b, o.face);
+      });
+    },
+  };
+})();
+
+/* The strand as a way to pick. Each name in the hero's list becomes a small bead that turns with its strand (helix.js);
+   the open one swells into its picture and has its name written large. Pointing at a bead opens it and stops the strand,
+   and a press on a bead that travels is a flick of the strand under it, not a pick, so a flick runs through them like a
+   wheel. beads.js draws them; the links stay links, for the keyboard and screen readers. Until the beads' pictures have
+   loaded, and if they never do, the names stay as plain text under the strand. */
+(() => {
+  const L = window.LAB, hero = document.querySelector(".hero"), box = document.querySelector(".helix");
+  const nav = document.querySelector(".helix__names"), big = document.querySelector(".hero__now");
+  if (!nav || !big || !L.helix || !L.beads) return;
+  const SPRING = 210, DRAG = 21; // the opening bead's swell: about a third of a second, just past full size and back
+  const BORN = 0.45; // s for a bead to appear on load, once the strand has drawn itself down to it
+  const FAR = 0.7, NEAR = 1.1; // a resting bead's size at the back and at the front, of --bead-rest
+  const ROOM = 1.3; // of the helix's own size: what the canvases cover, so no bead is cut off
+  const SLIP = 8; // px of travel that turns a press into a drag
+  const FAST = 0.8; // rad/s above which names change without a fade
+  const RISE = { frames: [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], timing: { duration: 320, easing: "ease-out" } };
+  const css = getComputedStyle(document.documentElement), token = (n) => css.getPropertyValue(n).trim();
+  const calm = L.helix.calm, start = performance.now();
+  const beads = L.helix.places.map((p) => ({ a: nav.querySelector(`[data-bead="${p.id}"]`), at: p.at, hue: token(`--hue-${p.id}`), open: 0, rush: 0, ball: null }));
+  let x0 = 0, y0 = 0, end = 0, laid = false, rest = 0, wide = 0; // the box's place on the page, and its foot; a bead's two sizes, px
+
+  // moves every bead to its place on the turning strand; returns the ones at the back, which hide the dots behind them
+  function place(dt) {
+    const age = (performance.now() - start) / 1000; // magic-ok: ms in a second
+    beads.forEach((b, k) => {
+      const s = L.helix.spot(k), to = k === L.helix.on() ? 1 : 0, near = (s.near + 1) / 2;
+      if (calm) b.open = to;
+      else { b.rush += ((to - b.open) * SPRING - b.rush * DRAG) * dt; b.open += b.rush * dt; }
+      const born = calm ? 1 : Math.max(0, Math.min(1, (age - b.at * L.field.POUR) / BORN)), grown = 1 - (1 - born) ** 3; // magic-ok: ease-out, cubic
+      const across = rest * (FAR + (NEAR - FAR) * near) * (1 - b.open) + wide * b.open;
+      b.ball = { x: s.x, y: s.y, deep: s.deep, near, open: b.open, r: Math.max(0, (grown * across) / 2) };
+      if (L.beads.ready) b.a.style.transform = `translate(${(s.x - x0).toFixed(1)}px, ${(s.y - y0).toFixed(1)}px) translate(-50%, -50%)`;
+    });
+    const balls = beads.map((b) => b.ball);
+    if (calm || scrollY < end) L.beads.draw(balls); // scrolled away, they cost nothing; a still strand is drawn once, wherever the page is
+    return L.beads.ready ? balls.filter(L.beads.behind) : [];
+  }
+  function layout() {
+    const r = box.getBoundingClientRect(), { x, y, radius, length } = L.helix.size();
+    x0 = r.left; y0 = r.top + scrollY; end = y0 + r.height;
+    rest = parseFloat(token("--bead-rest")); wide = parseFloat(token("--bead-open"));
+    const w = Math.ceil(radius * 2 * ROOM + wide), h = Math.ceil(length * ROOM + wide);
+    L.beads.layout({ x: Math.floor(x - w / 2), y: Math.floor(y - h / 2), w, h }, { x: x0, y: y0 });
+    laid = true; place(0);
+  }
+  function opened(k) {
+    const { a } = beads[k];
+    beads.forEach((b) => b.a.classList.toggle("is-reading", b.a === a));
+    big.replaceChildren(...[...a.childNodes].map((n) => n.cloneNode(true)));
+    big.href = a.getAttribute("href"); big.style.setProperty("--hue", `var(--hue-${L.helix.places[k].id})`);
+    if (calm) { if (laid) place(0); return; }
+    if (Math.abs(L.helixState().spin) < FAST) big.animate(RISE.frames, RISE.timing);
+  }
+  L.helix.wheel = { layout, place, opened };
+  opened(L.helix.on());
+
+  document.body.insertBefore(L.beads.back, document.getElementById("field")); box.insertBefore(L.beads.fore, nav);
+  L.beads.setup(beads.map(({ a, hue }) => ({ sign: a.dataset.sign, pic: a.dataset.pic, hue })), token("--bg")).then(
+    () => { box.classList.add("is-placed"); if (laid) place(0); },
+    (e) => console.error("beads:", e),
+  ).finally(() => box.classList.remove("js-wait"));
+
+  beads.forEach(({ a }, k) => {
+    for (const n of ["pointerenter", "focus"]) a.addEventListener(n, () => L.helix.pin(k));
+    for (const n of ["pointerleave", "blur"]) a.addEventListener(n, L.helix.letGo);
+  });
+  big.addEventListener("pointerenter", () => L.helix.pin());
+  big.addEventListener("pointerleave", L.helix.letGo);
+  big.addEventListener("click", (e) => { e.preventDefault(); beads[L.helix.on()].a.click(); });
+
+  if (calm) return;
+  // The rest of a press is heard on the window: a quick drag has left the bead before its first move arrives.
+  let from = null; // the press that began on a bead: where, on what, whose, and whether it has become a drag
+  nav.addEventListener("dragstart", (e) => e.preventDefault());
+  nav.addEventListener("pointerdown", (e) => { from = e.button ? null : { x: e.clientX, el: e.target, id: e.pointerId, slid: false }; });
+  addEventListener("pointermove", (e) => {
+    if (!from || e.pointerId !== from.id) return;
+    if (!e.buttons && !from.slid) { from = null; return; } // it was let go where the page could not hear it
+    if (!from.slid && Math.abs(e.clientX - from.x) > SLIP) { from.slid = true; L.helix.grab(e, from.el); }
+    else if (from.slid) L.helix.drag(e);
+  }, { passive: true });
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
+    if (!from || e.pointerId !== from.id) return;
+    if (!from.slid) { from = null; return; }
+    L.helix.release(e);
+    const was = from; // the browser may send a click straight after this; once it has had its turn, clicks are picks again
+    setTimeout(() => { if (from === was) from = null; });
+  });
+  nav.addEventListener("click", (e) => { if (from && from.slid) { e.preventDefault(); e.stopPropagation(); } from = null; }, true);
+})();
+
+/* Pictures made of the strand's dots. L.morph.play(img, frame, done, cls) flies a grid of dots into `img` as it sits in
+   `frame`: from the last picture if the stage is on screen, else from the strand. It then calls done() so the page can fade the sharp
+   picture in over them. It draws only while dots are flying. Without WebGL2, or with reduced motion, there is no L.morph
+   and games.js cross-fades. */
+(() => {
+  const L = window.LAB, cv = document.getElementById("morph");
+  const gl = cv && !matchMedia("(prefers-reduced-motion: reduce)").matches && cv.getContext("webgl2", { alpha: true, antialias: false });
+  if (!gl) return;
+  const SECONDS = 1.7, HANDOVER = 0.86; // the flight; the share of it after which the sharp picture starts to fade in
+  const PHONE = 700, COUNT = innerWidth < PHONE ? 36000 : 110000; // px, as in field.js; dots, 120 fps on a 3060 Ti at 1440x900 (2026-12-23)
+  const MAX_DPR = 2;
+  const EDGE = { top: 0.09, bottom: 0.6 }; // where the picture's soft edges end, as in games.css's mask
+  const RUNGS = 0.6; // of the dots that leave the strand, those from the picked game's own rungs: the picture pours out of its bead
+  const BIG = 1.3, DOT = 2, DOT_PHONE = 1.7; // a landed dot, in grid gaps, so they just touch; a flying one, px
+  const LUMA = [54, 183, 19]; // Rec. 709 weights, of 256
+  const OPAQUE = 255, FAINT = 230; // alpha of a landed dot and of one leaving the strand
+  const GONE = "opacity 500ms 250ms"; // the dots fade once the sharp picture is over them
+
+  // sizes of the inputs below, in order: from, to (page px), their colours, and two random numbers per dot
+  const VS = `#version 300 es
+  layout(location=0) in vec2 from; layout(location=1) in vec2 to; layout(location=2) in vec4 was; layout(location=3) in vec4 is; layout(location=4) in vec2 seed;
+  uniform float t, scroll, dpr, big, small; uniform vec2 screen; out vec4 col; out float square;
+  void main() {
+    // each dot starts within the first third, then eases in and out (quintic)
+    float p = clamp((t - seed.x * 0.34) / 0.66, 0.0, 1.0); p = p * p * p * (p * (p * 6.0 - 15.0) + 10.0);
+    vec2 q = mix(from, to, p); float air = sin(p * 3.14159);
+    vec2 f = q * 0.0052 + t * 1.6; // a cheap curling flow: neighbours drift together, so it reads as smoke, not noise
+    vec2 flow = vec2(sin(f.y * 1.9 + cos(f.x * 1.3)) + 0.5 * sin(f.y * 4.7 + f.x), cos(f.x * 1.7 + sin(f.y * 1.1)) + 0.5 * cos(f.x * 4.1 - f.y));
+    q += flow * air * (0.07 + 0.1 * seed.y) * min(screen.x, screen.y);
+    q.y -= scroll;
+    gl_Position = vec4(q / screen * 2.0 - 1.0, 0.0, 1.0); gl_Position.y *= -1.0;
+    gl_PointSize = dpr * mix(mix(small, big, p), small * (0.7 + 1.1 * seed.y), air);
+    col = mix(was, is, p); col.rgb *= 1.0 + 0.5 * air; // brightest in mid-air
+    square = smoothstep(0.9, 1.0, p); // round in flight, square once landed, so the picture has no holes
+  }`;
+  const FS = `#version 300 es
+  precision mediump float; in vec4 col; in float square; out vec4 o;
+  void main() { float r = length(gl_PointCoord - 0.5); float k = max(square, smoothstep(0.5, 0.36, r)); if (k < 0.02) discard; o = vec4(col.rgb, 1.0) * col.a * k; }`;
+  const prog = gl.createProgram();
+  for (const [type, text] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(prog, s);
+  }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error("morph:", gl.getProgramInfoLog(prog)); return; }
+  gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const at = Object.fromEntries(["t", "scroll", "dpr", "big", "small", "screen"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const buffers = [];
+  function put(loc, data) {
+    const bytes = data instanceof Uint8Array, size = bytes ? 4 : 2; // magic-ok: rgba, or x and y
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[loc] = buffers[loc] || gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, bytes ? gl.UNSIGNED_BYTE : gl.FLOAT, bytes, 0, 0);
+  }
+
+  // the picture's pixels at one per dot, cropped as object-fit: cover does
+  const scratch = document.createElement("canvas"), pen = scratch.getContext("2d", { willReadFrequently: true });
+  function pixels(img, W, H) {
+    const [fx, fy] = getComputedStyle(img).objectPosition.split(" ").map((v) => parseFloat(v) / 100); // magic-ok: percent
+    const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    scratch.width = W; scratch.height = H; pen.drawImage(img, (W - w) * fx, (H - h) * fy, w, h);
+    return new Uint32Array(pen.getImageData(0, 0, W, H).data.buffer);
+  }
+  // the picture as dots, ordered dark to bright (a counting sort), so each dot flies to a place about as bright as the one it leaves
+  const SHADES = 256;
+  function sample(img, box) {
+    const gap = Math.sqrt((box.width * box.height) / COUNT), W = Math.floor(box.width / gap), H = Math.floor(box.height / gap), n = W * H;
+    const px = pixels(img, W, H), rgba = new Uint8Array(px.buffer), shade = new Uint8Array(n), next = new Uint32Array(SHADES + 1);
+    for (let i = 0, b = 0; i < n; i++, b += Uint32Array.BYTES_PER_ELEMENT) {
+      shade[i] = (rgba[b] * LUMA[0] + rgba[b + 1] * LUMA[1] + rgba[b + 2] * LUMA[2]) / SHADES;
+      next[shade[i] + 1]++;
+    }
+    for (let s = 0; s < SHADES; s++) next[s + 1] += next[s];
+    const pos = new Float32Array(n * 2), col = new Uint8Array(px.byteLength), pack = new Uint32Array(col.buffer), top = box.top + scrollY;
+    for (let i = 0; i < n; i++) {
+      const j = next[shade[i]]++, y = Math.floor(i / W), v = y / H;
+      pos[j * 2] = box.left + ((i % W) + 1 / 2) * gap; pos[j * 2 + 1] = top + (y + 1 / 2) * gap;
+      pack[j] = px[i];
+      alpha(col, j, OPAQUE * Math.min(1, v / EDGE.top, (1 - v) / (1 - EDGE.bottom)));
+    }
+    return { n, pos, col, gap };
+  }
+  const alpha = (col, i, a) => { col[(i + 1) * Uint32Array.BYTES_PER_ELEMENT - 1] = a; };
+  // the strand as a source: every dot leaves from a dot the field is drawing now, most of them from the picked game's rungs
+  const OFF = -999; // field.js parks dots it has not drawn yet far off the screen
+  function strand(n, cls) {
+    const d = L.field.dots(), pos = new Float32Array(n * 2), col = new Uint8Array(n * Uint32Array.BYTES_PER_ELEMENT), all = [], own = [];
+    for (let i = 0; i < d.x.length; i++) if (!d.amb[i] && d.x[i] > OFF) { all.push(i); if (d.cls[i] === cls) own.push(i); }
+    for (let i = 0; i < n; i++) {
+      const from = own.length && Math.random() < RUNGS ? own : all, k = from[Math.floor(Math.random() * from.length)];
+      // no strand on screen (a reload part-way down the page): they fall in from the top, in ink
+      pos[i * 2] = k === undefined ? Math.random() * innerWidth : d.x[k]; pos[i * 2 + 1] = k === undefined ? scrollY : d.y[k];
+      col.set(d.rgb[k === undefined ? 0 : d.cls[k]], i * Uint32Array.BYTES_PER_ELEMENT); alpha(col, i, FAINT);
+    }
+    return { n, pos, col };
+  }
+
+  let now = null, seeds = null, loop = 0, flight = 0;
+  function draw(t) {
+    const dpr = Math.min(MAX_DPR, devicePixelRatio || 1), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(at.t, t); gl.uniform1f(at.scroll, scrollY); gl.uniform1f(at.dpr, dpr); gl.uniform2f(at.screen, innerWidth, innerHeight);
+    gl.uniform1f(at.big, now.gap * BIG); gl.uniform1f(at.small, innerWidth < PHONE ? DOT_PHONE : DOT);
+    gl.drawArrays(gl.POINTS, 0, now.n);
+  }
+  function fly(done) {
+    cancelAnimationFrame(loop); cv.style.transition = "none"; cv.style.opacity = 1;
+    let t0 = 0, told = false;
+    const step = (ms) => {
+      t0 = t0 || ms;
+      const t = Math.min(1, (ms - t0) / 1000 / SECONDS); // magic-ok: ms in a second
+      draw(t);
+      if (t >= HANDOVER && !told) { told = true; done(); }
+      if (t < 1) loop = requestAnimationFrame(step);
+      else { cv.style.transition = GONE; cv.style.opacity = 0; }
+    };
+    loop = requestAnimationFrame(step);
+  }
+  L.morph = {
+    async play(img, frame, done, cls) {
+      const mine = ++flight, near = frame.getBoundingClientRect().top < innerHeight / 2; // the visitor is at the stage, not up at the strand
+      img.loading = "eager"; // it may still be waiting to come near the screen
+      try { await img.decode(); } catch { done(); return; }
+      if (mine !== flight) return; // another game was picked while this picture loaded
+      const to = sample(img, frame.getBoundingClientRect()), from = near && now && now.n === to.n ? now : strand(to.n, cls);
+      if (!seeds || seeds.length !== to.pos.length) seeds = Float32Array.from(to.pos, Math.random);
+      now = to;
+      [from.pos, to.pos, from.col, to.col, seeds].forEach((data, loc) => put(loc, data));
+      fly(done);
+    },
+  };
+})();
+
+/* The games stage: one game at a time, its picture, its words and its links. Pick with its bead on the hero's strand (the
+   page moves down to it), its dot under the words, a swipe, or the arrow keys on the dots. Each picture is built from the
+   last one's dots by morph.js, or simply fades in where there is no morph. */
+(() => {
+  const L = window.LAB, box = document.querySelector(".games");
+  if (!box) return;
+  const SWIPE = 40; // px of sideways travel that counts as a swipe, if it is also more than the travel up or down
+  const SEEN = 0.25; // how much of the stage is on screen when the first picture forms
+  const KEYS = { ArrowRight: 1, ArrowLeft: -1 };
+  const stage = box.querySelector(".games__stage"), dots = [...box.querySelectorAll(".games__dots button")];
+  const arts = [...box.querySelectorAll(".games__art")], cards = [...box.querySelectorAll(".games__card")];
+  const names = [...document.querySelectorAll('.helix__names a[href="#games"]')];
+  let on = 0, shown = -1; // the game picked; the one whose picture is up or on its way
+
+  const only = (list, k) => list.forEach((el, i) => el.classList.toggle("is-on", i === k));
+  const mark = () => { only(cards, on); dots.forEach((b, i) => b.setAttribute("aria-pressed", i === on)); };
+  function pick(k) {
+    on = (k + dots.length) % dots.length;
+    mark();
+    if (on === shown) return;
+    const mine = shown = on, show = () => { if (shown === mine) only(arts, mine); };
+    if (!L.morph) { show(); return; }
+    only(arts, -1);
+    L.morph.play(arts[mine].querySelector("img"), arts[mine], show, L.hue(names[mine].dataset.bead));
+  }
+
+  names.forEach((a, i) => a.addEventListener("click", (e) => {
+    e.preventDefault(); pick(i); box.scrollIntoView();
+    cards[i].focus({ preventScroll: true }); // so Tab goes on to Play, not to the next bead back up the page
+  }));
+  dots.forEach((b, i) => {
+    b.addEventListener("click", () => pick(i));
+    b.addEventListener("keydown", (e) => { if (KEYS[e.key]) { e.preventDefault(); pick(on + KEYS[e.key]); dots[on].focus(); } });
+  });
+  let from = null; // where one finger went down; null while there are two, as in a pinch
+  stage.addEventListener("touchstart", (e) => { from = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const to = e.changedTouches[0], dx = to.clientX - from.clientX, dy = to.clientY - from.clientY;
+    from = null;
+    if (Math.abs(dx) > Math.max(SWIPE, Math.abs(dy))) pick(on + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  mark();
+  // scrolling down without picking: the strand pours into the first game's picture as the stage comes into view
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); if (shown < 0) pick(on); } }, { threshold: SEEN });
+  seen.observe(stage);
 })();
 
 /* Demos: a chapter's clip starts once it is mostly on screen (--clip-in-view) and scrolling, the page's or a row's, has

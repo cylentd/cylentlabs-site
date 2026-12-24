@@ -237,8 +237,9 @@ def test_only_a_moving_cursor_pushes_dots(mouse):
 
 def test_a_parked_mouse_does_not_make_the_helix_pulse(mouse):
     # measured 2026-10-03: 0.18 px/frame with shape dots answering only a moving cursor, 0.36 when a parked cursor's
-    # hole also moved them (each turning strand bulged as it passed). The line sits between the two.
-    assert mouse["helixParked"] < 0.27, mouse["helixParked"]
+    # hole also moved them (each turning strand bulged as it passed). The line sits between the two, 1.5 times the
+    # helix's own speed with no mouse, so it holds however wide the helix is or fast it turns.
+    assert mouse["helixParked"] < 1.5 * mouse["helixFree"], (mouse["helixFree"], mouse["helixParked"])
 
 
 def test_touch_has_no_hover_or_parallax(stats, mouse):

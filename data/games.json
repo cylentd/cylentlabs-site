@@ -1,0 +1,45 @@
+{
+  "hub": "https://loftio.cylentlabs.com/",
+  "games": [
+    {
+      "id": "gridblaze",
+      "name": "Grid Blaze",
+      "hook": "Anime football. Call the play, throw on the run and beat the clock to the end zone.",
+      "href": "https://gridblaze.cylentlabs.com/",
+      "hub": false,
+      "focus": "50% 12%"
+    },
+    {
+      "id": "rumble",
+      "name": "Loft Rumble",
+      "hook": "Fling your crew off the bumpers and into one very angry boss.",
+      "href": "https://loftio.cylentlabs.com/play/rumble/",
+      "hub": true,
+      "focus": "66% 30%"
+    },
+    {
+      "id": "valley",
+      "name": "Plush Valley",
+      "hook": "Explore a 3D valley of waterfalls and hidden gems, and fight what lives there.",
+      "href": "https://loftio.cylentlabs.com/play/valley/",
+      "hub": true,
+      "focus": "66% 40%"
+    },
+    {
+      "id": "dozer",
+      "name": "Plush Dozer",
+      "hook": "A coin pusher with a cannon. Break into the vault solo or co-op.",
+      "href": "https://loftio.cylentlabs.com/play/dozer/",
+      "hub": true,
+      "focus": "50% 60%"
+    },
+    {
+      "id": "blackice",
+      "name": "Black Ice",
+      "hook": "Practice snow, ice and whiteout pileups before you drive the real thing.",
+      "href": null,
+      "hub": false,
+      "focus": "50% 60%"
+    }
+  ]
+}

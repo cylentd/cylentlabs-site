@@ -10,3 +10,7 @@ One line per active thread. Update the moment you stop working on something — 
 ## Closed (last 5)
 
 Move a row here when a thread lands. Trim past 5 — git log is the permanent record, this is a working memory aid, not an archive.
+
+| Thread | Landed | Left over |
+|---|---|---|
+| Front page: games on the helix, a games stage, the newest lab note | 2026-12-23 | Not tried on a real phone, Safari or Firefox. A second finger on another bead during a spin holds the helix until the next drag (`wheel.js` `pointerdown` overwrites `from`). The mockup and `beads.py`, which makes the bead signs, are in `~/.agent-land/captures/cylentlabs-site/game-select/` |

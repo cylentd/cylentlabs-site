@@ -10,13 +10,14 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from contracts import checks  # noqa: E402
-from core import lab, render  # noqa: E402
+from core import games, lab, render  # noqa: E402
 
 SRC = REPO / "design" / "src"
-CSS = ["fonts", "tokens", "base", "hero", "chapters", "rail", "lab"]
+CSS = ["fonts", "tokens", "base", "hero", "games", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
 LAB_JS = ["oak", "widget", "tree", "puffs", "bow", "compare", "portal", "embed"]  # the notes' widgets; each one does nothing on a page without its figure
-JS = ["shapes", "helix", "field", "demos", "built", "totop", "rail", "chapters"]  # order matters: shapes -> helix -> field -> ... -> chapters
+# order matters: shapes -> helix -> field, then beads -> wheel on the helix, morph -> games on the stage, and chapters last
+JS = ["shapes", "helix", "field", "beads", "wheel", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
 
 
 def read(p):
@@ -75,11 +76,22 @@ def icons():
     return {k: read(SRC / "icons" / f"{k}.svg").strip() for k in ("linkedin", "github")}
 
 
+def load_games(projects):
+    """data/games.json, checked, with every picture the strand and the stage need in place."""
+    data = json.loads(read(REPO / "data" / "games.json"))
+    checks.check_games(data)
+    ids = [g["id"] for g in data["games"]]
+    for path in [games.art(i) for i in ids] + [f for i in ids + [p["id"] for p in projects] for f in render.faces(i)]:
+        checks.need((SRC / path).is_file(), f"games.json: {path} not found under design/src")
+    return data
+
+
 def build():
     copy = json.loads(read(SRC / "content.json"))
     data = json.loads(read(REPO / "data" / "projects.json"))
     checks.check_copy(copy)
     checks.check_projects(data)
+    play = load_games(data["projects"])
     posts = load_posts()
 
     values = dict(
@@ -91,11 +103,13 @@ def build():
         css="\n".join(read(SRC / "css" / f"{n}.css") for n in CSS),
         js="\n".join(read(SRC / "js" / f"{n}.js") for n in JS),
         chapters="\n".join(render.chapter(p, copy["card"]) for p in data["projects"]),
-        names=render.names(data["projects"], copy["hero"]),
+        names=render.names(play["games"], data["projects"], copy),
+        stage=games.stage(play, copy["games"]),
+        newest=lab.newest(posts, copy["lab"]),
         rail=render.section_nav(data["projects"], copy["rail"]),
         contact_links=render.contact_links(data["contact"], copy["hero"], icons()),
     )
-    raw = {"meta", "css", "js", "chapters", "names", "rail", "contact_links", "arrow_up"}
+    raw = {"meta", "css", "js", "chapters", "names", "stage", "newest", "rail", "contact_links", "arrow_up"}
     checks.need((SRC / data["previewImage"]).is_file(), f"projects.json: previewImage {data['previewImage']} not found under design/src")
     for p in data["projects"]:
         for c in p["clips"]:
