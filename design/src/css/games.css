@@ -28,7 +28,6 @@
 .games__card p { margin: 0; max-width: 34ch; line-height: 1.4; text-wrap: balance; }
 .games__go { display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
 .games__go .btn { min-height: 48px; }
-.games__go .btn--use { padding-inline: 36px; font-size: var(--step-0); font-weight: 600; }
 .games__go .btn:not(.btn--use) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .games__soon { color: var(--hue); }
 

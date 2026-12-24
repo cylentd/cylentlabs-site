@@ -3,6 +3,7 @@ title: There are no trees in my forest
 date: 2026-11-29
 summary: A forest, a river and a sky, and not a single 3D model file. Drawing a world in code is forty years old. Phones and AI just made it practical for a real game.
 tags: game-dev, 3d-art, procedural-generation, gaussian-splatting
+cover: ../../assets/lab/lantern-grove.webp
 draft: false
 ---
 

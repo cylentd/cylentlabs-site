@@ -11,7 +11,7 @@ COPY_KEYS = {
             "puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint"},
     "card": {"use", "how", "in_design", "pause"},
     "missing": {"title", "line", "home"},
-    "foot": {"to_top"},
+    "foot": {"to_top", "bye"},
 }
 
 

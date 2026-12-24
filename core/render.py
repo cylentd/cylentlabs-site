@@ -63,8 +63,20 @@ def hue(pid):
     return f'style="--hue: var(--hue-{esc(pid)})"'
 
 
-def link(href, label, cls):
-    return f'<a class="btn {cls}" href="{esc(href)}">{esc(label)}</a>'
+def link(href, label):
+    return f'<a class="btn" href="{esc(href)}">{esc(label)}</a>'
+
+
+def main_door(p, copy):
+    """The project's first link, right under its line, so nobody scrolls past the clips to find it. A label that only
+    repeats the heading above it gives way to the verb; the name goes to screen readers, who may jump link to link."""
+    if not p["use"]:
+        return f'<span class="chapter__status">{esc(copy["in_design"])}</span>'
+    first = p["use"][0]
+    label = first.get("label")
+    if not label or label == p["name"]:
+        label = copy["use"]
+    return f'<a class="btn btn--use" href="{esc(first["href"])}" aria-label="{esc(label)}: {esc(p["name"])}">{esc(label)}</a>'
 
 
 def faces(bead):
@@ -156,20 +168,19 @@ def built(p):
 
 
 def chapter(p, copy):
-    links = [link(u["href"], u.get("label") or copy["use"], "btn--use") for u in p["use"]]
-    if not links:
-        links.append(f'<span class="chapter__status">{esc(copy["in_design"])}</span>')
+    links = [link(u["href"], u["label"]) for u in p["use"][1:]]  # the contract gives each of several links a label
     if p.get("how"):
-        links.append(link(p["how"], copy["how"], ""))
+        links.append(link(p["how"], copy["how"]))
     links.append(built_toggle(p, copy))
     pid = esc(p["id"])
-    # name first: the motif and the name read in one glance, the clips then prove the hook, the buttons come last
+    # name first: the motif, the name and the way in read in one glance, then the clips prove the hook
     return (
         f'  <section class="chapter" id="{pid}" data-stop="{pid}" {hue(p["id"])}>\n'
         f'    <div class="chapter__motif" aria-hidden="true">{motif_labels(p)}</div>\n'
         f'    <div class="chapter__head">\n'
         f'      <h2>{esc(p["name"])}</h2>\n'
         f'      <p class="chapter__hook">{esc(p["hook"])}</p>\n'
+        f'      {main_door(p, copy)}\n'
         f'    </div>\n'
         f'    {shows(p, copy)}\n'
         f'    <div class="chapter__text">\n'
@@ -179,6 +190,11 @@ def chapter(p, copy):
         f'    </div>\n'
         f'  </section>'
     )
+
+
+def foot_links(contact, copy):
+    """The footer's profiles in words: the header's icons say it small, the last thing on the page says it plainly."""
+    return "".join(f'<a href="{esc(contact[k])}">{esc(copy[k + "_label"])}</a>' for k in ("linkedin", "github") if contact.get(k))
 
 
 def contact_links(contact, copy, icons):

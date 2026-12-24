@@ -133,6 +133,16 @@ def test_the_note_is_led_by_its_first_photo():
     assert re.findall(r'<img src="([^"]+)"', lab.newest([NOTE], COPY["lab"])) == ["assets/lab/cafe-day.webp"]
 
 
+def test_a_note_can_name_its_own_cover():
+    html = lab.newest([dict(NOTE, cover="../../assets/lab/lantern.webp")], COPY["lab"])
+    assert re.findall(r'<img src="([^"]+)"', html) == ["assets/lab/lantern.webp"]
+
+
+def test_the_note_sits_under_a_heading():
+    html = lab.newest([NOTE], COPY["lab"])
+    assert f'aria-labelledby="notes-h"><h2 id="notes-h">{COPY["lab"]["newest"]}</h2>' in html
+
+
 def test_a_note_with_no_photo_still_shows():
     html = lab.newest([dict(NOTE, body="Hi.")], COPY["lab"])
     assert "<img" not in html and "/lab/new/" in html

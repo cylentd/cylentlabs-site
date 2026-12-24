@@ -27,6 +27,8 @@ def read(p):
 def load_posts():
     posts = [lab.parse(read(f), f.stem) for f in sorted((REPO / "data" / "lab").glob("*.md"))]
     checks.check_posts(posts)
+    for p in posts:
+        checks.need(not p.get("cover") or (SRC / lab.cover(p)).is_file(), f"data/lab/{p['slug']}.md: cover {p.get('cover')} not found under design/src")
     return posts
 
 
@@ -108,8 +110,9 @@ def build():
         newest=lab.newest(posts, copy["lab"]),
         rail=render.section_nav(data["projects"], copy["rail"]),
         contact_links=render.contact_links(data["contact"], copy["hero"], icons()),
+        foot_links=render.foot_links(data["contact"], copy["hero"]),
     )
-    raw = {"meta", "css", "js", "chapters", "names", "stage", "newest", "rail", "contact_links", "arrow_up"}
+    raw = {"meta", "css", "js", "chapters", "names", "stage", "newest", "rail", "contact_links", "foot_links", "arrow_up"}
     checks.need((SRC / data["previewImage"]).is_file(), f"projects.json: previewImage {data['previewImage']} not found under design/src")
     for p in data["projects"]:
         for c in p["clips"]:

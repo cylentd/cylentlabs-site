@@ -46,13 +46,83 @@ def test_a_phone_per_clip_and_labels_when_several_links():
     bad_chapters = []
     for p in DATA["projects"]:
         html = render.chapter(p, COPY["card"])
-        if f'data-count="{len(p["clips"])}"' not in html or html.count("btn--use") != len(p["use"]):
+        if f'data-count="{len(p["clips"])}"' not in html or html.count("btn--use") != 1:  # one main door; test_the_other_doors_wait_below
             bad_chapters.append(p["id"])
     assert bad_chapters == []
     bad = copy.deepcopy(DATA)
     bad["projects"][0]["use"] = [{"href": "https://a.example"}, {"href": "https://b.example"}]
     with pytest.raises(ValueError):
         checks.check_projects(bad)
+
+
+TWO_DOORS = {"id": "seat", "name": "N", "hook": "H", "how": None, "clips": [{"poster": "a.webp", "alt": "A"}],
+             "use": [{"label": "N", "href": "https://a.example"}, {"label": "Second", "href": "https://b.example"}]}
+
+
+# the way in sits with the name and the line, before the clips: on a phone it was a screen and a half further down
+def test_the_main_door_sits_above_the_clips():
+    html = render.chapter(TWO_DOORS, COPY["card"])
+    assert html.index("<h2>") < html.index('href="https://a.example"') < html.index("chapter__shows")
+
+
+def test_the_main_door_says_what_to_do_and_names_its_tool():
+    html = render.chapter(TWO_DOORS, COPY["card"])
+    use = COPY["card"]["use"]
+    assert f'aria-label="{use}: N">{use}</a>' in html  # a label that only repeats the heading gives way to the verb
+
+
+def test_a_main_door_keeps_a_label_of_its_own():
+    p = dict(TWO_DOORS, use=[{"label": "Look", "href": "https://a.example"}])
+    assert 'aria-label="Look: N">Look</a>' in render.chapter(p, COPY["card"])
+
+
+def test_the_other_doors_wait_below():
+    html = render.chapter(TWO_DOORS, COPY["card"])
+    assert html.index("chapter__shows") < html.index('<a class="btn" href="https://b.example">Second</a>')
+
+
+# a <button> brings the browser's own grey box and font unless the style says otherwise
+def test_a_plain_button_drops_the_browsers_look():
+    css = (SRC / "css" / "chapters.css").read_text(encoding="utf-8")
+    rule = re.search(r"^\.btn \{(.*?)^\}", css, re.S | re.M).group(1)
+    assert [d for d in ("background: none;", "color: inherit;", "font-family: inherit;") if d not in rule] == []
+
+
+def test_the_page_ends_with_a_goodbye_and_named_links():
+    page, _ = build.build()
+    foot = page[page.index("<footer"):page.index("</footer>")]
+    assert COPY["foot"]["bye"] in foot
+    assert re.findall(r'<a href="([^"]+)">(LinkedIn|GitHub)</a>', foot) == [(DATA["contact"]["linkedin"], "LinkedIn"), (DATA["contact"]["github"], "GitHub")]
+
+
+# rail.js against a stub page: it names the project being read, so it leaves once the note or the footer is up
+RAIL_HARNESS = r"""
+const fs = require("fs"), src = process.argv[2], seen = {}, classes = new Set();
+const el = (more) => ({ style: {}, addEventListener() {}, setAttribute() {}, getAttribute: () => "false", removeAttribute() {}, ...more });
+const parts = { ".rail__pill": el(), ".rail__now": el({ textContent: "Projects" }) };
+const rail = el({ querySelector: (q) => parts[q], querySelectorAll: () => [], contains: () => false,
+  classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } });
+const page = { ".rail": rail, ".notes": { name: "notes" }, ".foot": { name: "foot" } };
+global.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(t) { seen[t.name] = (on) => this.cb([{ target: t, isIntersecting: on }]); } };
+global.MutationObserver = class { observe() {} };
+global.getComputedStyle = () => ({ getPropertyValue: () => "600ms" });
+global.addEventListener = () => {};
+global.document = { querySelector: (q) => page[q], addEventListener() {}, body: { dataset: {} }, documentElement: { dataset: {} } };
+eval(fs.readFileSync(src + "/rail.js", "utf8"));
+const off = () => classes.has("is-off"), out = {};
+seen.notes(false); seen.foot(false); out.reading = off();
+seen.notes(true); out.note = off();
+seen.foot(true); seen.notes(false); out.footOnly = off();
+seen.foot(false); out.backUp = off();
+console.log(JSON.stringify(out));
+"""
+
+
+def test_the_rail_leaves_once_the_projects_are_read():
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    res = subprocess.run(["node", "-", str(SRC / "js")], input=RAIL_HARNESS, capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(res.stdout) == {"reading": False, "note": True, "footOnly": True, "backUp": False}
 
 
 def test_date_label_reads_like_a_date():

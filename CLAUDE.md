@@ -21,7 +21,7 @@ TDD is the default; standards live in the `testing` skill.
 | One test | `python -m pytest tests/test_helix.py::test_a_page_scroll_spins_nothing` |
 | One file | `python -m pytest tests/test_helix.py` |
 | While working | `python -m pytest -x` (stops at the first failure) |
-| Full suite | `python -m pytest` (233 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
+| Full suite | `python -m pytest` (242 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
 | Before land | `python $HOME/.agents/skills/testing/scripts/land_gate.py` |
 | Mutation score | `python $HOME/.agents/skills/testing/scripts/mutate.py` |
 

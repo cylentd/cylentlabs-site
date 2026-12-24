@@ -31,9 +31,20 @@
     close();
     if (inside) pill.focus();
   });
-  // the footer's wordmark sits where the phone pill does: step aside while it is on screen
-  const foot = document.querySelector(".foot");
-  if (foot) new IntersectionObserver(([e]) => { rail.classList.toggle("is-off", e.isIntersecting); if (e.isIntersecting) close(); }).observe(foot);
+  // it names the project being read, so it leaves once the newest note fills the screen's upper part, and stays gone
+  // for the footer, whose wordmark sits where the phone pill does
+  const NOTE_UP = "0px 0px -45% 0px"; // the note counts from just above the middle, when the last project is nearly gone
+  const past = new Set();
+  const leave = (q, rootMargin) => {
+    const box = document.querySelector(q);
+    if (box) new IntersectionObserver(([e]) => {
+      e.isIntersecting ? past.add(q) : past.delete(q);
+      rail.classList.toggle("is-off", past.size > 0);
+      if (past.size) close();
+    }, { rootMargin }).observe(box);
+  };
+  leave(".notes", NOTE_UP);
+  leave(".foot", "0px");
   // the page is moving: mark it, and unmark it once it has been still for --t-chrome-back
   const root = document.documentElement;
   const back = parseFloat(getComputedStyle(root).getPropertyValue("--t-chrome-back"));

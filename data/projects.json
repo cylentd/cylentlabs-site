@@ -15,24 +15,18 @@
       "draft": false,
       "headline": { "value": "+24 to +55", "label": "points a season over the usual draft order, in simulated drafts from 2011 to 2025" },
       "clips": [
-        { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." },
-        { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: Jahmyr Gibbs's profile, where tapping his stat sphere opens it into a radar of his RB ranks." },
-        { "src": "assets/demos/teamwatch-pack-phone.mp4", "poster": "assets/previews/teamwatch-pack-phone.webp", "alt": "Team Watch on a phone: the week's roster pack tears open and the cards come out, worst first, best last." }
+        { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: the week's player tiers, then Bijan Robinson's profile, where tapping his stat sphere opens it into a radar of his ranks." },
+        { "src": "assets/demos/teamwatch-pack-phone.mp4", "poster": "assets/previews/teamwatch-pack-phone.webp", "alt": "Team Watch on a phone: the Week 15 roster pack tears open, the cards come out worst first, and the best one is signed." },
+        { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." }
       ],
       "built": {
-        "stack": ["Python", "pandas", "Claude", "React", "Vite", "Tailwind", "Vanilla JS", "Canvas 2D", "CSS", "Vercel"],
+        "stack": ["Python", "Claude", "React", "Canvas 2D", "Vercel"],
         "points": [
-          "Data from ESPN, Yahoo, Sleeper, nflverse, betting props and weather, pulled nightly.",
-          "ff-jarvis, the model underneath, was backtested in simulated 12-team drafts on the 2011 to 2025 seasons.",
-          "A Python pipeline turns 15 seasons of draft and stat data into one JSON file the React board loads.",
-          "The pick engine is plain JavaScript, so the board re-ranks in the browser without calling a server.",
-          "The same engine can draft for you, running 30 full drafts from your seat in a few seconds, every strategy on the same random draws.",
-          "Claude writes the words and Python checks them. A number that isn't in the data sends the reply back once, then it's replaced with plain facts.",
-          "In the game previews, Claude predicts each game before it sees the betting line, and every pick is graded against the final score.",
-          "Python builds a shortlist of highlights for Claude to pick from, then checks each line against that player's numbers.",
-          "The league roast takes two Claude passes, one to draft and one to rank, and the best draft that passes the checks ships.",
-          "The pack tear follows your finger, with drag progress driving the CSS variables that peel the foil.",
-          "The stat crystal is hand-rolled 3D on a 2D canvas, and a tap tilts it flat into a radar chart."
+          "Data from ESPN, Yahoo, Sleeper, betting props and weather, pulled every night.",
+          "The draft board runs on ff-jarvis, my own model, tested in simulated drafts from 2011 to 2025.",
+          "The board re-ranks in your browser after every pick, with no server.",
+          "Claude writes the words, and Python checks the numbers in them.",
+          "The pack tear follows your finger, and the stat sphere is 3D drawn on a 2D canvas."
         ]
       },
       "use": [
@@ -44,20 +38,19 @@
     {
       "id": "tcg",
       "name": "Restock Watch",
-      "hook": "Track Pokémon, One Piece or Riftbound cards at selected retailers, with price analysis and charts so you can make quick decisions.",
+      "hook": "A price and stock tracker for Pokémon, One Piece and Riftbound cards. Retired now, kept here for the design.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/tcg-phone.mp4", "poster": "assets/previews/tcg-phone.webp", "alt": "Restock Watch on a phone: the status page and its price tiles." }],
       "built": {
         "stack": ["Python", "Browser automation", "Discord", "Vercel"],
         "points": [
-          "Each retailer gets its own method, from Best Buy's official API to Walmart's embedded page data to Target read inside a real Chrome.",
-          "Prices each restock against retail, with TCGplayer for market value.",
-          "Within 10% of retail is an urgent Discord ping; above that, a quiet one.",
-          "A hot score ranks products by market premium, product type, Reddit buzz and stock state."
+          "It checked each store its own way, from Best Buy's official API to Target read inside a real Chrome.",
+          "Every restock was compared with the retail price and with TCGplayer's market price.",
+          "Anything close to retail sent a loud Discord ping. The rest came in quietly."
         ]
       },
-      "use": [{ "href": "https://tcgwatch.cylentlabs.com" }],
+      "use": [{ "label": "See the design", "href": "https://tcgwatch.cylentlabs.com" }],
       "how": null
     },
     {
@@ -66,14 +59,13 @@
       "hook": "Find good seats for the big movies in IMAX and Dolby.",
       "draft": false,
       "headline": null,
-      "clips": [{ "src": "assets/demos/seat-phone.mp4", "poster": "assets/previews/seat-phone.webp", "alt": "Seat Scout on a phone during its September 2026 run: open-seat counts per theater, then a theater's best bets as Admit One ticket stubs." }],
+      "clips": [{ "src": "assets/demos/seat-phone.mp4", "poster": "assets/previews/seat-phone.webp", "alt": "Seat Scout on a phone during its December 2026 run: Dune: Part Three seat counts per theater, then one theater's best bets as Admit One ticket stubs." }],
       "built": {
         "stack": ["Node.js", "Chrome DevTools Protocol", "Discord", "Vercel"],
         "points": [
-          "Reads seat maps from inside a real Chrome session over the DevTools protocol.",
-          "Seats are tiered Center, Mid-back or Edge by depth and side; the front 30% of rows never count.",
-          "A run of n open seats together yields floor(n/2) pairs, each rated by its worse seat.",
-          "The public page shows counts only, sorted by distance from you. A Discord bot scans when @mentioned."
+          "It reads the theater's seat map inside a real Chrome window.",
+          "Each open seat is rated Center, Mid-back or Edge, and the front rows never count.",
+          "The page only shows counts. A Discord bot runs a new scan when you ask it."
         ]
       },
       "use": [{ "href": "https://seat-scout-tan.vercel.app" }],

@@ -380,19 +380,28 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
   padding: 0 var(--space-3);
   border: 1px solid var(--line);
   border-radius: 999px;
+  background: none; color: inherit; font-family: inherit; cursor: pointer; /* some are <button>s: no browser grey */
   text-decoration: none;
   font-size: var(--step--1);
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
 .btn:hover { border-color: var(--ember); color: var(--ember-soft); }
-.btn--use { background: var(--ember); border-color: var(--ember); color: var(--bg); }
+/* the one main door of a game or a tool, the same size everywhere */
+.btn--use {
+  min-height: 48px; padding-inline: 36px; background: var(--ember); border-color: var(--ember); color: var(--bg);
+  font-size: var(--step-0); font-weight: 600;
+}
 .btn--use:hover { background: var(--ember-soft); border-color: var(--ember-soft); color: var(--bg); }
 
-/* footer: one row, kept minimal and laid out like the header. The wordmark (a link back to the top) and lab notes on
-   the left, contacts on the right */
+/* footer: on the front page a goodbye in the hero's voice, then one row laid out like the header. The wordmark (a link
+   back to the top) and lab notes on the left, contacts on the right */
 .foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
-.foot__mark { color: var(--ink); text-decoration: none; }
+.foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
+.foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
+.foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }
+.foot__links a:hover { color: var(--ember-soft); }
 .foot__mark:hover { color: var(--ember-soft); }
 /* the contacts' auto left margin pushes them to the far side, with or without the lab link before them */
 .foot__row .contact { margin-left: auto; }
@@ -627,6 +636,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 
 /* the newest note, on the front page under the projects, and the way to the rest */
 .notes { display: grid; justify-items: center; gap: var(--space-3); padding: 0 var(--gutter) var(--space-6); }
+.notes h2 { margin: 0; font: 400 var(--step-2) / 1.1 var(--font-display); }
 .notes__card {
   display: grid; width: min(100%, 860px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--bg-lift); text-decoration: none; transition: border-color var(--t-fast);
