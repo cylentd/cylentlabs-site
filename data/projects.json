@@ -11,9 +11,9 @@
     {
       "id": "teamwatch",
       "name": "Team Watch",
-      "hook": "Your fantasy football season in one place. The draft board re-ranks after every pick, then every week you get stats, player breakdowns and who to start or sit.",
+      "hook": "Your fantasy football season in one place. Drafting, stats, live matchups, player breakdowns and more.",
       "draft": false,
-      "headline": { "value": "+24 to +55", "label": "points a season over picking players in their usual draft order, in simulated drafts 2011 to 2025; ahead in 12 of 15 seasons" },
+      "headline": { "value": "+24 to +55", "label": "points a season over the usual draft order, in simulated drafts from 2011 to 2025" },
       "clips": [
         { "src": "assets/demos/jarvis-phone.mp4", "poster": "assets/previews/jarvis-phone.webp", "alt": "The draft board on a phone: a pick lands and the board re-ranks." },
         { "src": "assets/demos/teamwatch-phone.mp4", "poster": "assets/previews/teamwatch-phone.webp", "alt": "Team Watch on a phone: Jahmyr Gibbs's profile, where tapping his stat sphere opens it into a radar of his RB ranks." },
@@ -44,7 +44,7 @@
     {
       "id": "tcg",
       "name": "Restock Watch",
-      "hook": "Sends a Discord ping when sealed Pokémon, One Piece or Riftbound cards are back in stock at 7 retailers, and says whether the price is fair or a scalper's markup.",
+      "hook": "Track Pokémon, One Piece or Riftbound cards at selected retailers, with price analysis and charts so you can make quick decisions.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/tcg-phone.mp4", "poster": "assets/previews/tcg-phone.webp", "alt": "Restock Watch on a phone: the status page and its price tiles." }],
@@ -63,7 +63,7 @@
     {
       "id": "seat",
       "name": "Seat Scout",
-      "hook": "Shows where the good seats are left for big movies in IMAX and Dolby, at selected California theaters.",
+      "hook": "Find good seats for the big movies in IMAX and Dolby.",
       "draft": false,
       "headline": null,
       "clips": [{ "src": "assets/demos/seat-phone.mp4", "poster": "assets/previews/seat-phone.webp", "alt": "Seat Scout on a phone during its September 2026 run: open-seat counts per theater, then a theater's best bets as Admit One ticket stubs." }],

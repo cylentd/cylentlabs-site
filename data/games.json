@@ -4,7 +4,7 @@
     {
       "id": "gridblaze",
       "name": "Grid Blaze",
-      "hook": "Anime football. Call the play, throw on the run and beat the clock to the end zone.",
+      "hook": "Anime football. Call the play and take it to the end zone.",
       "href": "https://gridblaze.cylentlabs.com/",
       "hub": false,
       "focus": "50% 12%"
@@ -20,7 +20,7 @@
     {
       "id": "valley",
       "name": "Plush Valley",
-      "hook": "Explore a valley of waterfalls and hidden keepsakes, and fight what lives there.",
+      "hook": "Come explore the magical world of Loftio.",
       "href": "https://loftio.cylentlabs.com/play/valley/",
       "hub": true,
       "focus": "66% 40%"
@@ -28,7 +28,7 @@
     {
       "id": "dozer",
       "name": "Plush Dozer",
-      "hook": "A coin pusher with a cannon. Break into the vault solo or co-op.",
+      "hook": "A coin pusher with a cannon. Play solo or with friends.",
       "href": "https://loftio.cylentlabs.com/play/dozer/",
       "hub": true,
       "focus": "50% 60%"
@@ -36,7 +36,7 @@
     {
       "id": "blackice",
       "name": "Black Ice",
-      "hook": "Cross the Rockies in a snowstorm, as fast as you can without crashing.",
+      "hook": "Practice driving in harsh winter conditions and get to your destination as fast as you can.",
       "href": "https://blackice.cylentlabs.com/",
       "hub": false,
       "focus": "50% 60%"
