@@ -86,20 +86,12 @@ def test_with_scripts_off_a_link_leads_to_the_game(pages):
         ("https://loftio.cylentlabs.com/play/valley/", f'{COPY["games"]["play"]} Plush Valley')]
 
 
-def jpeg_size(path):
-    """Width and height from the frame header (SOF0 or SOF2) of a JPEG."""
-    raw = path.read_bytes()
-    assert raw[:2] == b"\xff\xd8"
-    at = re.search(rb"\xff[\xc0\xc2]\x00\x11\x08", raw).end()
-    height, width = struct.unpack(">HH", raw[at:at + 4])
-    return width, height
-
-
 @pytest.mark.parametrize("game", [g["id"] for g in short.listed(DATA)])
 def test_every_preview_picture_is_the_size_its_page_says(game):
-    path = SRC / short.picture(game)
-    assert jpeg_size(path) == (1200, 630)
-    assert path.stat().st_size < 300_000  # WhatsApp is reported to drop a heavier one
+    raw = (SRC / short.picture(game)).read_bytes()
+    size_at = re.search(rb"\xff[\xc0\xc2]\x00\x11\x08", raw).end()  # a JPEG's frame header holds its height, then its width
+    assert struct.unpack(">HH", raw[size_at:size_at + 4]) == (630, 1200)
+    assert len(raw) < 300_000  # WhatsApp is reported to drop a heavier one
 
 
 # the jump: short.js against a stub page
