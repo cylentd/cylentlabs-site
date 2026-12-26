@@ -20,14 +20,14 @@ COPY = json.loads((SRC / "content.json").read_text(encoding="utf-8"))
 DATA = json.loads((REPO / "data" / "games.json").read_text(encoding="utf-8"))
 PROJECTS = json.loads((REPO / "data" / "projects.json").read_text(encoding="utf-8"))["projects"]
 
-HUB = "https://hub.example/"
+HUB, SITE = "https://hub.example/", "https://site.example"
 OUT = {"id": "one", "name": "One & Only", "hook": "Go <fast>.", "focus": "50% 12%", "href": "https://one.example/", "hub": False}
 SOON = dict(OUT, id="two", name="Two", href=None)
 IN_HUB = dict(OUT, id="three", name="Three", hub=True)
 
 
 def stage(*listed):
-    return games.stage({"hub": HUB, "games": list(listed)}, COPY["games"])
+    return games.stage({"hub": HUB, "games": list(listed)}, COPY["games"], SITE)
 
 
 # contract
@@ -86,7 +86,7 @@ def test_only_an_unreleased_game_says_soon():
 # the stage
 def test_each_game_gets_a_picture_a_card_and_a_dot():
     html = stage(OUT, SOON, IN_HUB)
-    assert (html.count('class="games__art"'), html.count("<article"), html.count("<button")) == (3, 3, 3)
+    assert (html.count('class="games__art"'), html.count("<article"), html.count('<button type="button" aria-pressed')) == (3, 3, 3)
     assert f'src="{games.art("one")}"' in html and "--focus: 50% 12%" in html
 
 

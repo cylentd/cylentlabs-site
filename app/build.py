@@ -1,5 +1,5 @@
-"""Join structure, style, behaviour, copy and data into dist/index.html, plus the lab notes under dist/lab/ and the
-not-found page dist/404.html."""
+"""Join structure, style, behaviour, copy and data into dist/index.html, plus the lab notes under dist/lab/, a page at each
+game's short address and the not-found page dist/404.html."""
 import json
 import pathlib
 import re
@@ -10,14 +10,15 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from contracts import checks  # noqa: E402
-from core import games, lab, render  # noqa: E402
+from core import games, lab, render, short  # noqa: E402
 
 SRC = REPO / "design" / "src"
 CSS = ["fonts", "tokens", "base", "hero", "games", "chapters", "rail", "lab"]
 LAB_CSS = ["fonts", "tokens", "base", "hero", "chapters", "lab"]  # the reading pages: no rail, no field
 LAB_JS = ["oak", "widget", "tree", "puffs", "bow", "compare", "portal", "embed"]  # the notes' widgets; each one does nothing on a page without its figure
+SHORT_CSS = ["fonts", "tokens", "base", "chapters", "short"]  # chapters.css holds the button
 # order matters: shapes -> helix and words -> field, then beads -> wheel on the helix, grain -> morph -> games on the stage, and chapters last
-JS = ["shapes", "helix", "hole", "points", "field", "beads", "wheel", "grain", "morph", "games", "demos", "built", "totop", "rail", "chapters"]
+JS = ["shapes", "helix", "hole", "points", "field", "beads", "wheel", "grain", "morph", "games", "share", "demos", "built", "totop", "rail", "chapters"]
 
 
 def read(p):
@@ -69,6 +70,17 @@ def build_lab(copy, data, posts):
     return pages
 
 
+def build_short(copy, data, play):
+    """A page per short address, keyed by its path under dist/. `play` is games.json."""
+    css, js, shell = "\n".join(read(SRC / "css" / f"{n}.css") for n in SHORT_CSS), read(SRC / "js" / "short.js"), read(SRC / "short.html")
+
+    def page(g):
+        values = dict(copy, game=g, meta=short.head(g, data, copy["site"]), css=css, js=js, theme_color=theme_color())
+        return render.fill(shell, values, raw={"meta", "css", "js"})
+
+    return {f'{g["id"]}/index.html': page(g) for g in short.listed(play)}
+
+
 def build_feed(copy, data, posts):
     """dist/lab/feed.xml: RSS of the published notes. Kept apart from build_lab, which returns HTML pages only."""
     return lab.feed(posts, data["siteUrl"], copy["lab"])
@@ -79,11 +91,11 @@ def icons():
 
 
 def load_games(projects):
-    """data/games.json, checked, with every picture the strand and the stage need in place."""
+    """data/games.json, checked, with every picture the strand, the stage and the link previews need in place."""
     data = json.loads(read(REPO / "data" / "games.json"))
     checks.check_games(data)
     ids = [g["id"] for g in data["games"]]
-    for path in [games.art(i) for i in ids] + [f for i in ids + [p["id"] for p in projects] for f in render.faces(i)]:
+    for path in [short.picture(g["id"]) for g in short.listed(data)] + [games.art(i) for i in ids] + [f for i in ids + [p["id"] for p in projects] for f in render.faces(i)]:
         checks.need((SRC / path).is_file(), f"games.json: {path} not found under design/src")
     return data
 
@@ -106,7 +118,7 @@ def build():
         js="\n".join(read(SRC / "js" / f"{n}.js") for n in JS),
         chapters="\n".join(render.chapter(p, copy["card"]) for p in data["projects"]),
         names=render.names(play["games"], data["projects"], copy),
-        stage=games.stage(play, copy["games"]),
+        stage=games.stage(play, copy["games"], data["siteUrl"]),
         newest=lab.newest(posts, copy["lab"]),
         rail=render.section_nav(data["projects"], copy),
         contact_links=render.contact_links(data["contact"], copy["hero"], icons()),
@@ -134,16 +146,16 @@ def main():
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     copy_manifest(out)
-    shutil.rmtree(out / "lab", ignore_errors=True)  # a removed note must not linger in dist
-    copy = json.loads(read(SRC / "content.json"))
-    for rel, html in build_lab(copy, json.loads(read(REPO / "data" / "projects.json")), load_posts()).items():
+    for old in [d for d in out.iterdir() if d.is_dir()]:
+        shutil.rmtree(old, ignore_errors=True)  # a removed note, game or asset must not linger in dist
+    copy, data = json.loads(read(SRC / "content.json")), json.loads(read(REPO / "data" / "projects.json"))
+    for rel, html in {**build_lab(copy, data, load_posts()), **build_short(copy, data, load_games(data["projects"]))}.items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         (out / rel).write_text(html, encoding="utf-8")
-    (out / "lab" / "feed.xml").write_text(build_feed(copy, json.loads(read(REPO / "data" / "projects.json")), load_posts()), encoding="utf-8")
-    (out / "404.html").write_text(build_missing(copy, json.loads(read(REPO / "data" / "projects.json"))), encoding="utf-8")
+    (out / "lab" / "feed.xml").write_text(build_feed(copy, data, load_posts()), encoding="utf-8")
+    (out / "404.html").write_text(build_missing(copy, data), encoding="utf-8")
     assets = SRC / "assets"
     if assets.is_dir():
-        shutil.rmtree(out / "assets", ignore_errors=True)  # a removed asset must not linger in dist
         shutil.copytree(assets, out / "assets")
     print(f"dist/index.html  {len(page) // 1024} KB")
     if drafts:

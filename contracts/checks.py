@@ -6,7 +6,7 @@ SCENES = {"house"}  # a chapter whose dots gather round its clip; drawn by its s
 COPY_KEYS = {
     "site": {"title", "description", "skip", "preview_alt"},
     "hero": {"wordmark", "name", "email_label", "github_label", "linkedin_label", "names_label", "quote"},
-    "games": {"label", "play", "soon", "soon_short", "hub"},
+    "games": {"label", "play", "soon", "soon_short", "hub", "share", "copied"},
     "rail": {"label"},
     "lab": {"nav", "intro", "empty", "index_title", "description", "back", "home", "draft", "read", "newest", "all", "feed", "feed_title", "tree_branches", "tree_puffs", "tree_seed", "tree_new", "tree_hint",
             "puffs_count", "puffs_pull", "puffs_hint", "bow_lift", "bow_segments", "bow_hint"},
@@ -60,25 +60,37 @@ def check_projects(data):
             need(all(isinstance(x, str) for x in bt["points"]), f"projects.json: {pid}.built.points are plain sentences")
 
 
-GAME_ID = re.compile(r"[a-z]+")  # it names a hue token, a bead and three files
+GAME_ID = re.compile(r"[a-z]+")  # it names a hue token, a bead, its files and its short address
+TAKEN = {"assets", "lab"}  # folders of the site, so not free as a short address
 FOCUS = re.compile(r"\d{1,3}% \d{1,3}%")  # morph.js reads it as two percentages
 
 
+def check_game(g, seen):
+    """What a game needs wherever it is listed. `seen` holds the ids so far."""
+    gid = g.get("id")
+    need(isinstance(gid, str) and GAME_ID.fullmatch(gid), f"games.json: {gid}.id must be lowercase letters")
+    need(gid not in SHAPE_IDS, f"games.json: {gid}.id must not be a project's id")
+    need(gid not in TAKEN, f"games.json: {gid}.id must not be a folder of the site")
+    need(gid not in seen, f"games.json: {gid}.id must be its own, got a duplicate")
+    seen.add(gid)
+    for k in ("name", "hook", "preview_alt"):
+        need(isinstance(g.get(k), str) and g[k], f"games.json: {gid}.{k} must be text")
+    need("href" in g and (g["href"] is None or str(g["href"]).startswith("https://")), f"games.json: {gid}.href must be null or https")
+    need(not set("?#") & set(g["href"] or ""), f"games.json: {gid}.href must end before any ? or #: a visitor's own go on the end")
+
+
 def check_games(data):
-    """The games on the strand and their stage. `href` is null until a game can be played; `hub` marks the ones that live
-    in the hub site."""
-    need({"hub", "games"} <= set(data), "games.json: needs hub and games")
+    """The games on the strand and their stage, then `offstage`, the ones with only a short address. `href` is null until a
+    game can be played; `hub` marks the ones that live in the hub site."""
+    need({"hub", "games", "offstage"} <= set(data), "games.json: needs hub, games and offstage")
     need(str(data["hub"]).startswith("https://"), "games.json: hub must be https")
     seen = set()
+    for g in data["games"] + data["offstage"]:
+        check_game(g, seen)
+    for g in data["offstage"]:
+        need(g["href"], f"games.json: {g['id']}.href must be https: an address has to lead somewhere")
     for g in data["games"]:
-        gid = g.get("id")
-        need(isinstance(gid, str) and GAME_ID.fullmatch(gid), f"games.json: {gid}.id must be lowercase letters")
-        need(gid not in SHAPE_IDS, f"games.json: {gid}.id must not be a project's id")
-        need(gid not in seen, f"games.json: {gid}.id must be its own, got a duplicate")
-        seen.add(gid)
-        for k in ("name", "hook"):
-            need(isinstance(g.get(k), str) and g[k], f"games.json: {gid}.{k} must be text")
-        need("href" in g and (g["href"] is None or str(g["href"]).startswith("https://")), f"games.json: {gid}.href must be null or https")
+        gid = g["id"]
         need(isinstance(g.get("hub"), bool), f"games.json: {gid}.hub must be true or false")
         need(FOCUS.fullmatch(str(g.get("focus"))), f"games.json: {gid}.focus must be like 50% 12%")
 

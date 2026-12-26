@@ -1,0 +1,4 @@
+/* A short address's page (/gridblaze): seen for a moment on the way to the game, or for as long as scripts are off. */
+.short { display: grid; place-content: center; justify-items: center; gap: var(--space-2); min-height: 100svh; padding: var(--gutter); text-align: center; }
+.short h1 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
+.short p { margin: 0; max-width: 34ch; text-wrap: balance; }

@@ -370,10 +370,15 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
 .games__card.is-on { visibility: visible; opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) 120ms, transform 400ms var(--ease-out) 120ms; }
 .games__card h2 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
 .games__card p { margin: 0; max-width: 34ch; line-height: 1.4; text-wrap: balance; }
-.games__go { display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
-.games__go .btn { min-height: 48px; }
-.games__go .btn:not(.btn--use) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.games__go { position: relative; display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
+.games__go .btn { min-height: 48px; white-space: nowrap; }
+.games__go .btn:not(.btn--use) { padding-inline: var(--space-2); background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .games__soon { color: var(--hue); }
+/* what Share did, for a moment, in place of the line above the buttons: "Link copied", or the address if it couldn't be copied */
+.games__note { position: absolute; inset: auto auto calc(100% + var(--space-1)) 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--step--1); }
+.games__note:not(:empty) { padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: 999px; background: var(--bg-lift); }
+.games__card:has(.games__note:not(:empty)) p { opacity: 0; }
+.games__note.is-address { -webkit-user-select: all; user-select: all; }
 
 /* every game at once: its bead's picture and its name; the one that is up is lit and ringed in its colour */
 .games__dots { position: absolute; z-index: 2; inset: auto var(--gutter) var(--space-2); display: flex; justify-content: center; gap: var(--space-2); }
@@ -431,6 +436,11 @@ body:not([data-active="hero"]) .helix.is-placed .helix__names a { pointer-events
   .games__card { inset: calc(var(--art) - var(--games-overlap)) var(--gutter) auto; }
   .games__dots { gap: var(--space-1); }
   .games__dots button { flex: 0 1 var(--thumb-w); }
+}
+/* the smallest phones: three buttons side by side in 288 px */
+@media (max-width: 359px) {
+  .games__go .btn--use { padding-inline: var(--space-3); }
+  .games__go .btn:not(.btn--use) { padding-inline: calc(var(--space-1) * 1.5); }
 }
 /* a phone: square, so all five still show something */
 @media (max-width: 699px) and (max-aspect-ratio: 1/1) {
@@ -897,7 +907,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 </style>
 <noscript><style>
 .helix.js-wait .helix__names { visibility: visible; }
-.games__stage { position: static; display: grid; gap: 40px; height: auto; } .games__art, .games__dots, .games__stage::after, .games::after { display: none; }
+.games__stage { position: static; display: grid; gap: 40px; height: auto; } .games__art, .games__dots, .games__share, .games__stage::after, .games::after { display: none; }
 .games__card { position: static; margin-bottom: 40px; visibility: visible; opacity: 1; transform: none; }
 .chapter[data-scene] .chapter__motif { display: none; }
 </style></noscript>
@@ -925,7 +935,7 @@ body:has(.portal.is-entering)::after { opacity: 1; }
 <main>
   <section class="games" id="games" aria-label="Games"><div class="games__stage">
     <div class="games__art"><img src="assets/games/gridblaze.webp" alt="" style="--focus: 50% 12%" loading="lazy"></div><div class="games__art"><img src="assets/games/rumble.webp" alt="" style="--focus: 66% 30%" loading="lazy"></div><div class="games__art"><img src="assets/games/valley.webp" alt="" style="--focus: 66% 40%" loading="lazy"></div><div class="games__art"><img src="assets/games/dozer.webp" alt="" style="--focus: 50% 60%" loading="lazy"></div><div class="games__art"><img src="assets/games/blackice.webp" alt="" style="--focus: 50% 60%" loading="lazy"></div>
-    <div aria-live="polite"><article class="games__card" tabindex="-1" style="--hue: var(--hue-gridblaze)"><h2>Grid Blaze</h2><p>Anime football. Call the play and take it to the end zone.</p><div class="games__go"><a class="btn btn--use" href="https://gridblaze.cylentlabs.com/" target="_blank" rel="noopener" aria-label="Play Grid Blaze">Play</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-rumble)"><h2>Loft Rumble</h2><p>Fling your crew off the bumpers and into one very angry boss.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/rumble/" target="_blank" rel="noopener" aria-label="Play Loft Rumble">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-valley)"><h2>Plush Valley</h2><p>Come explore the magical world of Loftio.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/valley/" target="_blank" rel="noopener" aria-label="Play Plush Valley">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-dozer)"><h2>Plush Dozer</h2><p>A coin pusher with a cannon. Play solo or with friends.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/dozer/" target="_blank" rel="noopener" aria-label="Play Plush Dozer">Play</a><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-blackice)"><h2>Black Ice</h2><p>Practice driving in harsh winter conditions and get to your destination as fast as you can.</p><div class="games__go"><a class="btn btn--use" href="https://blackice.cylentlabs.com/" target="_blank" rel="noopener" aria-label="Play Black Ice">Play</a></div></article></div>
+    <div aria-live="polite"><article class="games__card" tabindex="-1" style="--hue: var(--hue-gridblaze)"><h2>Grid Blaze</h2><p>Anime football. Call the play and take it to the end zone.</p><div class="games__go"><a class="btn btn--use" href="https://gridblaze.cylentlabs.com/" target="_blank" rel="noopener" aria-label="Play Grid Blaze">Play</a><button type="button" class="btn games__share" data-name="Grid Blaze" data-url="https://www.cylentlabs.com/gridblaze" aria-label="Share Grid Blaze">Share</button><span class="games__note" data-copied="Link copied"></span></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-rumble)"><h2>Loft Rumble</h2><p>Fling your crew off the bumpers and into one very angry boss.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/rumble/" target="_blank" rel="noopener" aria-label="Play Loft Rumble">Play</a><button type="button" class="btn games__share" data-name="Loft Rumble" data-url="https://www.cylentlabs.com/rumble" aria-label="Share Loft Rumble">Share</button><span class="games__note" data-copied="Link copied"></span><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-valley)"><h2>Plush Valley</h2><p>Come explore the magical world of Loftio.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/valley/" target="_blank" rel="noopener" aria-label="Play Plush Valley">Play</a><button type="button" class="btn games__share" data-name="Plush Valley" data-url="https://www.cylentlabs.com/valley" aria-label="Share Plush Valley">Share</button><span class="games__note" data-copied="Link copied"></span><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-dozer)"><h2>Plush Dozer</h2><p>A coin pusher with a cannon. Play solo or with friends.</p><div class="games__go"><a class="btn btn--use" href="https://loftio.cylentlabs.com/play/dozer/" target="_blank" rel="noopener" aria-label="Play Plush Dozer">Play</a><button type="button" class="btn games__share" data-name="Plush Dozer" data-url="https://www.cylentlabs.com/dozer" aria-label="Share Plush Dozer">Share</button><span class="games__note" data-copied="Link copied"></span><a class="btn" href="https://loftio.cylentlabs.com/" target="_blank" rel="noopener">Visit the Loft</a></div></article><article class="games__card" tabindex="-1" style="--hue: var(--hue-blackice)"><h2>Black Ice</h2><p>Practice driving in harsh winter conditions and get to your destination as fast as you can.</p><div class="games__go"><a class="btn btn--use" href="https://blackice.cylentlabs.com/" target="_blank" rel="noopener" aria-label="Play Black Ice">Play</a><button type="button" class="btn games__share" data-name="Black Ice" data-url="https://www.cylentlabs.com/blackice" aria-label="Share Black Ice">Share</button><span class="games__note" data-copied="Link copied"></span></div></article></div>
     <div class="games__dots" role="group" aria-label="Games"><button type="button" aria-pressed="false" style="--hue: var(--hue-gridblaze)"><img src="assets/beads/gridblaze.webp" alt="" width="336" height="336"><span>Grid Blaze</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-rumble)"><img src="assets/beads/rumble.webp" alt="" width="336" height="336"><span>Loft Rumble</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-valley)"><img src="assets/beads/valley.webp" alt="" width="336" height="336"><span>Plush Valley</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-dozer)"><img src="assets/beads/dozer.webp" alt="" width="336" height="336"><span>Plush Dozer</span></button><button type="button" aria-pressed="false" style="--hue: var(--hue-blackice)"><img src="assets/beads/blackice.webp" alt="" width="336" height="336"><span>Black Ice</span></button></div>
   </div></section>
   <div id="projects">
@@ -2613,6 +2623,35 @@ window.LAB = window.LAB || {};
     L.morph.leave(side, Math.min(1, Math.max(0, (far - start) / (end - start))), side === "down" && motif ? place : null);
   }
   if (L.morph) { addEventListener("scroll", leave, { passive: true }); addEventListener("resize", leave); leave(); }
+})();
+
+/* The Share button on a game's card. It opens the phone's own share menu with the game's name and short address. With no
+   such menu it copies the address and says so; if it can't copy, it shows the address, selected, until a tap elsewhere.
+   The note sits in the card, inside the stage's live region, so a screen reader hears it. */
+(() => {
+  const NOTE_MS = 2400; // long enough to read two words twice
+  const CLOSED = ["AbortError", "InvalidStateError"]; // the menu was closed by hand, or is already opening
+  document.querySelectorAll(".games__share").forEach((button) => {
+    const { name, url } = button.dataset, note = button.nextElementSibling;
+    let timer;
+    const say = (text, isAddress = false) => { clearTimeout(timer); note.textContent = text; note.classList.toggle("is-address", isAddress); };
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(url);
+        say(note.dataset.copied);
+        timer = setTimeout(say, NOTE_MS, "");
+      } catch {
+        say(url, true);
+        getSelection().selectAllChildren(note);
+      }
+    }
+    button.addEventListener("click", async () => {
+      say(""); // so a second copy is announced too
+      if (!navigator.share) return copy();
+      try { await navigator.share({ title: name, text: name, url }); } catch (e) { if (!CLOSED.includes(e.name)) await copy(); }
+    });
+    document.addEventListener("click", (e) => { if (!button.contains(e.target) && !note.contains(e.target)) say(""); });
+  });
 })();
 
 /* Demos: a chapter's clip starts once it is mostly on screen (--clip-in-view) and scrolling, the page's or a row's, has

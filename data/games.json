@@ -7,7 +7,8 @@
       "hook": "Anime football. Call the play and take it to the end zone.",
       "href": "https://gridblaze.cylentlabs.com/",
       "hub": false,
-      "focus": "50% 12%"
+      "focus": "50% 12%",
+      "preview_alt": "An anime quarterback with blazing orange hair, a football on his shoulder and stadium lights behind him."
     },
     {
       "id": "rumble",
@@ -15,7 +16,8 @@
       "hook": "Fling your crew off the bumpers and into one very angry boss.",
       "href": "https://loftio.cylentlabs.com/play/rumble/",
       "hub": true,
-      "focus": "66% 30%"
+      "focus": "66% 30%",
+      "preview_alt": "A big purple monster laughing as a small green plush and a gold coin whirl around it."
     },
     {
       "id": "valley",
@@ -23,7 +25,8 @@
       "hook": "Come explore the magical world of Loftio.",
       "href": "https://loftio.cylentlabs.com/play/valley/",
       "hub": true,
-      "focus": "66% 40%"
+      "focus": "66% 40%",
+      "preview_alt": "A sunny valley with a waterfall, pink blossom trees and a ring of standing stones."
     },
     {
       "id": "dozer",
@@ -31,7 +34,8 @@
       "hook": "A coin pusher with a cannon. Play solo or with friends.",
       "href": "https://loftio.cylentlabs.com/play/dozer/",
       "hub": true,
-      "focus": "50% 60%"
+      "focus": "50% 60%",
+      "preview_alt": "A coin pusher full of gold coins, gems and round plush toys."
     },
     {
       "id": "blackice",
@@ -39,7 +43,17 @@
       "hook": "Practice driving in harsh winter conditions and get to your destination as fast as you can.",
       "href": "https://blackice.cylentlabs.com/",
       "hub": false,
-      "focus": "50% 60%"
+      "focus": "50% 60%",
+      "preview_alt": "A dark SUV on a snowy forest road beside a sign that says icy road."
+    }
+  ],
+  "offstage": [
+    {
+      "id": "carz",
+      "name": "CARZ: LA",
+      "hook": "Weave through LA traffic. Try not to make anyone angry.",
+      "href": "https://carz.cylentlabs.com/",
+      "preview_alt": "A blue car weaving between a red SUV and a white truck on an LA freeway."
     }
   ]
 }

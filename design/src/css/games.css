@@ -33,10 +33,15 @@
 .games__card.is-on { visibility: visible; opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) 120ms, transform 400ms var(--ease-out) 120ms; }
 .games__card h2 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
 .games__card p { margin: 0; max-width: 34ch; line-height: 1.4; text-wrap: balance; }
-.games__go { display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
-.games__go .btn { min-height: 48px; }
-.games__go .btn:not(.btn--use) { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.games__go { position: relative; display: flex; align-items: center; gap: var(--space-1); min-height: 48px; margin-top: 4px; }
+.games__go .btn { min-height: 48px; white-space: nowrap; }
+.games__go .btn:not(.btn--use) { padding-inline: var(--space-2); background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .games__soon { color: var(--hue); }
+/* what Share did, for a moment, in place of the line above the buttons: "Link copied", or the address if it couldn't be copied */
+.games__note { position: absolute; inset: auto auto calc(100% + var(--space-1)) 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--step--1); }
+.games__note:not(:empty) { padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: 999px; background: var(--bg-lift); }
+.games__card:has(.games__note:not(:empty)) p { opacity: 0; }
+.games__note.is-address { -webkit-user-select: all; user-select: all; }
 
 /* every game at once: its bead's picture and its name; the one that is up is lit and ringed in its colour */
 .games__dots { position: absolute; z-index: 2; inset: auto var(--gutter) var(--space-2); display: flex; justify-content: center; gap: var(--space-2); }
@@ -94,6 +99,11 @@
   .games__card { inset: calc(var(--art) - var(--games-overlap)) var(--gutter) auto; }
   .games__dots { gap: var(--space-1); }
   .games__dots button { flex: 0 1 var(--thumb-w); }
+}
+/* the smallest phones: three buttons side by side in 288 px */
+@media (max-width: 359px) {
+  .games__go .btn--use { padding-inline: var(--space-3); }
+  .games__go .btn:not(.btn--use) { padding-inline: calc(var(--space-1) * 1.5); }
 }
 /* a phone: square, so all five still show something */
 @media (max-width: 699px) and (max-aspect-ratio: 1/1) {

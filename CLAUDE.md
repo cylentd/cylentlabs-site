@@ -2,6 +2,8 @@
 
 Portfolio at cylentlabs.com. One static page: a particle DNA helix in the hero with a bead for each game and tool, a stage that shows one game at a time over a row of all five small pictures and holds still for half a screen of scroll (Grid Blaze, Loft Rumble, Plush Valley, Plush Dozer, Black Ice), one chapter per tool (Team Watch, Flowstate, Restock Watch, Seat Scout) with a small particle motif, its phone clips and its links, then the newest lab note, then the footer, where the dots fall into a black hole that turns and tilts with the scroll. Picking a bead flies the helix's dots into that game's picture, whose edges stay loose, drifting grains on a wide screen; scrolling on takes the picture apart and its dots go to the next chapter's motif, or back up to the helix, which is empty meanwhile: it is all one lot of dust. Scrolling hands the dots on from motif to motif. Seat Scout has a scene (`scene` in `data/projects.json`): its phone is a cinema screen and the dots are the seats around it.
 
+Each game has a short address to share, like cylentlabs.com/gridblaze: a small page a chat app reads for its link preview, which sends a visitor on to the game by script. A redirect would skip the preview. The Share button on a game's card gives out that address.
+
 ## Commands
 
 | Do | Run |
@@ -21,7 +23,7 @@ TDD is the default; standards live in the `testing` skill.
 | One test | `python -m pytest tests/test_helix.py::test_a_page_scroll_spins_nothing` |
 | One file | `python -m pytest tests/test_helix.py` |
 | While working | `python -m pytest -x` (stops at the first failure) |
-| Full suite | `python -m pytest` (327 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
+| Full suite | `python -m pytest` (365 tests; Node needed: without it some tests skip and the bead and picker tests fail) |
 | Before land | `python $HOME/.agents/skills/testing/scripts/land_gate.py` |
 | Mutation score | `python $HOME/.agents/skills/testing/scripts/mutate.py` |
 
@@ -39,18 +41,18 @@ Vercel serves the committed `dist/` as a static site (framework Other, no build 
 
 | Kind | Where |
 |---|---|
-| Structure | `design/src/shell.html` |
+| Structure | `design/src/shell.html`, `lab.html` (notes), `short.html` (short addresses) |
 | Style | `design/src/css/` (`tokens.css` holds every colour, space, type, motion value) |
-| Behaviour | `design/src/js/` (one concern per file: `field.js` engine, `points.js` its drawing on the graphics chip, `helix.js` hero, `hole.js` the black hole in the footer, `beads.js` and `wheel.js` its beads, `games.js`, `morph.js` (the dots' flights) and `grain.js` (the picture's edge) the games stage, `shapes.js` motifs) |
+| Behaviour | `design/src/js/` (one concern per file: `field.js` engine, `points.js` its drawing on the graphics chip, `helix.js` hero, `hole.js` the black hole in the footer, `beads.js` and `wheel.js` its beads, `games.js`, `morph.js` (the dots' flights) and `grain.js` (the picture's edge) the games stage, `share.js` its Share button, `short.js` the jump from a short address, `shapes.js` motifs) |
 | Copy | `design/src/content.json` (every user-facing string, keyed) |
-| Data | `data/projects.json` (chapters, clips, links, headline numbers), `data/games.json` (games, links; `href: null` shows Coming soon) |
+| Data | `data/projects.json` (chapters, clips, links, headline numbers), `data/games.json` (games, links; `href: null` shows Coming soon; `offstage` lists games with a short address only) |
 
 `app/build.py` joins them. `contracts/` checks `content.json`, `projects.json` and `games.json` on the way in.
 
 ## Rules
 
 - **Numbers are results or nothing.** A headline number must be a real, dated result from the project's own data. Builder stats go under How it's built.
-- **A new game needs** a row in `data/games.json`, its id in `shapes.js` `L.GAMES` in the same order, a `--hue-<id>` token, `assets/games/<id>.webp` (the stage) and `assets/beads/<id>.svg` and `.webp` (its sign and its opened picture). The build or the tests fail if one is missing. Beads are flat signs: David rejected glossy and dotted balls (2026-12-23).
+- **A new game needs** a row in `data/games.json`, its id in `shapes.js` `L.GAMES` in the same order, a `--hue-<id>` token, `assets/games/<id>.webp` (the stage) and `assets/beads/<id>.svg` and `.webp` (its sign and its opened picture), and `assets/share/<id>.jpg` (its link preview, 1200x630, under 300 KB). Its id is its short address. The build or the tests fail if one is missing. Beads are flat signs: David rejected glossy and dotted balls (2026-12-23).
 - Phone clips are recorded at 390x844 and must show real, current-looking content; say in the commit when a clip is edited (sped up, items hidden, snapshot data).
 - **Keep touch playful** (David, 2026-10-03). He loves spinning the helix and swiping the particles on his phone. A calmer-motion change once removed touch swipe waves and helix drag-spin, and he asked for them back within minutes. Calm motion by reducing size, speed or frequency, never by deleting a gesture. Ask before removing any gesture.
 - Vercel Hobby is non-commercial. Upgrade before taking client work.

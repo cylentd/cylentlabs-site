@@ -1,4 +1,5 @@
 """The games stage: one big picture, one card of words and one small picture in the row per game; games.js shows one game at a time. Pure."""
+from core import short
 from core.render import esc, faces, hue
 
 
@@ -16,9 +17,18 @@ def away(href, label, cls="btn", extra=""):
     return f'<a class="{cls}" href="{esc(href)}" target="_blank" rel="noopener"{extra}>{esc(label)}</a>'
 
 
-def card(g, hub, copy):
+def share(g, copy, site_url):
+    """share.js opens the phone's share menu or copies the address, and writes what happened in the note beside it."""
+    label, name = esc(copy["share"]), esc(g["name"])
+    return (
+        f'<button type="button" class="btn games__share" data-name="{name}" data-url="{esc(short.address(site_url, g["id"]))}" '
+        f'aria-label="{label} {name}">{label}</button><span class="games__note" data-copied="{esc(copy["copied"])}"></span>'
+    )
+
+
+def card(g, hub, copy, site_url):
     if g["href"]:
-        go = away(g["href"], copy["play"], "btn btn--use", f' aria-label="{esc(copy["play"])} {esc(g["name"])}"')
+        go = away(g["href"], copy["play"], "btn btn--use", f' aria-label="{esc(copy["play"])} {esc(g["name"])}"') + share(g, copy, site_url)
     else:
         go = f'<span class="games__soon">{esc(copy["soon"])}</span>'
     if g["hub"]:
@@ -32,13 +42,13 @@ def dot(g):
     return f'<button type="button" aria-pressed="false" {hue(g["id"])}><img src="{small}" alt="" width="336" height="336"><span>{esc(g["name"])}</span></button>'
 
 
-def stage(data, copy):
-    """`data` is games.json, `copy` content.json's games group."""
+def stage(data, copy, site_url):
+    """`data` is games.json, `copy` content.json's games group. A game is shared at its short address under `site_url`."""
     games, label = data["games"], esc(copy["label"])
     return (
         f'  <section class="games" id="games" aria-label="{label}"><div class="games__stage">\n'
         f'    {"".join(picture(g) for g in games)}\n'
-        f'    <div aria-live="polite">{"".join(card(g, data["hub"], copy) for g in games)}</div>\n'
+        f'    <div aria-live="polite">{"".join(card(g, data["hub"], copy, site_url) for g in games)}</div>\n'
         f'    <div class="games__dots" role="group" aria-label="{label}">{"".join(dot(g) for g in games)}</div>\n'
         f'  </div></section>'
     )

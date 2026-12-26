@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plush Valley</title>
+<meta name="description" content="Come explore the magical world of Loftio.">
+<link rel="canonical" href="https://www.cylentlabs.com/valley">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cylent labs">
+<meta property="og:title" content="Plush Valley">
+<meta property="og:description" content="Come explore the magical world of Loftio.">
+<meta property="og:url" content="https://www.cylentlabs.com/valley">
+<meta property="og:image" content="https://www.cylentlabs.com/assets/share/valley.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sunny valley with a waterfall, pink blossom trees and a ring of standing stones.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="/assets/icon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png">
+<style>
+/* The two type families, served from this site (latin subset, woff2) so the first paint waits on no other host.
+   Both are SIL Open Font License 1.1 (see assets/fonts/LICENSE.md). Hanken Grotesk is one variable file for 400-600. */
+@font-face {
+  font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url("/assets/fonts/hanken-grotesk-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/instrument-serif-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+}
+
+/* Every colour, space, type and motion value lives here. A literal anywhere else is a bug. */
+:root {
+  /* colour map: ember = the primary action, ink = text, bg = night, signal = background dust. Grey only for dimmed. */
+  --bg: #07090c;
+  --bg-lift: #0d1116;
+  --ink: #f3ede4;
+  --ink-dim: #8b8f96;
+  --ember: #ff7a3d;
+  --ember-soft: #ffb27a;
+  --signal: #6fa8d8;
+  --line: rgba(243, 237, 228, 0.14);
+  /* how much of the glow behind a chapter's words is solid night before it fades out over the dust */
+  --scrim-solid: 60%;
+
+  /* one hue per game and project: its bead and rungs on the helix, its name, its stage or motif. Listed in shapes.js */
+  --hue-gridblaze: #ff7a3d;
+  --hue-rumble: #b48cf0;
+  --hue-valley: #8bd46a;
+  --hue-dozer: #ff7fa8;
+  --hue-blackice: #d4eeff;
+  --hue-teamwatch: #6fa8d8;
+  --hue-flowstate: #d6f05a;
+  --hue-tcg: #f2c14e;
+  --hue-seat: #4fc3b0;
+
+  /* type */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --step-3: clamp(2.5rem, 1.9rem + 2.6vw, 3.75rem);
+
+  /* space */
+  --gutter: 16px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 40px;
+  --space-5: 72px;
+  --space-6: 120px;
+  --radius: 14px;
+  /* the header and footer rows stop growing here and centre, so a very wide window doesn't push them to its edges */
+  --bar-max: 1280px;
+
+  /* sizes: the showcase is always the biggest thing in a chapter; the motif above it stays smaller */
+  --show-w: 300px;
+  --motif-w: 360px;
+  --house-h: 430px; /* Seat Scout's seats: how tall the rows stand, and how much of that runs up behind the phone */
+  --house-lap: 170px;
+  --house-glow-w: min(130vw, 860px); /* the screen's light on them: how wide, how far below the phone, how strong */
+  --house-glow-drop: 34%;
+  --house-glow: 16%;
+  --sky-h: clamp(320px, 64svh, 620px); /* the black hole's room at the end, and how strong the glow round it is, near and far */
+  --sky-glow: 15%;
+  --sky-glow-far: 5%;
+  /* a bead on the helix, resting and open */
+  --bead-rest: 30px;
+  --bead-open: 62px;
+  /* the games stage: the room under a game's words for the row of small pictures; on a tall screen, the room under its
+     picture for the words and the row, how far the words reach up over the picture's faded edge, and the room kept under
+     the row for the phone's corner buttons */
+  --games-lift: 104px;
+  --games-night: 15%; /* how far down the picture the night behind the words begins */
+  --games-words: 290px;
+  --games-foot: 76px;
+  --games-overlap: 48px;
+  --games-hold: 50svh; /* how much scrolling the stage holds still for */
+  /* a wide screen's picture has a frame of its own: the room over it, the room under it for the words and the row, the
+     room beside it for the side list, and its widest and squarest */
+  --games-pad: 8px;
+  --games-under: 322px;
+  --games-pad-short: 0px;
+  --games-under-short: 254px;
+  --games-side: 170px;
+  --games-max: 1040px;
+  --games-shape: 16 / 9;
+  --games-squarest: 3 / 2;
+  --corner-menu: 140px; /* the room a small phone on its side keeps beside the row for the menu and the to-top button */
+  --corner-top: 72px;
+  --thumb-w-wide: 132px; /* a small picture in the row, on a wide screen, a middling one and a short one; a tall screen shares its width out */
+  --thumb-w-mid: 96px;
+  --thumb-w-short: 76px;
+  --thumb-rest: 0.72; /* how bright the ones not picked are */
+  --rail-solid: 92%; /* the side list's panel over a game: its dim names still read at 4.5:1 on the brightest picture */
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-slow: 700ms;
+  /* the lab portal's zoom through the picture: slow start, fast finish, like stepping through (portal.js waits 900ms) */
+  --t-enter: 600ms;
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* the screen the portal fades to: the black Plush Valley's loading trailer plays on (--loader-black in loftio's
+     loading.css). The game nearly always opens on that trailer, so its first frame is what the reader already sees */
+  --portal-out: #000;
+  /* a lab embed (a live page in a frame): its shape on a phone and wider, the play badge, and the nudge that centres
+     the triangle's visual weight inside the round badge */
+  --embed-ratio-phone: 4 / 5;
+  --embed-ratio: 16 / 10;
+  --embed-badge: 64px;
+  --embed-badge-nudge: 4px;
+  /* field: particle counts, sizes (px), and how faint the background dust is next to shape dots. base is what every
+     shape gets; the rest of count are the helix's extra grains, drawn only while it is the shape on show. */
+  --field-count: 26000;
+  --field-count-phone: 9000;
+  --field-base: 5200;
+  --field-base-phone: 1500;
+  --dot: 2;
+  --dot-lit: 3.2;
+  --dot-phone: 2.2;
+  --dot-lit-phone: 3;
+  /* dots are round: a disc's diameter next to the square it replaced. 1.13 gives the same area (a disc as wide
+     covers 79%), so the field is as bright as it was with squares. */
+  --dot-round: 1.13;
+  --dust: 0.45;
+  /* field motion. pace scales the shapes' clock (helix turn, fork, motif loops; 1 = the speed before 2026-10-03).
+     drift: px the dust wanders. dpr: canvas resolution cap, mouse vs touch screens. Touch was 1.5 until 2026-10-03,
+     when the 2x upscale on a 3x phone read as blocky; 3 kept 120 fps with no dropped frames at 4x CPU throttle. */
+  --field-pace: 0.6;
+  --field-drift: 12;
+  --field-dpr: 2;
+  --field-dpr-touch: 3;
+  /* the wake a tap or click leaves: radius as a fraction of the screen's short side, push strength, lifetime.
+     A touch counts as a tap only if it moves under tap-slop px and lifts within tap-time. A swipe leaves a trail
+     instead: one wake every wake-trail-gap radii of finger travel, at most wake-max alive at once. */
+  --wake-size: 0.16;
+  --wake-push: 1.5;
+  --wake-life: 900ms;
+  --tap-slop: 10;
+  --tap-time: 300ms;
+  --wake-trail-gap: 0.6;
+  --wake-max: 12;
+  /* the hover (mouse only): while the cursor moves faster than bow-min px per 60th of a second, it shoves the dots
+     inside its radius (bow-size of 130 px desktop, 80 px phone layout) out of the way, harder the faster it goes up
+     to bow-speed and the deeper the dot sits; bow-push scales the shove. Still, it pushes nothing.
+     bow-ease: how fast the cursor's measured velocity follows it, per frame. */
+  --bow-speed: 12;
+  --bow-size: 0.7;
+  --bow-ease: 0.25;
+  --bow-push: 0.3;
+  --bow-min: 0.3;
+  /* the dust's springs: damping = dust-damping x sqrt(stiffness) per 60th of a second. 2 is critical: a disturbed
+     dot glides home with no overshoot instead of ringing. Measured 2026-10-03 as in-out reversals per dust dot in the
+     3 s after a hover sweep stops: 4.3 at the old shared damping, 1.4 at 1.5, 1.25 at 2 (1 is a single glide home). */
+  --dust-damping: 2;
+  /* flick to spin the helix (helix.js). sens: rad/s for a swipe of one stage width per second, so a phone and a
+     desktop feel alike; 12 was set when the helix's radius was ~1/15 of the stage, to keep the near side about under
+     the pointer.
+     cap: the fastest spin, rad/s. Screenshots 2026-10-03, worst moment just after a flick: desktop 4 thick strands,
+     6 a cloud; the sparser phone helix 2.5 crisp, 3.2 loose but a helix, 4 a cloud.
+     coast: the released spin's decay time constant; from the cap it fades into the resting turn in about 5 s
+     (doubled from 750ms on 2026-10-03: David wanted a longer, fidget-spinner coast).
+     window: the ms of the drag's end that set the release speed. */
+  --spin-sens: 12;
+  --spin-cap: 3.2;
+  --spin-coast: 1500ms;
+  --spin-window: 100;
+}
+
+@media (min-width: 900px) {
+  :root { --house-h: 640px; --house-lap: 330px; --gutter: 48px; --bead-rest: 42px; --bead-open: 102px; }
+}
+
+/* calm while scrolling (rail.js, demos.js): the phone's corner chrome steps aside while the page moves and comes back
+   this long after it stops; a clip starts only once this much of it is on screen and scrolling has been still this long */
+:root {
+  --t-chrome-back: 600ms;
+  --t-clip-settle: 280ms;
+  --clip-in-view: 0.6;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--step-0) / 1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--ember); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; } /* img { display: block } would otherwise override the hidden attribute */
+
+/* scrollbar */
+html { scrollbar-color: var(--ember) var(--bg); scrollbar-width: thin; }
+
+.field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+/* the page's landmarks sit side by side in body, each lifted above the fixed field */
+body > header, main, body > footer { position: relative; z-index: 1; }
+
+.skip {
+  position: absolute; left: var(--gutter); top: -100px;
+  background: var(--ember); color: var(--bg); padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius); z-index: 10;
+}
+.skip:focus { top: var(--space-2); }
+
+/* One chapter per project, all in one centred column: its motif (drawn by the field), the project's own screen at
+   phone size, then the words. The showcase is always the biggest thing; the motif stays smaller than it. */
+.chapter {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: var(--space-5) var(--gutter); /* the same air at every seam of the page: this under one section, this over the next */
+  overflow-x: clip; /* the glow behind the words reaches past a phone's edge; never let it scroll the page sideways */
+}
+.chapter__motif { position: relative; width: min(64vw, var(--motif-w)); aspect-ratio: 18 / 7; }
+.chapter__motif span {
+  position: absolute; bottom: -4px; transform: translateX(-50%);
+  font-size: var(--step--1); color: var(--ink-dim); white-space: nowrap;
+}
+.chapter__motif span.is-lit { color: var(--hue); }
+
+/* one to three phones side by side; on a narrow screen, several become a swipeable row with the next peeking in */
+.chapter__shows { margin-top: var(--space-3); display: flex; justify-content: center; align-items: flex-start; gap: var(--space-4); }
+@media (max-width: 999px) {
+  .chapter__shows:not([data-count="1"]) {
+    align-self: stretch; margin-inline: calc(-1 * var(--gutter)); padding-inline: max(11vw, calc(50vw - var(--show-w) / 2)); gap: var(--space-2);
+    justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .chapter__shows:not([data-count="1"]) .chapter__show { flex: none; scroll-snap-align: center; }
+}
+.chapter__show {
+  margin: 0; width: min(78vw, var(--show-w), calc(74svh * 390 / 844)); aspect-ratio: 390 / 844;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--bg-lift);
+}
+.chapter__show video, .chapter__show img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
+/* Seat Scout's scene: the phone is the cinema's screen, and the dots are its seats (shapes.js), wrapping its lower half
+   and running out past the page's edges below it. Its light falls on the front rows. */
+[data-scene="house"] .chapter__motif {
+  align-self: stretch; width: auto; margin-inline: calc(-1 * var(--gutter)); aspect-ratio: auto;
+  height: var(--house-h); margin-top: calc(-1 * var(--house-lap));
+}
+[data-scene="house"] .chapter__shows { position: relative; z-index: 1; }
+[data-scene="house"] .chapter__shows::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-1 * var(--house-glow-drop)); width: var(--house-glow-w); height: 90%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) var(--house-glow), transparent), transparent);
+}
+[data-scene="house"] .chapter__text { margin-top: var(--space-2); }
+/* pause and play (demos.js shows it; reduced motion keeps it hidden with the still): the whole clip is the button, so
+   tapping the screen pauses it, like a video app. Nothing is drawn while it plays; a play mark sits in the middle while
+   it is held, and the keyboard's focus ring outlines the clip with the current mark showing */
+.chapter__show { position: relative; }
+.chapter__pause {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: inherit; background: none; color: var(--ink); cursor: pointer;
+}
+.chapter__pause:focus-visible { outline-offset: 2px; }
+.chapter__pause span {
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--bg);
+  opacity: 0; transition: opacity var(--t-fast);
+}
+.chapter__pause[aria-pressed="true"] span, .chapter__pause:focus-visible span { opacity: 0.8; }
+/* the mark: two bars while it plays (seen only on keyboard focus), a triangle once held */
+.chapter__pause span::before { content: ""; width: 12px; height: 16px; border-inline: 4px solid currentColor; }
+.chapter__pause[aria-pressed="true"] span::before {
+  width: 14px; border: 0; margin-left: 4px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+/* on a wide screen the clip sits in a thin phone outline */
+@media (min-width: 700px) {
+  .chapter__show { padding: 9px; border-radius: 40px; }
+  .chapter__show video, .chapter__show img { border-radius: 31px; }
+}
+@media (prefers-reduced-motion: reduce) { .chapter__pause span { transition: none; } }
+
+/* every block of words sits on a soft night-coloured glow that fades to nothing at its edges, so the dust thins out
+   behind the text without drawing a panel. main is its own stacking context above the field, so -1 stays over the dust */
+.chapter__head, .chapter__text, .chapter__built { position: relative; }
+.chapter__head::before, .chapter__text::before, .chapter__built::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--space-4)); z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--bg) var(--scrim-solid), transparent);
+}
+.chapter__head { width: min(100%, 40rem); margin-top: var(--space-3); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.chapter__text { width: min(100%, 40rem); margin-top: var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.chapter h2 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
+.chapter__hook { margin: 0; max-width: 34em; font-size: var(--step-1); color: var(--ink-dim); text-wrap: balance; }
+.chapter__num { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.chapter__num strong { font: 400 var(--step-3) / 1.05 var(--font-display); color: var(--hue); }
+.chapter__num span { max-width: 26em; font-size: var(--step--1); color: var(--ink-dim); text-wrap: balance; }
+
+.chapter__links { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1); }
+.chapter__status { padding: 10px var(--space-2); font-size: var(--step--1); color: var(--hue); }
+.chapter__how[aria-expanded="true"] { border-color: var(--hue); color: var(--hue); }
+/* opens in the page's flow under the buttons: plain text in the column, no panel, nothing covered. The block sits
+   centred in the column: the tags centred in the project's hue, the bullets left-aligned under them */
+.chapter__built { width: fit-content; max-width: min(100%, 34rem); text-align: left; animation: built-in var(--t-slow) var(--ease-out); }
+.chapter__built[hidden] { display: none; }
+.chapter__built ul { margin: 0; padding: 0; list-style: none; }
+.chapter__built .chapter__stack { margin-bottom: var(--space-3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
+.chapter__stack li {
+  padding: 2px var(--space-1); border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent); border-radius: 999px;
+  font-size: var(--step--1); color: var(--hue);
+}
+.chapter__built .chapter__points { padding-left: 1.1em; list-style: disc; color: var(--ink-dim); }
+.chapter__points li + li { margin-top: var(--space-1); }
+.chapter__points li::marker { color: var(--hue); }
+@keyframes built-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .chapter__built { animation: none; } }
+
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none; color: inherit; font-family: inherit; cursor: pointer; /* some are <button>s: no browser grey */
+  text-decoration: none;
+  font-size: var(--step--1);
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.btn:hover { border-color: var(--ember); color: var(--ember-soft); }
+/* the one main door of a game or a tool, the same size everywhere */
+.btn--use {
+  min-height: 48px; padding-inline: 36px; background: var(--ember); border-color: var(--ember); color: var(--bg);
+  font-size: var(--step-0); font-weight: 600;
+}
+.btn--use:hover { background: var(--ember-soft); border-color: var(--ember-soft); color: var(--bg); }
+
+/* footer: on the front page a goodbye in the hero's voice, then one row laid out like the header. The wordmark (a link
+   back to the top) and lab notes on the left, contacts on the right */
+.foot { position: relative; padding: var(--space-2) var(--gutter); background: var(--bg); border-top: 1px solid var(--line); }
+.foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); max-width: var(--bar-max); margin: 0 auto; font-size: var(--step--1); }
+.foot__bye { margin: 0; padding: var(--space-5) 0; text-align: center; font: italic 400 var(--step-2) / 1.15 var(--font-display); color: var(--ink); }
+/* the front page's ending: no panel and no rule, the dust runs on and falls into a black hole (hole.js, which sets --hole,
+   its radius), with the goodbye under it. The glow is soft on its inner edge too, so it never looks cut out while scrolling */
+.foot--dust { padding-top: 0; overflow-x: clip; background: none; border: 0; }
+.foot--dust .foot__bye { padding-top: 0; }
+.foot__sky {
+  --hole: 0px;
+  height: var(--sky-h); margin-inline: calc(-1 * var(--gutter)); pointer-events: none;
+  background: radial-gradient(circle at 50% 52%, transparent calc(var(--hole) * 0.85), color-mix(in srgb, var(--ember-soft) var(--sky-glow), transparent) calc(var(--hole) * 1.1),
+    color-mix(in srgb, var(--ember) var(--sky-glow-far), transparent) calc(var(--hole) * 1.6), transparent calc(var(--hole) * 2.2));
+}
+.foot__mark { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.foot__links { display: flex; gap: var(--space-2); margin-left: auto; }
+.foot__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-dim); text-decoration: none; transition: color var(--t-fast); }
+.foot__links a:hover { color: var(--ember-soft); }
+.foot__mark:hover { color: var(--ember-soft); }
+/* the contacts' auto left margin pushes them to the far side, with or without the lab link before them */
+.foot__row .contact { margin-left: auto; }
+
+/* back to top: a round button in the corner, shown by totop.js between the hero and the footer */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.to-top {
+  position: fixed; z-index: 5; right: var(--gutter); bottom: var(--space-3);
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--bg-lift); color: var(--ink-dim);
+  transition: color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast), visibility var(--t-fast);
+}
+.to-top:hover { color: var(--ember-soft); border-color: var(--ember); }
+/* on a phone it steps aside while the page scrolls, like the rail's pill (rail.js marks the scroll), unless a key
+   has focused it */
+@media (max-width: 1099px) { :root[data-scrolling] .to-top:not(:focus-visible) { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+
+/* A short address's page (/gridblaze): seen for a moment on the way to the game, or for as long as scripts are off. */
+.short { display: grid; place-content: center; justify-items: center; gap: var(--space-2); min-height: 100svh; padding: var(--gutter); text-align: center; }
+.short h1 { margin: 0; font: 400 var(--step-3) / 1 var(--font-display); }
+.short p { margin: 0; max-width: 34ch; text-wrap: balance; }
+
+</style>
+</head>
+<body>
+<main class="short">
+  <h1>Plush Valley</h1>
+  <p>Come explore the magical world of Loftio.</p>
+  <a class="btn btn--use" href="https://loftio.cylentlabs.com/play/valley/">Play Plush Valley</a>
+</main>
+<script>
+/* A short address (/gridblaze) goes straight on to its game, taking along whatever followed the address. The game is always
+   the page's own link. replace() leaves no stop here, so Back returns to where the address was opened. It is a script and
+   not a redirect so that a chat app, which runs none, stays and reads the page's preview. */
+(() => {
+  location.replace(document.querySelector(".short a").href + location.search + location.hash);
+})();
+
+</script>
+</body>
+</html>

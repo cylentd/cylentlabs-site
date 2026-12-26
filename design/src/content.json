@@ -19,7 +19,9 @@
     "play": "Play",
     "soon": "Coming soon",
     "soon_short": "soon",
-    "hub": "Visit the Loft"
+    "hub": "Visit the Loft",
+    "share": "Share",
+    "copied": "Link copied"
   },
   "rail": {
     "label": "Projects"
