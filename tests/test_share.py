@@ -206,9 +206,10 @@ const notes = each(() => holds(el("span", { textContent: "", dataset: { copied: 
 const buttons = each((id, i) => holds(el("button", { dataset: { name: id, url: id }, nextElementSibling: notes[i] })));
 const cards = each(() => el("article")), dots = each(() => el("button"));
 Object.assign(page, { ".games": el("section"), ".games__stage": el("div"), ".games__card": cards, ".games__dots button": dots, ".games__share": buttons });
-global.IntersectionObserver = class { observe() {} };
+let seen; global.IntersectionObserver = class { constructor(f) { seen = f; } observe() {} };
 const copies = [], menus = [], timers = new Map(), selected = [], nav = {};
-const later = (list) => new Promise((ok, no) => list.push({ ok, refuse: () => no(Object.assign(new Error(), { name: "NotAllowedError" })) }));
+const fault = (name) => Object.assign(new Error(), { name });
+const later = (list) => new Promise((ok, no) => list.push({ ok, refuse: () => no(fault("NotAllowedError")), busy: () => no(fault("InvalidStateError")) }));
 nav.clipboard = { writeText: () => later(copies) };
 Object.defineProperty(global, "navigator", { value: nav, configurable: true });
 let set = 0; global.setTimeout = (f, ms, ...given) => { timers.set(++set, () => f(...given)); return set; }; global.clearTimeout = (id) => timers.delete(id);
@@ -220,6 +221,8 @@ const ends = (list, how) => { list.pop()[how](); return new Promise((done) => se
 const SCENES = {
   async overtaken() { press(0); const old = copies.pop(); arrow("ArrowRight"); press(1); await ends(copies, "refuse"); await ends([old], "refuse"); return [words(), selected]; },
   async menu() { nav.share = () => later(menus); press(0); arrow("ArrowRight"); await ends(menus, "refuse"); return copies.length; },
+  async arrive() { press(0); seen([{ isIntersecting: true }]); await ends(copies, "refuse"); return words(); },
+  async twice() { nav.share = () => later(menus); press(0); press(0); await ends(menus, "busy"); await ends(menus, "refuse"); await ends(copies, "ok"); return words(); },
   async away() { press(0); await ends(copies, "refuse"); const shown = words(); arrow("ArrowRight"); arrow("ArrowLeft"); return [shown, words(), notes[0].classList.contains("is-address")]; },
   async escape() { press(0); await ends(copies, "refuse"); document.fire("keydown", { key: "a" }); const kept = words(); document.fire("keydown", { key: "Escape" }); return [kept, words()]; },
   async timer() { press(0); await ends(copies, "ok"); press(0); await ends(copies, "refuse"); timers.forEach((f) => f()); return words(); },
@@ -239,6 +242,14 @@ def test_a_late_failure_leaves_the_next_cards_address_alone():
 
 def test_a_menu_refused_after_moving_on_copies_nothing():
     assert scene("menu") == 0
+
+
+def test_the_stage_coming_into_view_does_not_lose_a_share_under_way():
+    assert scene("arrive") == [FIRST, ""]
+
+
+def test_a_second_press_does_not_lose_the_first_menus_answer():
+    assert scene("twice") == ["Copied!", ""]
 
 
 def test_a_shown_address_is_gone_when_its_card_comes_back():

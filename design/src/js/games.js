@@ -19,9 +19,10 @@
   const only = (list, k) => list.forEach((el, i) => el.classList.toggle("is-on", i === k));
   const mark = () => { only(cards, on); dots.forEach((b, i) => b.setAttribute("aria-pressed", i === on)); };
   function pick(k) {
+    const was = on;
     on = (k + dots.length) % dots.length;
     mark();
-    if (L.hush) L.hush(); // share.js: what it said was about the game before
+    if (on !== was && L.hush) L.hush(); // share.js: what it said was about the game before
     if (on === shown) return;
     const mine = shown = on, show = (up = true) => { if (shown === mine) only(arts, up ? mine : -1); };
     if (!L.morph) { show(true); return; }

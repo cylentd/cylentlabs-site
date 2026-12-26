@@ -21,12 +21,21 @@ window.LAB = window.LAB || {};
     if (copied) timer = setTimeout(hush, NOTE_MS); else getSelection().selectAllChildren(note);
   }
 
-  buttons.forEach((button, i) => button.addEventListener("click", async () => {
-    hush(); // so a second copy is announced too
-    const { name, url } = button.dataset, mine = press;
-    if (!navigator.share) return copy(url, notes[i], mine);
-    try { await navigator.share({ title: name, text: name, url }); } catch (e) { if (mine === press && !CLOSED.includes(e.name)) await copy(url, notes[i], mine); }
-  }));
+  buttons.forEach((button, i) => {
+    const { name, url } = button.dataset;
+    let asked; // the press that opened this button's menu. Pressing again meanwhile is the same press, so the menu's answer still counts
+    button.addEventListener("click", async () => {
+      if (asked !== press) hush(); // so a second copy is announced too
+      const mine = press;
+      if (!navigator.share) return copy(url, notes[i], mine);
+      asked = mine;
+      try { await navigator.share({ title: name, text: name, url }); } catch (e) {
+        if (mine !== press || CLOSED.includes(e.name)) return;
+        asked = null;
+        await copy(url, notes[i], mine);
+      }
+    });
+  });
   document.addEventListener("click", (e) => { if (![...buttons, ...notes].some((n) => n.contains(e.target))) hush(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") hush(); });
   window.LAB.hush = hush; // games.js calls it when another game is picked
