@@ -2584,6 +2584,7 @@ window.LAB = window.LAB || {};
   function pick(k) {
     on = (k + dots.length) % dots.length;
     mark();
+    if (L.hush) L.hush(); // share.js: what it said was about the game before
     if (on === shown) return;
     const mine = shown = on, show = (up = true) => { if (shown === mine) only(arts, up ? mine : -1); };
     if (!L.morph) { show(true); return; }
@@ -2626,32 +2627,37 @@ window.LAB = window.LAB || {};
 })();
 
 /* The Share button on a game's card. It opens the phone's own share menu with the game's name and short address. With no
-   such menu it copies the address and says so; if it can't copy, it shows the address, selected, until a tap elsewhere.
-   The note sits in the card, inside the stage's live region, so a screen reader hears it. */
+   such menu it copies the address and says so; if it can't copy, it shows the address, selected, until Escape, a tap
+   elsewhere or another game. The note sits in the card, inside the stage's live region, so a screen reader hears it. */
+window.LAB = window.LAB || {};
 (() => {
   const NOTE_MS = 2400; // long enough to read two words twice
   const CLOSED = ["AbortError", "InvalidStateError"]; // the menu was closed by hand, or is already opening
-  document.querySelectorAll(".games__share").forEach((button) => {
-    const { name, url } = button.dataset, note = button.nextElementSibling;
-    let timer;
-    const say = (text, isAddress = false) => { clearTimeout(timer); note.textContent = text; note.classList.toggle("is-address", isAddress); };
-    async function copy() {
-      try {
-        await navigator.clipboard.writeText(url);
-        say(note.dataset.copied);
-        timer = setTimeout(say, NOTE_MS, "");
-      } catch {
-        say(url, true);
-        getSelection().selectAllChildren(note);
-      }
-    }
-    button.addEventListener("click", async () => {
-      say(""); // so a second copy is announced too
-      if (!navigator.share) return copy();
-      try { await navigator.share({ title: name, text: name, url }); } catch (e) { if (!CLOSED.includes(e.name)) await copy(); }
-    });
-    document.addEventListener("click", (e) => { if (!button.contains(e.target) && !note.contains(e.target)) say(""); });
-  });
+  const buttons = [...document.querySelectorAll(".games__share")], notes = buttons.map((b) => b.nextElementSibling);
+  let press = 0, timer; // the press whose outcome still counts: a phone can answer after the visitor has moved on
+
+  function hush() {
+    press++; clearTimeout(timer);
+    notes.forEach((n) => { n.textContent = ""; n.classList.remove("is-address"); });
+  }
+  async function copy(url, note, mine) {
+    let copied = true;
+    try { await navigator.clipboard.writeText(url); } catch { copied = false; } // refused, or there is no clipboard at all
+    if (mine !== press) return;
+    note.textContent = copied ? note.dataset.copied : url;
+    note.classList.toggle("is-address", !copied);
+    if (copied) timer = setTimeout(hush, NOTE_MS); else getSelection().selectAllChildren(note);
+  }
+
+  buttons.forEach((button, i) => button.addEventListener("click", async () => {
+    hush(); // so a second copy is announced too
+    const { name, url } = button.dataset, mine = press;
+    if (!navigator.share) return copy(url, notes[i], mine);
+    try { await navigator.share({ title: name, text: name, url }); } catch (e) { if (mine === press && !CLOSED.includes(e.name)) await copy(url, notes[i], mine); }
+  }));
+  document.addEventListener("click", (e) => { if (![...buttons, ...notes].some((n) => n.contains(e.target))) hush(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hush(); });
+  window.LAB.hush = hush; // games.js calls it when another game is picked
 })();
 
 /* Demos: a chapter's clip starts once it is mostly on screen (--clip-in-view) and scrolling, the page's or a row's, has

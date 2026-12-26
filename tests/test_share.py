@@ -196,3 +196,58 @@ def test_the_shown_address_stays_until_a_tap_elsewhere():
 def test_the_word_lands_where_screen_readers_listen():
     live = stage(OUT).split('aria-live="polite"')[1].split('class="games__dots"')[0]
     assert f'<span class="games__note" data-copied="{COPY["games"]["copied"]}"></span>' in live
+
+
+# share.js with games.js on a stage of several cards. Copying, the share menu and the timers end only when the harness says so
+CARDS = r"""
+load("shapes");
+const ids = LAB.GAMES, each = (f) => ids.map(f), holds = (e) => { e.contains = (t) => t === e; return e; };
+const notes = each(() => holds(el("span", { textContent: "", dataset: { copied: "Copied!" } })));
+const buttons = each((id, i) => holds(el("button", { dataset: { name: id, url: id }, nextElementSibling: notes[i] })));
+const cards = each(() => el("article")), dots = each(() => el("button"));
+Object.assign(page, { ".games": el("section"), ".games__stage": el("div"), ".games__card": cards, ".games__dots button": dots, ".games__share": buttons });
+global.IntersectionObserver = class { observe() {} };
+const copies = [], menus = [], timers = new Map(), selected = [], nav = {};
+const later = (list) => new Promise((ok, no) => list.push({ ok, refuse: () => no(Object.assign(new Error(), { name: "NotAllowedError" })) }));
+nav.clipboard = { writeText: () => later(copies) };
+Object.defineProperty(global, "navigator", { value: nav, configurable: true });
+let set = 0; global.setTimeout = (f, ms, ...given) => { timers.set(++set, () => f(...given)); return set; }; global.clearTimeout = (id) => timers.delete(id);
+global.getSelection = () => ({ selectAllChildren: (n) => selected.push(n.textContent) });
+load("games", "share");
+const press = (i) => { buttons[i].fire("click"); document.fire("click", { target: buttons[i] }); };
+const arrow = (key) => dots[0].fire("keydown", { key }), words = () => notes.slice(0, 2).map((n) => n.textContent);
+const ends = (list, how) => { list.pop()[how](); return new Promise((done) => setImmediate(done)); };
+const SCENES = {
+  async overtaken() { press(0); const old = copies.pop(); arrow("ArrowRight"); press(1); await ends(copies, "refuse"); await ends([old], "refuse"); return [words(), selected]; },
+  async menu() { nav.share = () => later(menus); press(0); arrow("ArrowRight"); await ends(menus, "refuse"); return copies.length; },
+  async away() { press(0); await ends(copies, "refuse"); const shown = words(); arrow("ArrowRight"); arrow("ArrowLeft"); return [shown, words(), notes[0].classList.contains("is-address")]; },
+  async escape() { press(0); await ends(copies, "refuse"); document.fire("keydown", { key: "a" }); const kept = words(); document.fire("keydown", { key: "Escape" }); return [kept, words()]; },
+  async timer() { press(0); await ends(copies, "ok"); press(0); await ends(copies, "refuse"); timers.forEach((f) => f()); return words(); },
+};
+SCENES[process.argv[4]]().then(say);
+"""
+FIRST, SECOND = [g["id"] for g in DATA["games"]][:2]  # each stub button's address is its game's id
+
+
+def scene(name):
+    return run_node(CARDS, "motion", name)
+
+
+def test_a_late_failure_leaves_the_next_cards_address_alone():
+    assert scene("overtaken") == [["", SECOND], [SECOND]]
+
+
+def test_a_menu_refused_after_moving_on_copies_nothing():
+    assert scene("menu") == 0
+
+
+def test_a_shown_address_is_gone_when_its_card_comes_back():
+    assert scene("away") == [[FIRST, ""], ["", ""], False]
+
+
+def test_escape_puts_a_shown_address_away():
+    assert scene("escape") == [[FIRST, ""], ["", ""]]
+
+
+def test_an_earlier_copys_timer_does_not_take_the_address_away():
+    assert scene("timer") == [FIRST, ""]

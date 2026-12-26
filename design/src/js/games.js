@@ -21,6 +21,7 @@
   function pick(k) {
     on = (k + dots.length) % dots.length;
     mark();
+    if (L.hush) L.hush(); // share.js: what it said was about the game before
     if (on === shown) return;
     const mine = shown = on, show = (up = true) => { if (shown === mine) only(arts, up ? mine : -1); };
     if (!L.morph) { show(true); return; }
